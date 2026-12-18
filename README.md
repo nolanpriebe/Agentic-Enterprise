@@ -28,7 +28,7 @@ Use [review-handbook](.agents/skills/review-handbook/SKILL.md) for the judgment 
 
 ## Bring in a source
 
-Run `python tools/intake.py --watch` locally. Drop a public HTTPS link into `research/inbox/` as an Internet shortcut or a line in a text or Markdown file. See [how intake works](research/README.md#local-inbox) before enabling model calls. A source cannot edit the handbook directly.
+Run `python tools/intake.py --watch` locally. Drop a public HTTPS link into `research/inbox/` as an Internet shortcut or a line in a text or Markdown file. See [how intake works](research/README.md#local-inbox) before enabling model calls. When two reviewers agree, the watcher writes the exact paragraph to this checkout and validates the handbook. It leaves Git commits and pushes separate.
 
 ## Use the tools
 

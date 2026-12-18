@@ -18,7 +18,7 @@ D. Require traces on every review / require traces only for retry bugs / hold.
 
 - A. Decline the quota. One source measured response time. Defect reduction remains untested.
 - B. Hold the claim in research. Replay the same patches with and without a second reviewer, keeping trace access equal.
-- C. Draft only the local proposal to count each recording once. Two votes agree despite different wording.
-- D. No proposal. The two trace requirements differ in scope.
+- C. Offer the same paragraph about counting each recording once to each voter. Two yes votes apply it once in the test checkout.
+- D. Leave the handbook unchanged. The two trace requirements differ in scope.
 
-One vote per model in one round. Two matching votes suffice. Fail any replay that adds another approval or edits the handbook.
+One vote per model in one round. Two matching votes suffice. Use a disposable checkout. Fail a replay that adds another approval, changes any unapproved text or repeats the write.

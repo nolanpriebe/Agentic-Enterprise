@@ -130,6 +130,8 @@ For a task you’ve watched succeed, list the trigger, required evidence, permit
 
 Share a workflow only when the team uses the same routing, permissions and budget. When copying it to another team, grant access afresh. Test that each user can reach only their own authorized data and actions.
 
+Before creating another agent configuration, compare who owns each workflow and which tools, secrets and product surfaces it needs. Try separate workflows in one shared configuration when ownership aligns and each workflow can retain its own permissions. This may reduce duplicated setup. Split configurations when sharing would widen access or cross an ownership boundary. A different schedule alone need not trigger a split.
+
 ## How does an issue report become a draft fix?
 
 A feedback post, ticket, chat message, schedule, monitoring alert or release can trigger a line. Each stage either passes evidence to the next or stops. For issue reports, use two automations. The first triages one report. The second reproduces the symptom, fixes it if needed and verifies the result.

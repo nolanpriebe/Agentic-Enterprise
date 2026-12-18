@@ -1,19 +1,73 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
 import unittest
 from unittest.mock import Mock, patch
 
-from tools import arena, intake, video
+from tools import adoption, arena, handbook, intake, video
 
-EXAMPLE = {"target": "ENG-M11", "current": "Folder boundaries",
+EXAMPLE = {"target": "ENG-M11", "operation": "after", "current": "Folder boundaries",
            "change": "Check scheduled callers too.", "evidence": "A second job disagreed.",
            "test": "Replay the eligibility boundary at exactly 100."}
 
 
+MAJORITY = {"votes": {"astra": {"vote": "yes"}, "neon": {"vote": "no"}, "fable": {"vote": "yes"}}}
+
+
 class IntakeTests(unittest.TestCase):
+    def setUp(self):
+        # Even the live write path runs on an isolated copy of the book.
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        for path in handbook.bundle():
+            copy = root / path.relative_to(handbook.ROOT)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, copy)
+        paths = {name: root / getattr(handbook, name).relative_to(handbook.ROOT)
+                 for name in ("BOOK", "SKILL", "RESEARCH")}
+        book = patch.multiple(handbook, ROOT=root, **paths)
+        book.start()
+        self.addCleanup(book.stop)
+        self.target, self.spot = next((key, spot) for key, spot in adoption.locations().items()
+                                      if key.startswith("10:") and "permissions" in spot.current)
+        self.edit = dict(EXAMPLE, target=self.target, current=self.spot.current, revision=self.spot.revision)
+
+    def test_two_votes_write_exact_replacement_and_one_cannot(self):
+        before = handbook.read(self.spot.path)
+        result = {"votes": {"astra": {"vote": "yes"}, "critic": {"vote": "yes"}},
+                  "proposal": dict(self.edit, operation="replace")}
+        intake.apply_vote(result)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(handbook.read(self.spot.path), before)
+        result.update(MAJORITY)
+        intake.apply_vote(result)
+        self.assertEqual(result["status"], "applied")
+        self.assertEqual(handbook.read(self.spot.path),
+                         before.replace(self.spot.current, self.edit["change"], 1))
+
+    def test_failed_check_rolls_back_and_stale_vote_preserves_other_work(self):
+        before = self.spot.path.read_bytes()
+        result = dict(MAJORITY, proposal=self.edit)
+        with patch.object(handbook, "check", side_effect=ValueError("broken link")):
+            intake.apply_vote(result)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(self.spot.path.read_bytes(), before)
+        changed = before + b"Additional edit.\n"
+        self.spot.path.write_bytes(changed)
+        intake.apply_vote(result)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(self.spot.path.read_bytes(), changed)
+
+    def test_edit_cannot_target_a_path_or_insert_markup(self):
+        for edit in (dict(self.edit, target="../AGENTS.md"), dict(self.edit, change="Text\n## heading"),
+                     dict(self.edit, change="Link [run](command:unsafe)")):
+            with self.assertRaises(ValueError):
+                adoption.apply(edit)
+
     def test_one_parallel_vote_on_one_edit(self):
         prompts = {}
         barrier = Barrier(3)
@@ -27,7 +81,7 @@ class IntakeTests(unittest.TestCase):
             barrier.wait(timeout=5)
             return {"vote": "no" if name == "fable" else "yes", "reason": "scope"}
 
-        self.assertEqual(arena.compare(EXAMPLE, run)["status"], "proposed")
+        self.assertEqual(arena.compare(EXAMPLE, run)["status"], "accepted")
         self.assertEqual(set(prompts), {"astra", "neon", "fable"})
         self.assertEqual(len(set(prompts.values())), 1)
 
@@ -41,18 +95,19 @@ class IntakeTests(unittest.TestCase):
                          "dropped")
 
     def test_replay_and_concurrent_aliases_only_vote_once(self):
-        prepare = Mock(return_value=EXAMPLE)
-        vote = Mock(return_value={"status": "proposed"})
+        prepare = Mock(return_value=self.edit)
+        vote = Mock(return_value=dict(MAJORITY))
         with TemporaryDirectory() as folder:
             state = Path(folder)
             urls = ["https://youtu.be/12345678901", "https://youtube.com/watch?v=12345678901"]
             with ThreadPoolExecutor(2) as workers:
                 outcomes = list(workers.map(lambda url: intake.process(url, state, prepare, vote), urls))
-            self.assertCountEqual(outcomes, ["proposed", "duplicate"])
+            self.assertCountEqual(outcomes, ["applied", "duplicate"])
             self.assertEqual(intake.process(urls[0], state, prepare, vote), "duplicate")
-            self.assertEqual(json.loads(next(state.glob("*.json")).read_text())["proposal"], EXAMPLE)
+            self.assertEqual(json.loads(next(state.glob("*.json")).read_text(encoding="utf8"))["proposal"], self.edit)
+            self.assertEqual(handbook.read(self.spot.path).count(self.edit["change"]), 1)
         prepare.assert_called_once()
-        vote.assert_called_once_with(EXAMPLE)
+        vote.assert_called_once_with(self.edit)
 
     def test_inbox_ignores_known_links_and_unreadable_input(self):
         with TemporaryDirectory() as folder:
@@ -72,12 +127,12 @@ class IntakeTests(unittest.TestCase):
         tweet = {"id": "123", "text": "Comment", "quote": {
             "id": "456", "text": "Original evidence"}}
         fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
-        ask.return_value = dict(EXAMPLE, target="10", change="Share a workflow only when permissions match.")
-        vote = Mock(return_value={"status": "proposed"})
+        ask.return_value = dict(EXAMPLE, target=self.target, change="Share a workflow only when permissions match.")
+        vote = Mock(return_value=dict(MAJORITY))
         with TemporaryDirectory() as folder:
             state = Path(folder)
             url = "https://x.com/user/status/123?s=tracking"
-            self.assertEqual(intake.process(url, state, vote=vote), "proposed")
+            self.assertEqual(intake.process(url, state, vote=vote), "applied")
             self.assertEqual(intake.process("https://twitter.com/i/status/123", state, vote=vote),
                              "duplicate")
             vote.assert_called_once()
@@ -139,10 +194,11 @@ class IntakeTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             state = Path(folder)
             status = intake.process(url, state, lambda _: proposal, lambda p: arena.compare(p, reviewer))
-            self.assertEqual(status, "proposed")
-            receipt = next(state.glob("*.json")).read_text()
+            self.assertEqual(status, "applied")
+            receipt = next(state.glob("*.json")).read_text(encoding="utf8")
             self.assertNotIn("Practitioner describes", receipt)
             self.assertEqual(len(json.loads(receipt)["votes"]), 3)
+            self.assertIn(EXAMPLE["change"], handbook.read(adoption.locations()["ENG-M11"].path))
         watch.side_effect = video.MissingEvidence("No transcript")
         ask.reset_mock()
         vote = Mock()

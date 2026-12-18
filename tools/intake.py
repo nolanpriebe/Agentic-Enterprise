@@ -1,4 +1,4 @@
-"""Read public links from a private local inbox. Never edit the handbook."""
+"""Apply the exact handbook edit approved by two independent reviewers."""
 import argparse
 from hashlib import sha256
 import json
@@ -11,15 +11,16 @@ from urllib.request import urlopen
 from http.client import HTTPException
 
 if __package__:
-    from . import arena, handbook, video
+    from . import adoption, arena, handbook, video
 else:
+    import adoption
     import arena
     import handbook
     import video
 
 INBOX = handbook.ROOT / "research/inbox"
 STATE = handbook.ROOT / ".intake"
-FIELDS = ("target", "current", "change", "evidence", "test")
+FIELDS = ("target", "operation", "current", "revision", "change", "evidence", "test")
 
 
 def links(folder):
@@ -68,16 +69,6 @@ def public_post(url):
         return []
 
 
-def excerpts(text, change):
-    """Give voters actual guidance closest to the proposed edit, not just headings."""
-    def terms(s):
-        return set(re.findall(r"[a-z]{5,}", s.lower()))
-    wanted = terms(change)
-    paragraphs = [s for s in text.split("\n\n") if not s.startswith(("#", "~~~", "```"))]
-    ranked = sorted(paragraphs, key=lambda s: len(wanted & terms(s)), reverse=True)
-    return "\n\n".join(s[:600] for s in ranked[:3])
-
-
 def frame(url):
     key = handbook.source_key(url)
     posts = public_post(url)
@@ -95,7 +86,8 @@ def frame(url):
             clips.append(dict(clip, source=post["url"]))
             images.extend(frames)
 
-    chapters = {p.name[:2]: p.name for p in handbook.BOOK.glob("[0-9][0-9] *.md")}
+    spots = adoption.locations()
+    paragraphs = {key: [spot.section, spot.current] for key, spot in spots.items()}
     catalog = handbook.catalog(handbook.read(next(handbook.BOOK.glob("11 *.md"))))
     context = {key: item["purpose"] for key, item in catalog.items()}
     prompt = arena.GUIDANCE + (
@@ -104,12 +96,15 @@ def frame(url):
         "order of the supplied times. Distinguish speakers' reports from visible observations. "
         "If you need an unavailable demonstration, article or repository, return incomplete. "
         'For unrelated, duplicate or fully covered advice return {"status":"skip","reason":"..."}. '
-        "Otherwise propose ONE minimal, testable change to an existing engineering chapter or "
-        "mechanism. Include observed evidence, original attribution, limitations, and a valid "
-        "counterexample. No raw quotes or personal details. Return only a JSON object with "
-        "target (exact ENG-M number or two-digit chapter ID), change, evidence and test, all "
-        "nonempty strings under 1000 characters. Input: "
-        + json.dumps(dict(url=url, sources=posts, videos=clips, chapters=chapters,
+        "Choose ONE minimal edit. Return only JSON with target (exact key from paragraphs), "
+        "operation (replace or after), change, evidence and test. Each value is a string under "
+        "1000 characters. Replace a paragraph to clarify it without losing existing guidance, "
+        "or use after to insert one paragraph. ENG-M targets allow only after. "
+        "Two yes votes automatically write change verbatim. Write the final plain paragraph "
+        "for the reader, starting with a letter. No markup, links, editing directions, names "
+        "or source quotes. In evidence distinguish observations, attribution and limits. "
+        "In test describe a check and a counterexample. Input: "
+        + json.dumps(dict(url=url, sources=posts, videos=clips, paragraphs=paragraphs,
                           mechanisms=context, research=handbook.read(handbook.RESEARCH)))
     )
     print(f"Framing with {len(images)} frames", flush=True)
@@ -118,15 +113,23 @@ def frame(url):
     if item.get("status") in ("skip", "unreadable", "incomplete"):
         return {"status": item["status"], "reason": str(item.get("reason", ""))[:500], **media}
     target = item.get("target")
-    if target in catalog:
-        current = catalog[target]["purpose"] + " " + catalog[target]["audit"]
-    elif target in chapters:
-        current = excerpts(handbook.read(handbook.BOOK / chapters[target]), str(item.get("change")))
-    else:
-        raise ValueError("Unknown handbook target")
-    return {"target": target, "current": current,
+    if target not in spots:
+        raise ValueError("Unknown handbook paragraph")
+    spot = spots[target]
+    return {"target": target, "section": spot.section, "operation": item.get("operation"),
+            "revision": spot.revision, "current": spot.current,
             **({"source_text": posts} if posts else {}), **media,
             **{field: item.get(field) for field in ("change", "evidence", "test")}}
+
+
+def apply_vote(result):
+    result["status"] = arena.verdict(result["votes"])
+    if result["status"] == "accepted":
+        try:
+            result["file"] = adoption.apply(result["proposal"])
+            result["status"] = "applied"
+        except (OSError, ValueError, RuntimeError) as exc:
+            result.update(status="incomplete", reason=str(exc)[:300])
 
 
 def process(url, state=STATE, prepare=frame, vote=arena.compare):
@@ -149,18 +152,22 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare):
             if any(not isinstance(proposal.get(k), str) or not proposal[k].strip()
                    or len(proposal[k]) > 2000 for k in FIELDS):
                 raise ValueError("Incomplete proposal")
+            spot = adoption.locations().get(proposal["target"])
+            if not spot:
+                raise ValueError("Unknown handbook paragraph")
+            adoption.validate(spot, proposal)
             print("Starting independent reviews", flush=True)
             result = vote(proposal)
-            if result["status"] == "proposed":
-                result["proposal"] = {k: proposal[k] for k in FIELDS}
-            else:
-                result["evaluated_change"] = proposal["change"]
+            result["proposal"] = {k: proposal[k] for k in FIELDS}
+            apply_vote(result)
         if proposal.get("videos"):
             result["videos"] = [{k: v for k, v in clip.items() if k != "transcript"}
                                 for clip in proposal["videos"]]
     except video.MissingEvidence as exc:
         result = {"status": "incomplete", "reason": str(exc)}
-    except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
+    except ValueError as exc:
+        result = {"status": "incomplete", "reason": str(exc)[:300]}
+    except (OSError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
         result = {"status": "incomplete", "error": type(exc).__name__}
     result.update(url=url, version=handbook.version())
     temp = receipt.with_suffix(".tmp")

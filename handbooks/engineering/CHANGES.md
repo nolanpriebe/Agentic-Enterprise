@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 0.2.0
+
+Chapter 10 explains when workflows can share an agent configuration. Compare ownership and access needs before splitting workflows that run on different schedules.
+
 ## 0.1.1
 
 The portable audit skill now covers documentation and command-line tools explicitly. Focused assessments can answer directly. The 40 mechanisms and their intended outcomes are unchanged.

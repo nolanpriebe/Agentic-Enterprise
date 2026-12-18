@@ -104,13 +104,23 @@ def ask(name, prompt, search=False, images=()):
     return answer
 
 
+def verdict(votes):
+    ballots = [votes.get(name, {}).get("vote") for name in VOTERS]
+    if "incomplete" in ballots:
+        return "incomplete"
+    if ballots.count("yes") >= 2:
+        return "accepted"
+    return "dropped" if ballots.count("no") >= 2 else "incomplete"
+
+
 def compare(proposal, run=ask):
     images = proposal.get("_images", ())
     shared = {k: v for k, v in proposal.items() if k != "_images"}
     times = {t for clip in shared.get("videos", []) for t in clip["times"]}
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
-        "Is this exact edit useful, supported at its stated scope, and distinct from current guidance? "
+        "Two yes votes apply this edit verbatim. Review the exact wording and placement. "
+        "Does it add useful, supported guidance without duplicating or contradicting existing advice? "
         "Reject unsupported prescriptions, recycled claims and needless process. "
         "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
         + ("Also give a visual field describing something you see in a specific frame with its timestamp. "
@@ -143,10 +153,7 @@ def compare(proposal, run=ask):
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 
     valid = [v for v in votes.values() if v["vote"] in ("yes", "no")]
-    yes = sum(v["vote"] == "yes" for v in valid)
-    status = "proposed" if yes >= 2 else "dropped" if len(valid) - yes >= 2 else "incomplete"
-    if any(v["vote"] == "incomplete" for v in votes.values()):
-        status = "incomplete"
+    status = verdict(votes)
     # The critic reviews the reasoning only. It has no ballot or veto.
     critique = None
     if status != "incomplete":
