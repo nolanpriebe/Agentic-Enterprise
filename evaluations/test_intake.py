@@ -6,7 +6,7 @@ from threading import Barrier
 import unittest
 from unittest.mock import Mock, patch
 
-from tools import arena, intake
+from tools import arena, intake, video
 
 EXAMPLE = {"target": "ENG-M11", "current": "Folder boundaries",
            "change": "Check scheduled callers too.", "evidence": "A second job disagreed.",
@@ -62,7 +62,7 @@ class IntakeTests(unittest.TestCase):
             prepare = Mock(return_value={"status": "unreadable"})
             vote = Mock()
             self.assertCountEqual([intake.process(url, state, prepare, vote)
-                                   for url in intake.links(state)], ["duplicate", "unreadable"])
+                                   for url in intake.links(state)], ["duplicate", "incomplete"])
             prepare.assert_called_once()
             vote.assert_not_called()
 
@@ -70,7 +70,7 @@ class IntakeTests(unittest.TestCase):
     @patch("tools.arena.ask")
     def test_post_reader_includes_quoted_source(self, ask, fetch):
         tweet = {"id": "123", "text": "Comment", "quote": {
-            "id": "456", "text": "Original evidence", "media": {"videos": []}}}
+            "id": "456", "text": "Original evidence"}}
         fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
         ask.return_value = dict(EXAMPLE, target="10", change="Share a workflow only when permissions match.")
         vote = Mock(return_value={"status": "proposed"})
@@ -88,7 +88,7 @@ class IntakeTests(unittest.TestCase):
         fetch.assert_called_once_with("https://api.fxtwitter.com/i/status/123", timeout=15)
         prompt = ask.call_args.args[1]
         self.assertIn("Original evidence", prompt)
-        self.assertIn("media_not_reviewed", prompt)
+        self.assertNotIn("media_not_reviewed", prompt)
         self.assertNotIn("s=tracking", prompt)
         self.assertFalse(ask.call_args.kwargs["search"])
 
@@ -101,6 +101,69 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(intake.public_post(url), [])
         self.assertEqual(intake.public_post("https://example.org/status/123"), [])
         self.assertEqual(fetch.call_count, 2)
+
+    def test_incomplete_evidence_is_never_a_rejection_or_approval(self):
+        for vote in ("yes", "no"):
+            def run(name, prompt, **kwargs):
+                if name == "neon":
+                    return {"status": "incomplete", "reason": "Missing demonstration"}
+                return {"vote": vote, "reason": "Judgment", "visual": "00:01 chart"}
+            result = arena.compare(dict(EXAMPLE, _images=[b"image"], videos=[{"times": ["00:01"]}]), run)
+            self.assertEqual(result["status"], "incomplete")
+            self.assertEqual(result["votes"]["astra"]["vote"], vote)
+
+    @patch("tools.intake.urlopen")
+    @patch("tools.video.watch")
+    @patch("tools.arena.ask")
+    def test_quoted_video_reaches_reader_and_all_voters(self, ask, watch, fetch):
+        url = "https://x.com/user/status/123"
+        clip = "https://video.twimg.com/example.mp4"
+        tweet = {"id": "123", "text": "Comment", "quote": {"id": "456", "text": "",
+                 "media": {"videos": [{"url": clip}]}}}
+        fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
+        watch.return_value = ({"times": ["00:01"], "transcript": "Practitioner describes a trial"}, [b"jpeg"])
+        ask.return_value = EXAMPLE
+        proposal = intake.frame(url)
+        watch.assert_called_once_with(clip)
+        self.assertIn("Practitioner describes", ask.call_args.args[1])
+        self.assertEqual(ask.call_args.kwargs["images"], [b"jpeg"])
+
+        def reviewer(name, brief, images=None):
+            if "Independent read-only critic" in brief:
+                return {"note": "Optional practice"}
+            self.assertIn("Practitioner describes", brief)
+            self.assertIn("without benchmarks", brief)
+            self.assertEqual(images, [b"jpeg"])
+            return {"vote": "yes", "visual": "00:01 view", "reason": "Useful trial"}
+
+        with TemporaryDirectory() as folder:
+            state = Path(folder)
+            status = intake.process(url, state, lambda _: proposal, lambda p: arena.compare(p, reviewer))
+            self.assertEqual(status, "proposed")
+            receipt = next(state.glob("*.json")).read_text()
+            self.assertNotIn("Practitioner describes", receipt)
+            self.assertEqual(len(json.loads(receipt)["votes"]), 3)
+        watch.side_effect = video.MissingEvidence("No transcript")
+        ask.reset_mock()
+        vote = Mock()
+        with TemporaryDirectory() as folder:
+            self.assertEqual(intake.process(url, Path(folder), vote=vote), "incomplete")
+        ask.assert_not_called()
+        vote.assert_not_called()
+
+    def test_unreviewed_media_stops_before_voting(self):
+        for media in ({"photos": [1]}, {"videos": [{"url": "https://other.invalid/file.mp4"}]}):
+            with self.assertRaises(video.MissingEvidence):
+                video.post_videos(media)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "frame.jpg").write_bytes(b"jpeg")
+            report = ("**Duration:** 00:02\n**Frames:** 1 selected\n**Transcript:** failed\n"
+                      f"## Frames\n- `{root / 'frame.jpg'}` (t=00:00, reason=test)\n## Transcript\n")
+            with self.assertRaises(video.MissingEvidence):
+                video.parse_report(report, root)
+            with self.assertRaises(video.MissingEvidence):
+                arena.stream_answer("neon", '{"event":"result","result":{"status":"SUCCESS","response":"ok"}}', root)
 
     def test_private_inputs(self):
         for url in ("https://127.0.0.1/a", "https://someone:secret@example.com/",
