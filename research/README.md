@@ -2,6 +2,16 @@
 
 Start here when a talk, article or repository changes how you think about engineering. This is the optional reading list. A source can inform several handbooks without becoming a rule in any of them.
 
+## Local inbox
+
+From a full checkout, run `python tools/intake.py --watch` or use `python tools/intake.py` for a single scan. In `research/inbox/`, save a Windows .url shortcut or put one bare public HTTPS URL per line in a UTF-8 .txt or .md file up to 128 KiB. Wait for two stable scans. The watcher uses no model while idle. Stop it with Ctrl+C or create `.intake/STOP`. Remove that file before restarting.
+
+Only submit material you can share with the configured providers. The folder is local and Git-ignored. URL checks catch obvious private addresses and secrets but cannot establish that a link is public. Keep signed, internal and personal links out. Runs consume the signed-in CLI accounts' quotas.
+
+1. Known links and previously attempted URLs skip the round. A local Codex reader uses public search to frame one change against a chapter or mechanism. Links it cannot read, unsupported media and out-of-scope advice stop here. Matching a reupload under a new URL is best effort.
+2. In one Arena, regular-speed Astra 6.3 High, Fable 5.2 High and Neon XHigh each see the same proposed edit, current guidance, evidence and test. Only two unqualified yes votes for that exact edit advance it. A fresh Neon critique explains disagreement without a fourth vote or veto. The local adapters in `tools/arena.py` use the Arena CLI settings. No CI credentials are needed.
+3. Open the newest JSON receipt under `.intake/`. A proposed result contains one edit to apply locally. A rejection produces no edit. Incomplete, unreadable or interrupted runs never authorize work. To retry deliberately, move that receipt outside the folder and run a single scan. No automatic commit, message or second vote follows.
+
 ## Review a link
 
 1. **Check for an earlier source.** Run `python tools/handbook.py source "URL"` in the repository. This local lookup recognizes common video and post URLs and strips tracking parameters. For a new upload, compare the speaker, recording date, examples and distinctive transcript passages before counting it as independent evidence. Prefer the original. If the original is unclear, say so.

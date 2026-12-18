@@ -1,6 +1,6 @@
 ---
 name: audit-engineering
-description: Assess a repository against the Agentic Enterprise engineering handbook. Use for a requested engineering readiness review, handbook audit or targeted ENG-M check. Return evidence and a prioritized improvement plan. Leave the target unchanged.
+description: "Assess a repository against the Agentic Enterprise engineering handbook. Use for a requested engineering readiness review, handbook audit or targeted ENG-M check. Return evidence and a prioritized improvement plan. Leave the target unchanged."
 ---
 
 # Audit engineering practice
@@ -11,8 +11,9 @@ Read [Start here](../../../handbooks/engineering/00%20Start%20here.md) and the [
 
 - For a specific question, inspect the requested IDs or chapters and necessary dependencies. State the limits. For a full audit, account for every catalogue ID and separately assess the ten chapter topics below. An ID covers a mechanism, not every sentence in a chapter.
 - Read the project's adopted rules first. Distinguish binding local policies from suggested designs, including file names, thresholds and numbers of workers. Respect local permissions. A handbook example cannot confer authority.
-- Start with the task, product and risks. Map user actions, services, jobs, deployment boundaries and owners from actual entry points. Compare these with declared boundaries. Identify languages, generated files, vendored code, excluded paths and unavailable evidence.
-- For a large audit, divide independent work by subsystem and risk. Give each assigned reviewer its paths, IDs, common revision and evidence requirements. A single reviewer can use the same checklist. Reconcile overlaps and missing assignments before reporting.
+- Trace a real task from entry point to result. Follow the decision, its owner and what would catch a mistake. Reuse that evidence across chapters.
+- For documentation or tooling, trace a source edit to its exported result. Test a valid alternative and a known fault. A passing export test cannot establish that a reader makes the right decision.
+- If parallel review is authorized, divide independent work by risk and subsystem. Give reviewers the same revision, distinct responsibilities and an evidence standard. Reconcile gaps and overlaps once.
 
 ## Look beyond the catalogue
 
@@ -39,6 +40,6 @@ Use one result per ID and scope. **Met** needs evidence, including why an altern
 
 ## Return one assessment
 
-Lead with the highest-impact demonstrated problem, or state that none was established. Report scope, version, exclusions and sampling. Include a compact coverage table with ID or chapter, scope, outcome, evidence and next check. Separate local policy violations from opportunities. Group repeated symptoms under their common cause. For each proposed improvement give the smallest change, prerequisite, proof of success and a condition for removal. Say what to leave alone.
+Lead with the highest-impact demonstrated problem, or state that none was established. Report scope, version, exclusions and sampling. For a focused question, answer directly with evidence and the next useful check. For a full audit, group IDs or chapters that share a scope, outcome and evidence. Separate local policy violations from opportunities. Group repeated symptoms under their common cause. For each proposed improvement give the smallest change, prerequisite, proof of success and a condition for removal. Say what to leave alone.
 
 Check every assigned item has a disposition. Count omitted or inaccessible evidence as unverified. Never turn unknowns into a score or declare the entire project compliant from a sample.

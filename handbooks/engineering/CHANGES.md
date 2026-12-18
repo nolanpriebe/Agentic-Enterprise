@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 0.1.1
+
+The portable audit skill now covers documentation and command-line tools explicitly. Focused assessments can answer directly. The 40 mechanisms and their intended outcomes are unchanged.
+
 ## 0.1.0
 
 First version in this repository. The existing engineering handbook keeps its 10 chapters, 40 mechanisms, six skill examples, 42 testing entries and two diagrams with text equivalents.

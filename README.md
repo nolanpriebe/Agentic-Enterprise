@@ -20,6 +20,16 @@ Engineering is the first handbook. It covers codebases and the parts of an agent
 
 A project chooses which conventions to adopt. Preserve the problem, the intended result and how to check it. Keep model rankings, tool recipes and exploratory claims out of the permanent rules. For observability, start with a question a team needs answered, such as which build an agent actually verified.
 
+## Work on this repository
+
+Run `git config --local core.hooksPath .githooks` once per clone if it has no custom hooks. Run `python tools/verify.py --base origin/main` to check work in progress. The pre-push hook tests the outgoing commit in a temporary directory, so an uncommitted repair cannot hide a broken push. CI runs the same checks on pull requests and pushes to main. GitHub branch protection is a separate repository setting.
+
+Use [review-handbook](.agents/skills/review-handbook/SKILL.md) for the judgment calls a script cannot make. When adding another handbook, give it a directory under `handbooks/`, its own VERSION, change notes and an entry point. Verification discovers its local links and version. Add a domain check only when a real failure warrants it.
+
+## Bring in a source
+
+Run `python tools/intake.py --watch` locally. Drop a public HTTPS link into `research/inbox/` as an Internet shortcut or a line in a text or Markdown file. See [how intake works](research/README.md#local-inbox) before enabling model calls. A source cannot edit the handbook directly.
+
 ## Use the tools
 
 Run from this checkout with Python 3.10 or newer. No third-party packages are required.

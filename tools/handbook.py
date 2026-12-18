@@ -1,4 +1,4 @@
-"""Read and check the engineering handbook using only the Python standard library."""
+"""Read and check handbooks using only the Python standard library."""
 import argparse
 import json
 from pathlib import Path
@@ -16,10 +16,11 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
-def version():
-    value = read(BOOK / "VERSION").strip()
+def version(book=None):
+    book = book or BOOK
+    value = read(book / "VERSION").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", value):
-        raise ValueError("Use major.minor.patch for the engineering VERSION")
+        raise ValueError(f"Use major.minor.patch for the {book.name} VERSION")
     return value
 
 
@@ -44,7 +45,7 @@ def catalog(text):
                 raise ValueError(f"{key} needs one {field}")
             fields[field] = values[0]
         row = f"| [M{number}](#eng-m{number}) | {fields['title']} |"
-        if text.count(row) != 1:
+        if text.count(row) != 1 or text.count(f"| [M{number}](") != 1:
             raise ValueError(f"{key} disagrees with its index")
         items[key] = fields
     missing = {f"ENG-M{i}" for i in range(1, 41)} - items.keys()
@@ -85,14 +86,19 @@ def bundle():
                    (p.suffix in {".md", ".png"} or p.name == "VERSION")] + [SKILL, RESEARCH])
 
 
-def check():
+def _check_engineering():
     version()
     chapters = sorted(BOOK.glob("[0-9][0-9] *.md"))
     if [p.name[:2] for p in chapters] != [f"{i:02}" for i in range(15)]:
         raise ValueError("Expected one file for each chapter or reference from 00 to 14")
     items = catalog(read(chapters[11]))
-    paths = set(bundle())
-    for path in paths:
+    files = set(bundle())
+    _check_links(files, files)
+    return items
+
+
+def _check_links(paths, portable=None):
+    for path in sorted(paths):
         if path.suffix != ".md":
             continue
         text = read(path)
@@ -101,8 +107,10 @@ def check():
                 continue
             name, _, fragment = link.partition("#")
             target = (path.parent / unquote(name)).resolve() if name else path
-            if target not in paths:
+            if portable is not None and target not in portable:
                 raise ValueError(f"{path.name} has a broken portable link to {link}")
+            if not target.is_relative_to(ROOT) or not target.exists():
+                raise ValueError(f"{path.relative_to(ROOT)} has a broken local link to {link}")
             if fragment:
                 dest = read(target)
                 anchors = re.findall(r'<a id="([^"]+)">', dest)
@@ -113,11 +121,21 @@ def check():
         for image in re.findall(r"!\[.*?\]\((figures/[^)]+)\)", text):
             if not text.split(f"]({image})", 1)[1].lstrip().startswith("|"):
                 raise ValueError(f"Missing text table for {image}")
+
+
+def check():
+    items = _check_engineering()
+    for book in sorted(BOOK.parent.iterdir()):
+        if book.is_dir() and book != BOOK:
+            version(book)
+            _check_links(book.rglob("*.md"))
+    _check_links(ROOT.glob("*.md"))
+    _check_links((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
     return items
 
 
 def pack(path):
-    check()
+    _check_engineering()
     files = bundle()
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(path, "w") as z:
@@ -132,7 +150,7 @@ def pack(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("check", help="Check the handbook, IDs and local links")
+    actions.add_parser("check", help="Check handbooks, IDs and local links")
     actions.add_parser("catalog", help="Print JSON for an audit agent")
     actions.add_parser("pack", help="Build a portable ZIP in dist/")
     actions.add_parser("source", help="Look for a known URL offline").add_argument("url")
@@ -148,7 +166,7 @@ def main():
         pack(path)
         print(path)
     elif args.action == "catalog":
-        print(json.dumps({"version": version(), "mechanisms": check()}, indent=2))
+        print(json.dumps({"version": version(), "mechanisms": _check_engineering()}, indent=2))
     else:
         print(f"Engineering {version()}: {len(check())} IDs checked. Portable links resolve.")
 
