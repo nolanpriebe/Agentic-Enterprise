@@ -1,0 +1,237 @@
+# 8. Direct the work
+
+> A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
+
+## What should the prompt say?
+
+Give every task a **goal**, a **finish condition** that can pass or fail, and **proof** the reviewer can inspect. A time limit tells the agent when to stop. It cannot tell you whether the work succeeded.
+
+| Task | What the agent needs |
+| --- | --- |
+| Bug | A symptom, reproduction step, log line or link. Require reproduction before a fix. |
+| New feature | “Add an output flag. Show that the default text output stays byte for byte identical.” |
+| Refactor | Require zero behavior change. Specify which recording, stored value or command output to compare. |
+| Performance | “Startup takes 1.8 seconds on fixture X.” Name the target and ask for both measurements on X. |
+
+State constraints such as “change no code yet” or “let me review before proceeding.” Let the agent choose the implementation and use the relevant procedure for the steps. Name a practice only to override or redirect a choice. See *Prompt by kind of task* in Reference C.
+
+### Does the agent understand the problem?
+
+For a vague report, ask the agent to restate the problem before sharing your theory. Find one observation that separates likely causes. If a form lost an edit, inspect the saved value. If it persisted, check what the screen reloads. Otherwise trace the save request.
+
+Before sending an important prompt, ask four questions.
+
+1. What would an expert check even if nobody asked?
+2. What original data would they inspect?
+3. Which methods and tools would they use?
+4. What independent evidence could settle whether the result is right?
+
+Use the answers to sharpen the request without expanding its scope. When an experiment can settle a choice, ask for a prototype and a recommendation based on observations. Leave product and preference decisions to the person (chapter 7).
+
+### Steer by naming a practice
+
+“Continue” keeps the current task. Say “new task” to change subjects.
+
+To change course, restate the goal (“Reproduce it. Wait for review before fixing it.”) or name a section below. Ask which decision changed and what evidence supports it.
+
+| If the agent... | Ask it to... |
+| --- | --- |
+| Reports success after compiling | “Run the real product and capture the result” (chapter 4). Ask for the output a user would see. |
+| Claims a speedup after one run | Use “The benchmark checklist” in Reference C. Ask for the run count and range. |
+| Tries a third variation of the same failed fix | “Test the assumption behind both failed fixes” (below). Ask which observation would disprove it. |
+
+### What should the agent show you?
+
+In the first message, state the goal and the smallest change that meets it, then proceed. Lead each report with what changes for the person.
+
+- Label each claim **measured**, **inferred** or **guess**. Show the evidence. Paste the failing output followed by the passing output. Compilation alone cannot prove the feature works (chapter 4).
+- Run every check you can instead of assigning it to the person (chapter 10). Name each practice that affected a decision and explain the choice. Cite only text you read this session.
+- Give your judgment and reasons, even when the answer is “no.” Challenge a faulty premise or a request to expand scope when the extra work would add little value.
+
+If the answer remains unclear, ask for plain language. If the run goes wrong, check your own instructions against *Pitfalls in directing agents* in Reference C. Prioritize a verification skill the agent can run on its own. Keep rules few and add one when the same failure occurs twice (chapter 9).
+
+## What do you need to know before editing?
+
+Investigate unfamiliar code read-only. Hand back findings and begin any change as a separate task.
+
+| Question | What to request |
+| --- | --- |
+| How does this work? Where should new code go? | Ask one agent for a walkthrough a senior engineer new to the area could use. |
+| Why did we build it this way? | Cite commits and review discussions. Mark inferences and gaps. “Nobody wrote down why” is a valid finding. |
+| Why does this choice make sense? | Define the idea plainly, apply it to this case and explain the reasoning. See *Teach an explanation* in Reference C. |
+| What caused this symptom? | Request a cited diagnosis. See Debug below. |
+
+Ask “What data did you use?” Organize the report into five parts covering the overview, key concepts, how it works, where things live and traps.
+
+### What changed since you last worked on this?
+
+For an old topic, state the scope back to the person. If asked for all incidents, include older ones too. Have low-cost delegates review your chat history, source control, issues, team channels and error tracking in parallel. Check findings against live state. List reverted fixes in a short brief. Keep raw transcripts and private context out of the main thread and public output.
+
+See *Rebuild working context* in Reference C. For one unfinished conversation, see Hand work over below.
+
+### What decisions are waiting on the person?
+
+When asked for an update, change nothing. Assume the person remembers only their last message. Open with what awaits them, give one line per request, then explain each decision in order of risk, highest first. Include enough detail to decide, even if the report runs long.
+
+List only product choices, approvals, irreversible actions or access only the person can provide. Leave out work the agent can still do. If nothing needs a decision, say so. Keep items awaiting a decision open. See *Catch-up report* in Reference C.
+
+## Delegate
+
+### Give every delegate the standing contract
+
+The delegating agent owns the result, reviews the diff and writes its own summary. Begin every kickoff with a pointer to the standing contract. Follow it with the goal and task, including any explicit overrides. Open change descriptions and final reports with the goal too.
+
+Every delegate reads the contract first. A kickoff can override defaults within the operator’s authority. Repository checks, permissions and required reviews still apply.
+
+- **Who directs the work?** The person is the operator even when an agent writes the kickoff. Begin every kickoff you write with the same contract pointer.
+- **What must pass?** Meet the stated criteria and all applicable checks. With no task-specific criteria, preserve existing behavior and pass the change’s own tests. Do not invent extra approvals.
+- **Who can block?** Apply the criteria for your role in chapter 6. A required check with missing evidence prevents approval. Report unrelated faults on the base separately.
+- **When can you proceed?** Make reversible decisions without asking. Report what you chose and why.
+- **When must you stop for a person?** Stop for a product or preference decision, a genuine dead end, the same check failing unexpectedly three times on one task, or an irreversible action. Examples include deploying, deleting data, force-pushing to a shared branch and messaging someone outside the run (chapter 10).
+- **When can you request review?** After tests, build and lint pass on the committed head. Open earlier work as a draft. Unattended workers hand off drafts to the coordinator (chapter 10).
+
+### Which tasks can run in parallel?
+
+Give interdependent code to one owner. That owner finishes the part everyone needs first, then delegates internally. When a shared component improves, port the improvement to every consumer and verify each one. Assign a fresh owner to a new phase.
+
+Split work at the top level only when outputs are independent, as in audits, subsystem investigations and competing experiments.
+
+| Goal | How to divide the work | How to use the results |
+| --- | --- | --- |
+| Coverage | Assign distinct slices, such as one feature-map entry per worker. | Combine findings across all slices. |
+| Race | Declare independent checks and the selection rule before launch. | Take the first to pass, rank all or pick the best of the set. |
+| Competing solutions | Give each worker the same brief. | Choose one attempt as the base and incorporate useful ideas from the others. This gives no extra coverage. |
+
+For coverage or a race, define the finish condition and report format first. Give each worker a self-contained brief with the goal, scope, assigned slice or race entry, verification steps and expected report. Require **pass**, **fail** or **inconclusive** with evidence. Mark gaps inconclusive. Consolidate results in one table.
+
+Other useful parallel checks include collecting enough samples to confirm a performance gain and fuzzing before release. See *Parallel fan-out* in Reference C.
+
+### Isolate each parallel agent
+
+Never share a working tree. Prefer a separate machine per agent so each can install dependencies, run the product and record evidence independently. If work must stay local or needs the user's machine, give each agent a fresh checkout and branch from a named base before it starts. Limit a laptop to a few agents at once.
+
+Branch independent changes directly from main so each can land separately. Separate shared writable state, ports and build outputs first (chapter 2).
+
+### Send the coordinator findings and file paths
+
+Send long files, repeated reads, per-feature source reviews, chat histories, profiles and memory snapshots to background delegates. Limit files and turns per phase. Keep only findings in the main thread. Supervise the edits and review the diff. Delegate implementation only where the procedure allows it. Chapter 10 limits edits in issue automation.
+
+Pass file paths in each brief. By default, launch a fresh background delegate for every fix round, retry or queue item. Supply the original brief, later instructions, prior report and branch. Resume a delegate only if you need its checkout, uncommitted changes or running process.
+
+### Script work that others need to repeat or verify
+
+For anything beyond a couple of obvious edits, build the smallest rerunnable tool that performs or verifies the work. This applies even to a one-time migration, analysis or check.
+
+1. Do the first unit by hand. Run the tool on that unit to verify it. Make reruns safe for reviewers.
+2. Script deterministic steps. Reserve agents for judgment. If you split the work, give delegates one read-only brief file with the procedure, verification requirements and limits.
+3. Commit the tool if the work outlives the session. Prefer proof from committed scripts. Check the diff for a script, codemod, generator or delegate brief file. Without one, the work fails this requirement.
+
+### Does the extra worker or tool still help?
+
+Start with the simplest setup that can finish and verify the task within its permissions. When a model or tool changes, replay representative cases with one component removed. Include a past failure and a case where the agent must stop. Compare correctness, completion time, cost per accepted result and human review minutes. Remove the component if it adds no measurable benefit and all required safeguards still hold.
+
+One agent may investigate, plan and implement in sequence. If a change needs independent approval, the author cannot provide it by switching roles. Keep the approval boundary even if a new model can perform every other step. Changing models never resets the failure count.
+
+### Choose a model for a recurring task
+
+Keep the standing defaults until a comparison justifies a change. Evaluate each model together with its reasoning settings for one role at a time.
+
+1. Include representative cases and at least one that requires stopping. For bug fixes, include a confirmed defect, an already fixed bug and a report nobody can reproduce.
+2. Fix the brief, starting commit, tools, fixtures, time and cost limits, and checks. Tune each candidate for actual use. Give every attempt a clean working copy.
+3. Alternate candidates for **at least five trials per side**. Hide the answer key from workers. Run mechanical checks first. Have an independent reviewer score judgment calls under neutral labels.
+4. Reject any configuration that misses quality, time or permission requirements. Compare cost per accepted task among those that qualify (chapter 5). Report the median and range across trials.
+5. Choose the lowest-cost qualifying option. If costs are indistinguishable, retain the current default if it qualifies. If none qualify, keep a person supervising the work.
+
+For a comparison across tasks, the owning repository can use these folders. Reference existing skill cases and the M40 reviewer eval set directly.
+
+| Under `tests/benchmarks/` | Contents |
+| --- | --- |
+| `cases/` | Brief and starting revision per case, grouped by task type |
+| `fixtures/` | Reproducible inputs and reset steps |
+| `checks/` | Runnable assertions and a scoring rubric withheld from workers |
+| `baselines/` | Approved settings, thresholds and a pointer to comparison runs |
+
+Record the decision in the existing log. Repeat the comparison when models, tools or task mix change. Include interrupted trials in the log.
+
+## Hand work over
+
+### How do you pause a run?
+
+Pause only on instruction. “Keep going” and “do not stop” require continued work. At a safe boundary, make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action to pause. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
+
+### Resume from the last verified step
+
+Reconstruct where the previous run stopped using only the current workspace. Never search other projects' transcripts. Verify each inherited claim on the actual artifact, including any reported pass. Resume at the first unfinished step without repeating completed work. See *Take over prior work* in Reference C.
+
+### Which checkouts can you delete?
+
+Apply *Checkout and cache cleanup* in Reference C after parallel work. Check for user pins yourself, even if the audit script reports a checkout safe. Delete a clean, merged, unused and unpinned checkout without asking. Pause cleanup for a decision if a checkout is in use or contains uncommitted work.
+
+## Debug
+
+### What evidence identifies the cause?
+
+When the cause is unknown, return a cited diagnosis. Leave the fix for a separate bug or performance task. Have a separate agent parse large artifacts and return only the relevant findings.
+
+- **Live symptom.** Capture the behavior, isolate the deciding facts, test the mechanism cheaply and trace it to a source line.
+- **Existing artifact.** Preserve the original data, load it into a queryable form and narrow the search. Use the artifact's symbols to map the cause to code. An unmapped stack frame leaves the diagnosis incomplete.
+
+See *Diagnosis of a live symptom or an artifact* in Reference C.
+
+### Which values should the diagnostic log record?
+
+Make each request or unit of work traceable by identifier. Include the level, identifier, operation and relevant state in each record. Add temporary instrumentation as needed during diagnosis. Before merge, remove it or turn it into a structured, always-on diagnostic. If a fact was hard to find, leave a cheap diagnostic that exposes it immediately. Never ship ad hoc prints.
+
+### Fix a bug from reproduction to proof
+
+1. Reproduce the bug yourself through the control tool on the reported surface. Save the failing output (chapter 4).
+2. Use runtime evidence to eliminate explanations until one mechanism remains. Confirm the root cause. Revert changes based on disproved hypotheses.
+3. If a test is cheap, write it and confirm it fails. Apply the smallest fix the evidence supports.
+4. Repeat the reproduction on the same surface. A different surface or an inconclusive result cannot establish a pass.
+5. Report the failing and passing outputs verbatim. Submit the regression test and fix in one passing change.
+
+See *Bug fix from reproduction to proof* in Reference C.
+
+### Trace the first incorrect value or decision
+
+Trace the reproduction back to the first wrong decision or missed state in the code. If you cannot explain a step, instrument it and inspect the actual values.
+
+**Can the triggering state legitimately occur?** If so, handle it where the code failed. If the state should be impossible, find and fix the code that produced it.
+
+Check whether a guard, retry, swallowed error, clamped value or discarded state hides the fault. Find and fix every occurrence of the same fault. Leave a structured diagnostic behind.
+
+### Test the assumption behind both failed fixes
+
+If **two fixes based on the same assumption fail the same check**, test that assumption before trying a third fix.
+
+1. Write the shared assumption in one sentence.
+2. Choose a check that would give a different result if the assumption were false. Run it.
+3. Find what the failures have in common. If only retries fail, trace what changes on retry and correct that difference.
+
+If the **same check fails unexpectedly three times on one task**, stop and show a person the assumption and evidence (chapter 10).
+
+## Performance
+
+### Which operation takes the most time?
+
+Capture a baseline trace with the control tool. Apply *The benchmark checklist* in Reference C before planning a fix and to each later measurement. Identify the slowest operation and confirm its cause in a live run.
+
+Try these changes in order, cheapest first. Verify each attempt before the next and stop when you meet the target.
+
+1. Eliminate work whose result nobody uses.
+2. Reuse a previous result.
+3. Reduce the amount of work.
+4. Defer work until the user can proceed.
+5. Use idle time.
+6. Run independent work concurrently.
+7. Reduce the cost of each operation.
+
+Capture a post-fix trace on the same surface. Load both traces into a queryable store and compare them. Treat an inconclusive comparison or a check on another surface as unverified. Report one headline measurement in the change description. Link the trace comparison with the baseline, final value and difference.
+
+### Improve one metric over many attempts
+
+Choose one metric, which direction means better, and a stopping condition that requires both a target and a minimum attempt count. A suggested starting point is **at least 50% better than baseline and at least 10 iterations**. Prove the measurement harness distinguishes the target case from easier ones, then freeze it.
+
+For each attempt, name the mechanism you expect to affect, change one thing, measure it and decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 10). Revert gains that break behavior. Keep simplifications that leave the metric unchanged or improve it.
+
+Keep the original stopping condition and pursue remaining cheap hypotheses. At a plateau, try a different category of change, test a combination of near misses or reread the source. See *Metric improvement loop* in Reference C.

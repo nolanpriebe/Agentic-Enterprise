@@ -1,0 +1,12 @@
+# Engineering changes
+
+## 0.1.0
+
+First version in this repository. The existing engineering handbook keeps its 10 chapters, 40 mechanisms, six skill examples, 42 testing entries and two diagrams with text equivalents.
+
+- Existing M numbers now also have stable ENG-M identifiers. The reference layout remains available for teams that adopt it. Other projects can demonstrate the same outcome using their own conventions.
+- Each mechanism has a discovery question. The audit skill records evidence, gaps and uncertainty.
+- Chapters 1 and 8 separate authority from worker count and explain how to retire a redundant tool or role.
+- Sources moved to the research index. Earlier PDF exports predate these changes.
+
+For an existing project, keep current controls in force. Compare a scoped assessment with known incidents before adopting new checks.

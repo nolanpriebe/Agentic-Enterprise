@@ -1,0 +1,64 @@
+# Research
+
+Start here when a talk, article or repository changes how you think about engineering. This is the optional reading list. A source can inform several handbooks without becoming a rule in any of them.
+
+## Review a link
+
+1. **Check for an earlier source.** Run `python tools/handbook.py source "URL"` in the repository. This local lookup recognizes common video and post URLs and strips tracking parameters. For a new upload, compare the speaker, recording date, examples and distinctive transcript passages before counting it as independent evidence. Prefer the original. If the original is unclear, say so.
+2. **Extract the decision.** What failed, under what conditions, and what did the practitioner change? Record the demonstrated outcome and the most plausible alternative explanation. Separate observations, predictions and personal preferences.
+3. **Look for disagreement.** Check who produced the evidence, whether it still matches the current system and whether another team can reproduce it. A release count or a popular repository cannot answer those questions. Find the existing ID or chapter. Look for independent replications and a counterexample. Several people repeating one launch post count as one source. Convergence earns a test. A single clear counterexample can narrow an existing rule.
+4. **Choose a disposition.** Ignore duplicates and out-of-scope material. Link supporting evidence once. Hold conflicting or untested ideas in research. Propose a handbook edit only when it changes an engineering decision, states where it applies and supplies a way to detect a wrong recommendation. A link never promotes itself.
+5. **Try removing something.** Compare the simpler approach on a real failure and a valid alternative. If a rule survives only because of a specific model, harness or vendor, keep that detail here and specify when to revisit it. Retire redundant rules without reusing their IDs.
+
+For an unresolved claim, keep one short note under `research/` with the original URL, competing evidence, affected IDs, next experiment and what would change the decision. Reference the note from this index. Keep private sources and raw transcripts out of published work.
+
+**Example.** A talk recommends five agents to review every change. The durable question is whether a reviewer independent of the author catches faults that would otherwise escape. Replay known faults and clean changes under ENG-M40. Compare missed faults, false alarms, wait time and cost with one reviewer. Do not prescribe a number from the talk.
+
+**Scope test.** If an agent run cannot be linked to the revision it verified, explain how to record the revision, outcome and evidence. A tutorial on configuring a particular monitoring dashboard belongs in the tool’s own documentation.
+
+## Engineering sources
+
+The numbers below are engineering chapters. M numbers identify proposed mechanisms inspired by these sources. The speakers did not prescribe the entire catalogue.
+
+| Source | What to inspect | Applies to |
+|---|---|---|
+| [Lauren Tan · All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) | How architecture prevents recurring mistakes, how to verify behavior and when to model a state machine. The working review used translated captions and earlier English notes. | 1–5, ENG-M11, ENG-M39 |
+| [Lauren Tan · longer session](https://x.com/0xSoural/status/2121966479369212299) | Building a product control tool, learning from failed runs and keeping changes reversible. | 1, 4, 6, 8–10 |
+| [Cursor · pstack](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack) | Reviewed snapshot. Compare how the skills and automation restrict writes, maintain verification and test edits to instructions. | 3–10, ENG-M39, ENG-M40 |
+| [Addy Osmani · How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) | Protect checks from the change being judged and assess reviewer quality. | 4, 6, ENG-M35, ENG-M40 |
+| [Matt Pocock · Codebase design](https://github.com/mattpocock/skills/tree/7dd7987c1ed67ba8703b93955830fc755546ec21/skills/engineering/codebase-design) | Compare interface designs. Decide when adapters justify another abstraction. | 2, 5, 7, ENG-M7, ENG-M28 |
+| [@_khrus · deepening modules](https://x.com/_khrus/status/2118971805885239777) | Review touched modules and schedule deeper maintenance where useful. | 2, 10, ENG-M4, ENG-M34 |
+| [Zonder Labs · Why is AI Slop so Frustrating to Read?](https://zonderlabs.com/slop) | Detect writing that sounds clear but leaves readers without a decision. | 9, Reference C |
+| [@elianiva_ · formal verification](https://x.com/elianiva_/status/2122227548893610250) | One practitioner example of formal checks and statecharts. | 5 |
+| John Ousterhout · *A Philosophy of Software Design* | Module depth, encountered through Pocock and @_khrus. The book was not reviewed directly. | 2, ENG-M4 |
+| [AWS Events · How the most advanced teams manage the full SDLC on an agentic stack](https://www.youtube.com/watch?v=4Qek_jhSWsI) | Review queues, previews and the cost of accepted outcomes. Chapter 5 uses illustrative figures. | 1, 4, 5, 10 |
+
+## Evidence about scale
+
+These studies suggest questions for a local trial. Agent volume, output volume and useful results measure different things.
+
+| Source | Question to test | Applies to |
+|---|---|---|
+| [Anthropic · How employment is changing](https://www.anthropic.com/research/employment-at-anthropic) | Who spends time reviewing, repairing or waiting after a team automates a task? The company's adoption was not random. | 1, 10 |
+| [Anthropic · Expectations for the future](https://www.anthropic.com/research/expectations-for-the-future) | Which statements reflect expectations and which describe observed work? | 1, future organizational research |
+| [Anthropic · Evidence from scaling agents](https://www.anthropic.com/institute/scaling-agents) | Does more parallel work shorten time to the same verified result? What does coordination cost? | 1, 5, 8, 10 |
+
+## How to maintain guidance
+
+| Source | Idea to borrow |
+|---|---|
+| [Defense Standardization Program · Performance specifications](https://www.dsp.dla.mil/Policy-Guidance/FAQs/Performance-Specifications/) | Describe the required result and an objective test. Specify a method only when it matters. |
+| [NASA · Requirements Verification Matrix](https://www.nasa.gov/reference/appendix-d-requirements-verification-matrix/) | Give a requirement a permanent identifier and trace it to its source and verification method. |
+| [NIST · Assessment procedures](https://csrc.nist.gov/pubs/sp/800/53/a/r5/final) | Tailor the depth of assessment to the risk. |
+| [NIST · OSCAL profiles](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) | Let a project select relevant requirements from a common catalogue. |
+
+## Related implementations
+
+These are precedents to compare, not dependencies. Their published experiments have not been independently reproduced here.
+
+| Project | What to borrow | Limit |
+|---|---|---|
+| [Harness Engineering](https://github.com/lopopolo/harness-engineering/blob/trunk/sources/AGENTS.md) | Separate primary evidence, interpretation and operational playbooks. | Repeated sources can share one origin. |
+| [Harness Score](https://github.com/paladini/harness-score) | Check claims about repository contents deterministically where possible. | A scanner cannot establish that a team actually runs a workflow. |
+| [Redpanda Skills](https://github.com/redpanda-data/skills/blob/main/skills-sync-routine.md) | Compare changes upstream with affected guidance and evaluation cases. | Product-specific details expire quickly. |
+| [Docker Skills](https://github.com/docker/skills/blob/main/catalog.yaml) | Version components within one shared repository. | A distribution version alone cannot identify which guidance changed. |

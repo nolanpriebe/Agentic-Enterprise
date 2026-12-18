@@ -1,0 +1,66 @@
+# Start here
+
+Before you ask an agent to add a feature, open the nearest one like it. Would you want the agent to copy that code? Fix any misleading examples first.
+
+## What to adopt
+
+Start with a failure you can reproduce. Ask which assumption let it happen, then choose the smallest change that would catch it next time. Try the change on a known failure and a valid case. Keep it only if the improvement justifies the cost.
+
+The handbook offers a reference design. Its commands, filenames, team sizes and suggested thresholds are starting points. A team can adopt a specific convention as policy. Otherwise judge the outcome and accept equivalent evidence. A project’s existing permission limits and independent approvals still apply.
+
+For a read-only assessment, use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md). The 40 numbered mechanisms cover the catalogue. The chapters also cover decisions and working practices that require other evidence.
+
+## Choose a starting point
+
+### Start a new codebase
+
+1. Before the first feature, define module boundaries, feature folders and ownership (chapters 1–2).
+2. Enforce the checks listed under “A new codebase” in Reference A. Start with empty baselines. Run checks from the base branch so agents cannot change how CI judges their work (chapter 3).
+3. As soon as the product runs, have the agent demonstrate each change in it (chapter 4). Read chapter 7 before the first large feature.
+
+### Clean up an existing codebase
+
+1. Record current violations and block new ones before moving code. Start with “The first five on an existing codebase” in Reference A.
+2. Have the agent run the product and capture current behavior in tests at the interfaces (chapters 4–5).
+3. Restructure one change at a time. Verify that each preserves behavior (chapter 2).
+
+### Introduce agents to a team with established rules
+
+1. Identify rules that rely on documentation or review alone. Enforce them through structure, types or static checks wherever possible (chapters 1, 3 and 9).
+2. Restrict the agent’s credentials. Protect guard files from unauthorized edits. Only a human owner may approve and merge guard changes (chapters 3, 6 and 10).
+3. Begin at stage 1 with one agent. Have it run the product and show what happened. Verify every change yourself before merge (chapter 4).
+
+### Run agents unattended
+
+1. Confirm that you trust local verification at stage 2 (chapters 1 and 4).
+2. Run one cycle manually with the four-part written contract and a decision log. Turn recurring failures into tools, skills or checks (chapters 8 and 10).
+3. Trigger only triage at first. Allow drafts only. Keep human review before merge until stage 4, when every merge condition in chapter 6 must still hold.
+
+See chapter 1 for the four stages of supervision. Reference A explains the numbered checks and skills (M1 to M40).
+
+## Find a chapter or reference
+
+| Section | Question |
+|---|---|
+| [1. Principles](01%20Principles.md) | Where should I enforce a rule? When can I give agents more autonomy? |
+| [2. Structure the codebase](02%20Structure%20the%20codebase.md) | Which module should own this code or state? |
+| [3. Guardrails and corrections](03%20Guardrails%20and%20corrections.md) | How do I prevent a mistake from recurring? |
+| [4. Runtime verification](04%20Runtime%20verification.md) | What should the agent run and show me? |
+| [5. Tests, formal checks and measurement](05%20Tests,%20formal%20checks%20and%20measurement.md) | Which tests matter? Can I trust this measurement? |
+| [6. Review and merge](06%20Review%20and%20merge.md) | What evidence do I need? Who may merge? |
+| [7. Design and plan](07%20Design%20and%20plan.md) | How much design does this change need? |
+| [8. Direct the work](08%20Direct%20the%20work.md) | How do I assign, debug or hand off work? |
+| [9. Rules and skills](09%20Rules%20and%20skills.md) | When should I write a rule or skill? How do I test it? |
+| [10. Automation](10%20Automation.md) | What permissions and limits does an unattended run need? |
+| [Reference A — Mechanism catalogue](11%20Reference%20A%20-%20Mechanism%20catalogue.md) | How do I build and adopt M1 to M40? |
+| [Reference B — Templates and skill drafts](12%20Reference%20B%20-%20Templates%20and%20skill%20drafts.md) | Where are the repository layout, skill drafts, testing guide and glossary? |
+| [Reference C — Procedures and checklists](13%20Reference%20C%20-%20Procedures%20and%20checklists.md) | Where are the steps, checklists and worked examples? |
+| [Sources and open questions](14%20Sources%20and%20open%20questions.md) | Which assumptions and recommendations still need testing? |
+
+## Five terms used throughout
+
+- **Change** means one reviewable unit of work, such as a pull request.
+- **Platform** means the layer that features build on.
+- **Level** identifies where a rule takes effect, from L1 (structure) through L6 (human review).
+- **Verdict** records a reviewer’s decision on one commit. The values are pass, fail and inconclusive. Any verdict can carry the “Needs a person” flag.
+- **Guard files** include checks, rule data, CI configuration for those checks, baselines, exceptions, review guidance, the agent instruction file and skills. A baseline update made by the check’s own tool that only removes entries or lowers counts follows normal merge rules (M31, M35).
