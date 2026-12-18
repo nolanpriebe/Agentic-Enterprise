@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from tools import arena, intake
 
@@ -65,6 +65,42 @@ class IntakeTests(unittest.TestCase):
                                    for url in intake.links(state)], ["duplicate", "unreadable"])
             prepare.assert_called_once()
             vote.assert_not_called()
+
+    @patch("tools.intake.urlopen")
+    @patch("tools.arena.ask")
+    def test_post_reader_includes_quoted_source(self, ask, fetch):
+        tweet = {"id": "123", "text": "Comment", "quote": {
+            "id": "456", "text": "Original evidence", "media": {"videos": []}}}
+        fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
+        ask.return_value = dict(EXAMPLE, target="10", change="Share a workflow only when permissions match.")
+        vote = Mock(return_value={"status": "proposed"})
+        with TemporaryDirectory() as folder:
+            state = Path(folder)
+            url = "https://x.com/user/status/123?s=tracking"
+            self.assertEqual(intake.process(url, state, vote=vote), "proposed")
+            self.assertEqual(intake.process("https://twitter.com/i/status/123", state, vote=vote),
+                             "duplicate")
+            vote.assert_called_once()
+            proposal = vote.call_args.args[0]
+            self.assertIn("permissions", proposal["current"])
+            self.assertEqual(proposal["source_text"][1]["text"], "Original evidence")
+            self.assertNotIn("source_text", next(state.glob("*.json")).read_text())
+        fetch.assert_called_once_with("https://api.fxtwitter.com/i/status/123", timeout=15)
+        prompt = ask.call_args.args[1]
+        self.assertIn("Original evidence", prompt)
+        self.assertIn("media_not_reviewed", prompt)
+        self.assertNotIn("s=tracking", prompt)
+        self.assertFalse(ask.call_args.kwargs["search"])
+
+    @patch("tools.intake.urlopen")
+    def test_post_reader_rejects_wrong_id_and_handles_outages(self, fetch):
+        url = "https://twitter.com/user/status/123"
+        fetch.return_value.__enter__.return_value.read.return_value = '{"tweet":{"id":"124","text":"wrong"}}'
+        self.assertEqual(intake.public_post(url), [])
+        fetch.side_effect = TimeoutError()
+        self.assertEqual(intake.public_post(url), [])
+        self.assertEqual(intake.public_post("https://example.org/status/123"), [])
+        self.assertEqual(fetch.call_count, 2)
 
     def test_private_inputs(self):
         for url in ("https://127.0.0.1/a", "https://someone:secret@example.com/",
