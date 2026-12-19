@@ -33,6 +33,8 @@ Intake checks the handbook before spending quota and validates it again after ed
 
 ## Review a link
 
+**Finding new sources.** When scouting for new material, start with the research, engineering and blog posts of Anthropic, OpenAI, Google DeepMind, xAI (Grok) and SpaceX. Include first-hand accounts from Silicon Valley startups, articles, talks and bookmarks shared for review. Use the original publication date. Search the past six months and extend to nine months only for especially relevant work. Skip duplicates and send relevant originals through the same intake and voting process regardless of publisher. This age limit applies only to new discoveries.
+
 1. **Check for an earlier source.** Run `python tools/handbook.py source "URL"` in the repository. This local lookup recognizes common video and post URLs and strips tracking parameters. For a new upload, compare the speaker, recording date, examples and distinctive transcript passages before counting it as independent evidence. Prefer the original. If the original is unclear, say so.
 2. **Extract the decision.** What failed, under what conditions, and what did the practitioner change? Record the demonstrated outcome and the most plausible alternative explanation. Separate observations, predictions and personal preferences.
 3. **Look for disagreement.** Check who produced the evidence, whether it still matches the current system and whether another team can reproduce it. A release count or a popular repository cannot answer those questions. Find the existing ID or chapter. Look for independent replications and a counterexample. Several people repeating one launch post count as one source. Convergence earns a test. A single clear counterexample can narrow an existing rule.
