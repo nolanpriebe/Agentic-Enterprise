@@ -33,7 +33,7 @@ Chapter 4 covers runtime evidence. For long or unattended work, keep a decision 
 
 ### Test the assumption the change depends on
 
-If you change a stored record, can the new reader load an old record that lacks the new field? Load a saved record with the real reader and show the result.
+When you change a stored record, show the real reader loading an old record that lacks the new field. If a migration must keep accepting writes, rehearse the switch in isolation. Match client requests during the switch to their responses and stored results. Report rejected writes even if retries succeed and all copied records match. For an agreed pause in writes, verify that the pause stays within its limits and writes resume.
 
 Look beyond the diff for what could break. Check library source, execution order, stored formats, flags and code several calls downstream. Verify that callers and interfaces exist. A caller list alone can’t establish safety.
 

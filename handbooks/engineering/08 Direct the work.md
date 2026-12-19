@@ -75,6 +75,8 @@ When asked for an update, change nothing. Assume the person remembers only their
 
 List only product choices, approvals, irreversible actions or access only the person can provide. Leave out work the agent can still do. If nothing needs a decision, say so. Keep items awaiting a decision open. See *Catch-up report* in Reference C.
 
+Keep a brief for a single decision as a dated snapshot. If people return to it to decide what needs attention each day, try a maintained view. Name the person responsible for updates and show when the data last refreshed successfully so readers can spot a missed update. If only the format recurs, reuse the template with fresh data.
+
 ## Delegate
 
 ### Give every delegate the standing contract
@@ -132,7 +134,7 @@ Write down the failure the extra step prevents. Suppose five workers prepare, im
 
 **Benchmark every change to how work is delegated.** Use the same starting revision and task with the current process, the proposed one and the simplest viable alternative. Include a past failure, a valid alternative and a case that must stop. Define unacceptable failures first. Count missed defects, unnecessary interventions and accepted results. Record elapsed time, cost per accepted result and human review minutes when available. Mark missing measurements unknown.
 
-Recheck after a model, tool or permission change. Remove an extra step when the simpler process preserves the required outcomes across representative cases and costs less to run or maintain. Keep the test that would reveal a regression.
+Recheck after a model, tool or permission change. If agents use automatically generated notes between sessions, try the same task sequence with and without those notes. Give both runs read-only search of the same authorized workspace history. Check separately whether agents can recover a past fact and apply it to a new task after conditions change. Include the cost of preparing the notes. Remove an extra step when the simpler process preserves required outcomes across representative cases and costs less to run or maintain. Keep the regression check.
 
 ### What if new evidence contradicts a rule?
 
@@ -176,6 +178,8 @@ For a comparison across tasks, the owning repository can use these folders. Refe
 | `baselines/` | Approved settings, thresholds and a pointer to comparison runs |
 
 Record the decision in the existing log. Repeat the comparison when models, tools or task mix change. Include interrupted trials in the log.
+
+When you evaluate harder tasks you hope to delegate, score them separately from tasks the agent must keep passing. Gains on harder tasks must never offset a failed requirement. Between comparisons, move a hard task into the regression set once it passes reliably across independent trials and you intend to rely on it. Keep its inputs and checks fixed. Add a harder task that matters to the team. One case list with two labels is enough. Skip the split if every case must pass.
 
 ## Hand work over
 

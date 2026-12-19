@@ -48,6 +48,8 @@ Log problems as you find them. In the next round, fix each one that serves the g
 
 If a CI result, merge or branch update tells you when to check again, use an event watcher with a long fallback timer. Otherwise, set a fixed interval based on when another check would be useful.
 
+When runs share an API quota, check whether routine status requests leave enough capacity for required verification. If polling delays those checks, try limiting total polling across runs to reserve capacity for them. Compare how many changes finish verification on time under the same workload. Skip the extra limit if an event watcher with a fallback timer already solves the problem. A required check that cannot run still leaves the verdict inconclusive.
+
 ### Who can merge?
 
 An unattended worker hands off a draft. Supervised changes may request review once tests, build and lint pass on the committed head. An agent may merge only when every condition in chapter 6 holds. A draft-only assignment ends at handoff.
@@ -204,6 +206,8 @@ Trigger a separate line on every release. Prove you tested the build users recei
 4. Follow “Install and safety-test a line” in Reference C. Use a test channel or a harmless report. Enable normal traffic only after **all seven safety checks pass**.
 
 Include the applicable cases below. When workers with different permissions share a computer, run the permission test after the more privileged worker signs in to a test account. Confirm the restricted worker can still do its job and cannot use the existing session to exceed its grant. Skip the extra run if an existing test already verifies this handoff.
+
+If a scheduled job must process every finished session, start a test session before a scan and finish it just afterward. Check that a later run records exactly one result for that session. A scan that skips active sessions and advances its cutoff by creation time can miss them permanently. Carry skipped sessions forward or replay the earlier window without duplicating results. Skip this extra tracking if scanning by completion time already captures late finishes.
 
 | Test | Required outcome |
 | --- | --- |

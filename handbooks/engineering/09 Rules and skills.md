@@ -107,7 +107,7 @@ Move occasional detail to `references/`. Link directly from `SKILL.md` with a re
 
 ### Design scripts for an agent that reads only their output
 
-List each script in `SKILL.md` with a one-line purpose. Make it runnable in one command by path from the skill root. Declare dependencies inside the script or document them. Pin every external tool's version.
+List each script in SKILL.md with a one-line purpose and one command to run it by path from the skill root. Declare dependencies in the script or document them. Pin every external tool’s version. Before sharing a script across machines, try the command in a clean supported environment with only the declared setup. Check that it produces the expected result without relying on the author’s local paths, cached files or extra tools. An existing clean CI run that checks the same result suffices.
 
 Never prompt for input. Bound the output, send data to standard output and diagnostics to standard error, and tell the agent what to try after an error. Give every destructive operation a dry-run flag. These conventions also apply to the control tool in 4. Runtime verification. See “Script conventions for agents” in Reference C.
 

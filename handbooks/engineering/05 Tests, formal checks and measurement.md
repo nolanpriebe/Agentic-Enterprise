@@ -12,7 +12,7 @@ Use fast, reliable unit tests for individual pieces of logic. The feature can st
 
 ### Would the test catch a bug and survive a refactor?
 
-Apply both questions to every test you write, change or keep. Start with five in the area you change most. Rewrite or remove tests that fail either check.
+Apply both questions to every test you write, change or keep. Start with five in the area you change most. Rewrite or remove tests that fail either check. If a brittle test guards a security or legal requirement, preserve its coverage. Before removing it, show that another test catches the same violation in the implementation. Keep any test the governing policy requires.
 
 | What would you change? | What should the test do? | If it doesn't, look for |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Apply both questions to every test you write, change or keep. Start with five in
 
 Derive expected results from the requirement. Check what callers can observe and act on, including return values, error kinds, state they can read back and effects on outside systems. Check the error kind instead of matching message text. Pair each case where an effect must never occur with one where it must occur.
 
-Avoid tests that depend on timing or unrelated global state, mostly exercise mocks or would be discarded immediately after the fix.
+Avoid tests that depend on timing or unrelated global state, mostly exercise mocks or become obsolete with the fix. When removing a feature, verify the removal once. Skip a lasting test that merely records the deletion. If the feature’s return would violate a current requirement, test that violation through the public interface. Keep policy-required tests and the migration check for new references.
 
 When the same agent writes the code and the tests, deliberately break the code and confirm a test fails. Mutation testing automates this check. Use coverage reports to find gaps. Never gate a change on coverage.
 
@@ -110,7 +110,7 @@ Choose the least costly tool that answers your question. Prefer one the develope
 
 ### What must the next agent be able to verify?
 
-Leave a skill in the codebase that lets the next agent identify affected checks, run them, distinguish bugs from modeling errors and update the verification when behavior changes intentionally.
+Leave a skill in the codebase so the next agent can find and run affected checks, distinguish bugs from modeling errors and update checks when behavior changes intentionally. When a separate model could omit a possible event order, try replaying recorded runs from the covered revision through the model. If it rejects an observed sequence within scope, treat the affected guarantee about the code as unverified until you resolve the mismatch. Matching samples alone cannot establish full agreement. Skip this replay when the verifier checks the transitions directly in the implementation.
 
 - State the property and the harm in one plain sentence each. Specify the bounds and exclusions.
 - Map model steps to code. Treat a step as indivisible only if the code guarantees it. Record the files and functions each check covers and the commit where you last confirmed the match.
