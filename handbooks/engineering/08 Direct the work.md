@@ -152,7 +152,7 @@ Apply this to the handbook itself. Compare the same task with local instructions
 
 Separate **coverage** from **priority**. Complete the requested checks before selecting the most important findings to show. Ten readers can divide chapters, or one can follow the same list. Reuse observations across chapters. Resolve conflicting verdicts by checking the disputed behavior against the same revision.
 
-An audit grants read access only. When implementation is authorized, group findings with the same cause and split changes that need different owners or rollback plans. Follow local branch and review policy. Give each change a failing example, a valid case to preserve and a test of the result. Rerun the affected checks on the proposed revision. Leave unverified findings as questions until the missing evidence arrives.
+Keep the audit within the read access the owner authorized. When implementation is authorized, group findings with the same cause and split changes that need different owners or rollback plans. Follow local branch and review policy. Give each change a failing example, a valid case to preserve and a test of the result. Rerun the affected checks on the proposed revision. Leave unverified findings as questions until the missing evidence arrives.
 
 For the delivery example, one change can move eligibility into its own folder, update both callers and test the 100-point boundary. An unrelated change to deployment permissions belongs with its owner. Use the [change instructions](../../.agents/skills/apply-engineering/SKILL.md) to prepare a patch or review request.
 

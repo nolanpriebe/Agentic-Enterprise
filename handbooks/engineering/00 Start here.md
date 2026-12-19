@@ -18,13 +18,13 @@ For a first rollout, pick one recurring task that someone still checks by hand. 
 
 ## Give this handbook to an agent
 
-Unpack the handbook separately from the project and point the agent at both folders. Start with this request.
+Unpack the handbook separately from the project and point the agent at both folders. For a question about code layout, that may be enough. To find out why customers still get the wrong email, let the agent follow the fix from the original report to the version the email job actually ran. Both tests could have passed before someone rolled back the release.
+
+Give the agent read-only access to the relevant records or share an export. Start with this request.
 
 > Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only audit of this repository. Cover all ten chapters and every active mechanism. Include the feature folders. Show the three changes that would help most, what to leave alone and what you could not verify. Keep full coverage behind that summary.
 
 To divide the work, add “Use one independent reviewer per chapter and combine the findings.” A single agent can follow the same plan. Limit a focused review by naming a chapter or ID.
-
-Give reviewers access to local history, change notes and any relevant build or review records. If there has never been a release, ask what to check on the first one. If the release happened but its records are missing, ask where to find them.
 
 When you want changes, give a separate instruction.
 
