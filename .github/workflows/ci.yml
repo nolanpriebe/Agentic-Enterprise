@@ -11,17 +11,25 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      HANDBOOK_OFFLINE: "1"
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify
+      - name: Verify with the prior runner
+        shell: bash
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          runner=tools/verification/__init__.py
           if [[ "$BASE" =~ ^0+$ ]]; then
             python tools/verify.py
+          elif git cat-file -e "$BASE:$runner" 2>/dev/null; then
+            git show "$BASE:$runner" | python -I - --base "$BASE"
           else
+            # Bootstrap from the release that only had a standalone ID check.
+            git show "$BASE:tools/check_base.py" | python -I - "$BASE"
             python tools/verify.py --base "$BASE"
           fi

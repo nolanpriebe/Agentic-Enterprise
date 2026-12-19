@@ -16,7 +16,8 @@ class CliTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         repo = Path(temp.name) / "copy"
         for folder in ("tools", "handbooks", ".agents", ".github", "research", "evaluations"):
-            shutil.copytree(root / folder, repo / folder, ignore=shutil.ignore_patterns("__pycache__", "inbox", ".intake"))
+            ignored = ("inbox",) if folder == "research" else ()
+            shutil.copytree(root / folder, repo / folder, ignore=shutil.ignore_patterns("__pycache__", *ignored))
 
         for page in root.glob("*.md"):
             shutil.copyfile(page, repo / page.name)

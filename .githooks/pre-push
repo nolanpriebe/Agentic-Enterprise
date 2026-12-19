@@ -8,5 +8,10 @@ do
         case "$previous" in *[!0]*) echo "Fetch the remote branch before pushing." >&2; exit 1 ;; esac
         previous=$(git merge-base "$head" refs/remotes/origin/main || true)
     fi
-    python tools/check_push.py "$head" "$previous"
+    runner=tools/verification/__init__.py
+    if [ -n "$previous" ] && git cat-file -e "$previous:$runner" 2>/dev/null; then
+        git show "$previous:$runner" | python -I - --head "$head" --base "$previous"
+    else
+        python tools/verify.py --head "$head" --base "$previous"
+    fi
 done

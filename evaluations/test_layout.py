@@ -1,4 +1,4 @@
-"""This repository adopts one package per tooling feature. Infrastructure stays at the root."""
+"""Every tooling command delegates to a tested package, including verification."""
 import ast
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,11 +6,12 @@ import unittest
 
 
 def check_layout(root):
-    infrastructure = {"__init__.py", "check_base.py", "check_push.py", "verify.py"}
     for path in root.glob("*.py"):
-        if path.name in infrastructure:
-            continue
         module = ast.parse(path.read_text(encoding="utf8"))
+        if path.name == "__init__.py":
+            if len(module.body) > int(ast.get_docstring(module) is not None):
+                raise ValueError("Keep tools/__init__.py empty except for its docstring")
+            continue
         imports = [n for n in ast.walk(module) if isinstance(n, ast.ImportFrom)
                    and n.module and n.module.startswith("tools.") and [a.name for a in n.names] == ["main"]]
         actions = [node for node in ast.walk(module) if isinstance(node, ast.Call)]
@@ -30,6 +31,17 @@ def check_layout(root):
 class LayoutTests(unittest.TestCase):
     def test_our_commands_have_owners(self):
         check_layout(Path(__file__).resolve().parents[1] / "tools")
+
+    def test_verification_follows_the_same_rule(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cli = root / "verify.py"
+            cli.write_text("def run_inbox(): pass")
+            with self.assertRaisesRegex(ValueError, "one feature package"):
+                check_layout(root)
+            cli.rename(root / "__init__.py")
+            with self.assertRaisesRegex(ValueError, "docstring"):
+                check_layout(root)
 
     def test_loose_implementation_fails_and_cohesive_package_passes(self):
         with TemporaryDirectory() as tmp:
