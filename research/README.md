@@ -32,8 +32,8 @@ The numbers below are engineering chapters. M numbers identify proposed mechanis
 
 | Source | What to inspect | Applies to |
 |---|---|---|
-| [Lauren Tan · All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) | How architecture prevents recurring mistakes, how to verify behavior and when to model a state machine. The working review used translated captions and earlier English notes. | 1–5, ENG-M11, ENG-M39 |
-| [Lauren Tan · longer session](https://x.com/0xSoural/status/2121966479369212299) | Building a product control tool, learning from failed runs and keeping changes reversible. | 1, 4, 6, 8–10 |
+| [Lauren Tan · All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g) | How architecture prevents recurring mistakes, how to verify behavior and when to model a state machine. The replay used English captions. At 14:36, faster startup comes with higher idle memory use. | 1–5, ENG-M11, ENG-M39 |
+| [Lauren Tan · longer session](https://x.com/0xSoural/status/2121966479369212299) | Building a product control tool, learning from failed runs and keeping changes reversible. At 27:12, a fix on the main branch still needs a release. | 1, 4, 6, 8–10 |
 | [Cursor · pstack](https://github.com/cursor/plugins/tree/67f6abcbeaa4b549c30f7fd7074424b3f747dcab/pstack) | Reviewed snapshot. Compare how the skills and automation restrict writes, maintain verification and test edits to instructions. | 3–10, ENG-M39, ENG-M40 |
 | [Addy Osmani · How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) | Protect checks from the change being judged and assess reviewer quality. | 4, 6, ENG-M35, ENG-M40 |
 | [Matt Pocock · Codebase design](https://github.com/mattpocock/skills/tree/7dd7987c1ed67ba8703b93955830fc755546ec21/skills/engineering/codebase-design) | Compare interface designs. Decide when adapters justify another abstraction. | 2, 5, 7, ENG-M7, ENG-M28 |
@@ -41,7 +41,7 @@ The numbers below are engineering chapters. M numbers identify proposed mechanis
 | [Zonder Labs · Why is AI Slop so Frustrating to Read?](https://zonderlabs.com/slop) | Detect writing that sounds clear but leaves readers without a decision. | 9, Reference C |
 | [@elianiva_ · formal verification](https://x.com/elianiva_/status/2122227548893610250) | One practitioner example of formal checks and statecharts. | 5 |
 | John Ousterhout · *A Philosophy of Software Design* | Module depth, encountered through Pocock and @_khrus. The book was not reviewed directly. | 2, ENG-M4 |
-| [AWS Events · How the most advanced teams manage the full SDLC on an agentic stack](https://www.youtube.com/watch?v=4Qek_jhSWsI) | Review queues, previews and the cost of accepted outcomes. Chapter 5 uses illustrative figures. | 1, 4, 5, 10 |
+| [AWS Events · How the most advanced teams manage the full SDLC on an agentic stack](https://www.youtube.com/watch?v=4Qek_jhSWsI) | Review queues, previews and the cost of accepted outcomes. The shared computer at 47:51 motivates Chapter 10’s permission test. Chapter 5 uses illustrative figures. | 1, 4, 5, 10 |
 
 ## Evidence about scale
 
@@ -51,14 +51,14 @@ These studies suggest questions for a local trial. Agent volume, output volume a
 |---|---|---|
 | [Anthropic · How employment is changing](https://www.anthropic.com/research/employment-at-anthropic) | Who spends time reviewing, repairing or waiting after a team automates a task? The company's adoption was not random. | 1, 10 |
 | [Anthropic · Expectations for the future](https://www.anthropic.com/research/expectations-for-the-future) | Which statements reflect expectations and which describe observed work? | 1, future organizational research |
-| [Anthropic · Evidence from scaling agents](https://www.anthropic.com/institute/scaling-agents) | Does more parallel work shorten time to the same verified result? What does coordination cost? | 1, 5, 8, 10 |
+| [Anthropic · Evidence from scaling agents](https://www.anthropic.com/institute/scaling-agents) | Does more parallel work shorten time to the same verified result? What does coordination cost? Can a reviewer tell who sent a message under a shared identity? | 1, 5, 8, 10 |
 
 ## How to maintain guidance
 
 | Source | Idea to borrow |
 |---|---|
 | [Defense Standardization Program · Performance specifications](https://www.dsp.dla.mil/Policy-Guidance/FAQs/Performance-Specifications/) | Describe the required result and an objective test. Specify a method only when it matters. |
-| [NASA · Requirements Verification Matrix](https://www.nasa.gov/reference/appendix-d-requirements-verification-matrix/) | Give a requirement a permanent identifier and trace it to its source and verification method. |
+| [NASA · Requirements Verification Matrix](https://www.nasa.gov/reference/appendix-d-requirements-verification-matrix/) | Trace each mandatory requirement to its source and verification method. Chapter 6 accepts a direct link to the clause. |
 | [NIST · Assessment procedures](https://csrc.nist.gov/pubs/sp/800/53/a/r5/final) | Tailor the depth of assessment to the risk. |
 | [NIST · OSCAL profiles](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) | Let a project select relevant requirements from a common catalogue. |
 

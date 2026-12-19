@@ -1,5 +1,11 @@
 # Engineering changes
 
+## 0.5.0
+
+The audit skill can follow a change through authorized read-only connections or supplied records. It checks which build ran after a deployment or rollback and leaves only unsupported claims open. Offline audits stay offline.
+
+Chapter 5 flags regressions that could change a performance decision. Chapter 6 traces mandatory requirements to checks. Chapter 10 checks which release reached the reporter, whether workers inherit a previous session’s permissions and who approved an action when agents can send messages under a person’s name.
+
 ## 0.4.1
 
 The audit skill checks available history before drawing conclusions from a snapshot. Reviewers distinguish a first event that has yet to happen, missing records and behavior that needs a runtime check. The 50 audit questions and their meanings are unchanged.

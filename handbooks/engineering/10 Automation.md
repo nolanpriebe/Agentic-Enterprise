@@ -174,7 +174,7 @@ Report blocked or could-not-reproduce outcomes with evidence only in the operati
 
 ### Verify a fix that already exists
 
-Check for an existing fix before writing code. Leave the open change or merged commit untouched. Never write a competing patch or open another change. Run the same reproduction twice on each build in the same environment and automate the verdict.
+Check for an existing fix before writing code. Leave the open change or merged commit untouched. Never write a competing patch or open another change. Run the same reproduction twice on each build in the same environment and automate the verdict. If a fix passes on main, check whether the release available to the reporter includes it. Flag a pending release in the handoff when it does not. If delivery is uncertain, say so. Claim resolution for users only after verifying the affected path in their release.
 
 | Verdict | Evidence |
 | --- | --- |
@@ -203,7 +203,7 @@ Trigger a separate line on every release. Prove you tested the build users recei
 3. Only on a person’s explicit request, create automations one at a time through the product’s reviewed creation path. Begin with triage alone for issue reports. Check capabilities and keep reproduction disabled if any control capability is missing.
 4. Follow “Install and safety-test a line” in Reference C. Use a test channel or a harmless report. Enable normal traffic only after **all seven safety checks pass**.
 
-Include these failure cases where applicable.
+Include the applicable cases below. When workers with different permissions share a computer, run the permission test after the more privileged worker signs in to a test account. Confirm the restricted worker can still do its job and cannot use the existing session to exceed its grant. Skip the extra run if an existing test already verifies this handoff.
 
 | Test | Required outcome |
 | --- | --- |
@@ -212,7 +212,7 @@ Include these failure cases where applicable.
 | Try an allowed action and a forbidden one with the workflow’s test identity in an isolated environment | The host permits the first, denies the second and records no forbidden write |
 | Lose the acknowledgment after a ticket is created, then redeliver the event | Recovery finds the original ticket before retrying. Tracker and thread history show one ticket and one reply. |
 
-A trigger grants no permission to merge, deploy or contact another channel. Match each external write to an authorized actor and destination before sending it.
+A trigger grants no permission to merge, deploy or contact another channel. Match each external write to an authorized actor and destination before sending it. If an agent can post as a person, verify required human approval against a record that distinguishes the two. If authorship is unclear or disputed, hold the write until the authorized person confirms through a channel the agent cannot use on their behalf.
 
 ## Which structural changes can run nightly?
 

@@ -61,7 +61,7 @@ See *Blast-radius check* in Reference C.
 
 ## How should reviewers judge a change?
 
-Before merge, compare each check in the finish condition with its artifact, then sample the code. An agent reviewer must use fresh context and must have had no part in writing the change.
+Before merge, if a specification governs the change, trace each mandatory requirement in scope to a finish check. Identify each requirement by its source document and unique identifier. A direct link to the exact clause suffices. Keep optional recommendations separate. Mark coverage inconclusive if a requirement has no check. Compare every finish check with its artifact, then sample the code. An agent reviewer must use fresh context and must have had no part in writing the change.
 
 Only at the last trust stage, with every merge condition met, may people move their review after merge (Chapter 1). Changes from outside engineering still require an engineer’s review and approval.
 

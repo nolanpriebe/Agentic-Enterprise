@@ -174,7 +174,7 @@ Lead with **faster**, **slower**, **no measurable difference** or **inconclusive
 
 Report an inconclusive result if either option ran untuned, you could not verify the error or work counts, or you cannot explain the claimed difference. An untuned comparison cannot justify choosing a tool.
 
-Report the value, unit, run count, range and limiting factor together. Use one headline number in the change description and link the full results.
+Report the value, unit, run count, range and limiting factor together. Use one headline number in the change description and link the full results. Name the operation that improved and disclose any slowdown or increase in resource use that could change the decision. Leave other measurements in the linked report.
 
 ### Measure cost per accepted task
 
