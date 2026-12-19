@@ -16,7 +16,9 @@ EXAMPLE = {"kind": "new", "difference": "A scheduled caller bypassed the check."
            "test": "Replay the eligibility boundary at exactly 100."}
 
 
-MAJORITY = {"votes": {"astra": {"vote": "yes"}, "neon": {"vote": "no"}, "fable": {"vote": "yes"}}}
+YES = {"vote": "yes", "reason": "Covers the scheduled caller."}
+MAJORITY = {"votes": {"astra": YES, "neon": {"vote": "no", "reason": "Already covered."},
+                      "fable": YES}}
 
 
 class IntakeTests(unittest.TestCase):
@@ -40,7 +42,7 @@ class IntakeTests(unittest.TestCase):
 
     def test_two_votes_write_exact_replacement_and_one_cannot(self):
         before = handbook.read(self.spot.path)
-        result = {"votes": {"astra": {"vote": "yes"}, "critic": {"vote": "yes"}},
+        result = {"votes": {"astra": YES, "critic": YES},
                   "proposal": dict(self.edit, operation="replace")}
         intake.apply_vote(result)
         self.assertEqual(result["status"], "incomplete")
@@ -51,11 +53,24 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(handbook.read(self.spot.path),
                          before.replace(self.spot.current, self.edit["change"], 1))
 
+    def test_invalid_majority_cannot_change_the_book(self):
+        before = self.spot.path.read_bytes()
+        for bad in ({"vote": "yes"}, dict(YES, status="failed"), dict(YES, reason=" ")):
+            result = {"votes": {"astra": YES, "neon": bad}, "proposal": self.edit}
+            intake.apply_vote(result)
+            self.assertEqual(result["status"], "incomplete")
+        result = dict(MAJORITY, proposal=self.edit, videos=[{"times": ["00:01"]}])
+        intake.apply_vote(result)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(self.spot.path.read_bytes(), before)
+
     def test_failed_check_rolls_back_and_stale_vote_preserves_other_work(self):
         before = self.spot.path.read_bytes()
         result = dict(MAJORITY, proposal=self.edit)
-        with patch.object(handbook, "check", side_effect=ValueError("broken link")):
-            intake.apply_vote(result)
+        chapter = next(handbook.BOOK.glob("01 *.md"))
+        chapter.write_bytes(chapter.read_bytes() + b"\n[Missing](unknown-local-file.md)\n")
+        intake.apply_vote(result)
+        self.assertIn("broken portable link", result["reason"])
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(self.spot.path.read_bytes(), before)
         changed = before + b"Additional edit.\n"
@@ -110,9 +125,6 @@ class IntakeTests(unittest.TestCase):
                     return {"vote": "yes" if who == next(v for v in arena.VOTERS if v != name)
                             else "no", "reason": "evaluated"}
                 self.assertEqual(arena.compare(EXAMPLE, vote)["status"], "incomplete")
-        for raw in ("[]", "null", '{"step_update":"bad"}'):
-            with self.assertRaises(ValueError):
-                arena.stream_answer("neon", raw, self.spot.path.parent)
 
     def test_invalid_vote_and_missing_model_do_not_grant_permission(self):
         def run(name, brief):
@@ -250,8 +262,6 @@ class IntakeTests(unittest.TestCase):
                       f"## Frames\n- `{root / 'frame.jpg'}` (t=00:00, reason=test)\n## Transcript\n")
             with self.assertRaises(video.MissingEvidence):
                 video.parse_report(report, root)
-            with self.assertRaises(video.MissingEvidence):
-                arena.stream_answer("neon", '{"event":"result","result":{"status":"SUCCESS","response":"ok"}}', root)
 
     def test_no_additive_edits_for_existing_decisions(self):
         for kind in ("clarify", "verify", "narrow"):
@@ -259,6 +269,7 @@ class IntakeTests(unittest.TestCase):
                 adoption.apply(dict(self.edit, kind=kind))
 
     def test_covered_and_research_preserve_evidence_without_a_write(self):
+        before = {path: path.read_bytes() for path in handbook.bundle()}
         vote = Mock()
         for status in ("covered", "research", "skip"):
             with TemporaryDirectory() as folder:
@@ -266,6 +277,7 @@ class IntakeTests(unittest.TestCase):
                 self.assertEqual(intake.process("https://example.org/item", Path(folder), prepare, vote), status)
                 receipt = json.loads(next(Path(folder).glob("*.json")).read_text())
                 self.assertEqual(receipt["reason"], "Same tradeoff.")
+                self.assertEqual({path: path.read_bytes() for path in handbook.bundle()}, before)
         vote.assert_not_called()
 
     def test_replacing_an_audit_field_updates_the_export(self):

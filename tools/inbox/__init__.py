@@ -89,7 +89,7 @@ def frame(url):
         if spot.path not in sections:
             sections[spot.path] = handbook.read(spot.path).splitlines()
         sections[spot.path][spot.line] = f"[{key}] " + sections[spot.path][spot.line]
-    catalog = handbook.catalog(handbook.read(next(handbook.BOOK.glob("11 *.md"))))
+    catalog = handbook.mechanisms()
     context = {key: [item["audit"], item["purpose"], item["proof"]] for key, item in catalog.items()}
     chapters = "\n".join("\n".join(lines) for path, lines in sections.items() if not path.name.startswith("11 "))
     prompt = arena.GUIDANCE + (
@@ -160,7 +160,7 @@ def frame(url):
 
 
 def apply_vote(result, pending=None, receipt=None):
-    result["status"] = arena.verdict(result["votes"])
+    result["status"] = arena.verdict(result.get("votes"), arena.frame_times(result))
     if result["status"] == "accepted":
         try:
             result["file"] = adoption.apply(result["proposal"], pending, receipt)

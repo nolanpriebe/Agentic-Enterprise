@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -65,6 +66,8 @@ def sample(name):
 
 
 def run(archive, name):
+    if os.getenv("CI") or os.getenv("HANDBOOK_OFFLINE"):
+        raise RuntimeError("Live trials are disabled during verification")
     with TemporaryDirectory() as tmp:
         with ZipFile(archive) as package:
             files = {"reference/" + name: package.read(name).decode("utf8")

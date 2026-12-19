@@ -12,7 +12,7 @@ def plan(chapters=()):
     requested = {str(c).zfill(2) for c in chapters} or set(questions)
     if unknown := requested - questions.keys():
         raise ValueError(f"Unknown chapters: {sorted(unknown)}")
-    items = publication.catalog(publication.read(next(publication.BOOK.glob("11 *.md"))))
+    items = publication.mechanisms()
     work = {}
     for number in sorted(requested):
         work["CH-" + number] = questions[number]

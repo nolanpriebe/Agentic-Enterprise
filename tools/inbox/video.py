@@ -1,4 +1,5 @@
 """Local watch adapter. Keep media temporary and never turn partial input into a vote."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -30,6 +31,8 @@ def post_videos(media):
 
 
 def watch(url):
+    if os.getenv("CI") or os.getenv("HANDBOOK_OFFLINE"):
+        raise MissingEvidence("Live video intake is disabled during verification")
     script = Path.home() / ".agents/skills/watch/scripts/watch.py"
     if not script.is_file():
         raise MissingEvidence("Install the shared watch skill for video intake")

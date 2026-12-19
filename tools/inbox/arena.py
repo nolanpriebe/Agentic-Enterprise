@@ -82,6 +82,12 @@ def stream_answer(name, stdout, work):
     return answer
 
 
+def launch(args, **kwargs):
+    if os.getenv("CI") or os.getenv("HANDBOOK_OFFLINE"):
+        raise RuntimeError("Live reviews are disabled during verification")
+    return subprocess.run(args, **kwargs)
+
+
 def ask(name, prompt, search=False, images=()):
     with TemporaryDirectory(prefix="handbook-reader-") as folder:
         work = Path(folder).resolve()
@@ -93,9 +99,9 @@ def ask(name, prompt, search=False, images=()):
         elif stream_text:
             args[-2:] = ["--input-format", "stream-json", "--output-format", "stream-json", "--print="]
             data = json.dumps({"event": "user", "message": {"content": [{"type": "text", "text": prompt}]}}) + "\n"
-        result = subprocess.run(args, cwd=work, input=data, capture_output=True,
-                                encoding="utf-8", errors="replace", timeout=420,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        result = launch(args, cwd=work, input=data, capture_output=True,
+                        encoding="utf-8", errors="replace", timeout=420,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode:
             raise RuntimeError(f"{name} failed with exit code {result.returncode}")
         stdout = result.stdout
@@ -107,10 +113,41 @@ def ask(name, prompt, search=False, images=()):
     return answer
 
 
-def verdict(votes):
-    ballots = [votes.get(name, {}).get("vote") for name in VOTERS]
-    if "incomplete" in ballots:
+def ballot(reply, times=None):
+    """Use the same contract for live replies and the final write decision."""
+    if not isinstance(reply, dict):
+        raise ValueError("Invalid ballot")
+    if reply.get("status") in ("incomplete", "unreadable") or reply.get("vote") == "incomplete":
+        raise MissingEvidence(str(reply.get("reason", "Missing evidence"))[:350])
+    if ("status" in reply or reply.get("vote") not in ("yes", "no") or
+            not isinstance(reply.get("reason"), str) or not reply["reason"].strip()):
+        raise ValueError("Invalid ballot")
+    vote = {"vote": reply["vote"], "reason": reply["reason"]}
+    if times is not None:
+        visual = reply.get("visual")
+        if not isinstance(visual, str) or not times.intersection(
+                re.findall(r"\b(?:\d+:)?\d{2}:\d{2}\b", visual)):
+            raise MissingEvidence("No observation tied to a supplied frame time")
+        vote["visual"] = visual
+    return vote
+
+
+def frame_times(proposal):
+    if proposal.get("videos") or proposal.get("_images"):
+        return {t for clip in proposal.get("videos", []) for t in clip["times"]}
+
+
+def verdict(votes, times=None):
+    if not isinstance(votes, dict):
         return "incomplete"
+    ballots = []
+    for name in VOTERS:
+        try:
+            ballots.append(ballot(votes.get(name), times)["vote"])
+        except MissingEvidence:
+            return "incomplete"
+        except ValueError:
+            continue
     if ballots.count("yes") >= 2:
         return "accepted"
     return "dropped" if ballots.count("no") >= 2 else "incomplete"
@@ -119,7 +156,7 @@ def verdict(votes):
 def compare(proposal, run=ask):
     images = proposal.get("_images", ())
     shared = {k: v for k, v in proposal.items() if k != "_images"}
-    times = {t for clip in shared.get("videos", []) for t in clip["times"]}
+    times = frame_times(proposal)
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
         "Two yes votes apply this edit verbatim. Review the exact wording and placement. "
@@ -142,29 +179,14 @@ def compare(proposal, run=ask):
                 for name in VOTERS}
         for name, job in jobs.items():
             try:
-                reply = job.result()
-                if not isinstance(reply, dict):
-                    raise ValueError("Invalid ballot")
-                if reply.get("status") in ("incomplete", "unreadable"):
-                    raise MissingEvidence(str(reply.get("reason", "Missing evidence"))[:350])
-                if ("status" in reply or reply.get("vote") not in ("yes", "no") or
-                        not isinstance(reply.get("reason"), str) or not reply["reason"].strip()):
-                    raise ValueError("Invalid ballot")
-                vote = {"vote": reply["vote"], "reason": reply["reason"]}
-                if images:
-                    visual = reply.get("visual")
-                    if not isinstance(visual, str) or not times.intersection(
-                            re.findall(r"\b(?:\d+:)?\d{2}:\d{2}\b", visual)):
-                        raise MissingEvidence("No observation tied to a supplied frame time")
-                    vote["visual"] = visual
-                votes[name] = vote
+                votes[name] = ballot(job.result(), times)
             except MissingEvidence as exc:
                 votes[name] = {"vote": "incomplete", "reason": str(exc)}
             except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError, TypeError) as exc:
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 
     valid = [v for v in votes.values() if v["vote"] in ("yes", "no")]
-    status = verdict(votes)
+    status = verdict(votes, times)
     # The critic reviews the reasoning only. It has no ballot or veto.
     critique = None
     if status != "incomplete":

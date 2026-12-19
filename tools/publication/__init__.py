@@ -24,6 +24,11 @@ def version(book=None):
     return value
 
 
+def mechanisms():
+    path, = BOOK.glob("11 *.md")
+    return catalog(read(path))
+
+
 def catalog(text):
     """Derive audit targets from the owning paragraphs, never a second rules file."""
     items = {}
@@ -126,7 +131,7 @@ def _check_engineering():
     if [p.name[:2] for p in chapters] != [f"{i:02}" for i in range(15)]:
         raise ValueError("Expected one file for each chapter or reference from 00 to 14")
     chapter_audits()
-    items = catalog(read(chapters[11]))
+    items = mechanisms()
     files = set(bundle())
     _check_links(files, files)
     return items
