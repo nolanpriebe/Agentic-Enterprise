@@ -9,7 +9,8 @@ from unittest.mock import Mock, patch
 
 from tools import adoption, arena, handbook, intake, video
 
-EXAMPLE = {"target": "ENG-M11", "operation": "after", "current": "Folder boundaries",
+EXAMPLE = {"kind": "new", "difference": "A scheduled caller bypassed the check.",
+           "target": "ENG-M11", "operation": "after", "current": "Folder boundaries",
            "change": "Check scheduled callers too.", "evidence": "A second job disagreed.",
            "test": "Replay the eligibility boundary at exactly 100."}
 
@@ -33,7 +34,7 @@ class IntakeTests(unittest.TestCase):
         book.start()
         self.addCleanup(book.stop)
         self.target, self.spot = next((key, spot) for key, spot in adoption.locations().items()
-                                      if key.startswith("10:") and "permissions" in spot.current)
+                                      if key.startswith("10:") and key[3:].isdigit())
         self.edit = dict(EXAMPLE, target=self.target, current=self.spot.current, revision=self.spot.revision)
 
     def test_two_votes_write_exact_replacement_and_one_cannot(self):
@@ -137,7 +138,10 @@ class IntakeTests(unittest.TestCase):
                              "duplicate")
             vote.assert_called_once()
             proposal = vote.call_args.args[0]
-            self.assertIn("permissions", proposal["current"])
+            self.assertEqual(self.spot.current, proposal["current"])
+            self.assertIn("## Audit", proposal["chapter"])
+            self.assertIn(handbook.read(self.spot.path).splitlines()[-1], proposal["chapter"])
+            self.assertEqual(len(proposal["related"]), 10)
             self.assertEqual(proposal["source_text"][1]["text"], "Original evidence")
             self.assertNotIn("source_text", next(state.glob("*.json")).read_text())
         fetch.assert_called_once_with("https://api.fxtwitter.com/i/status/123", timeout=15)
@@ -220,6 +224,40 @@ class IntakeTests(unittest.TestCase):
                 video.parse_report(report, root)
             with self.assertRaises(video.MissingEvidence):
                 arena.stream_answer("neon", '{"event":"result","result":{"status":"SUCCESS","response":"ok"}}', root)
+
+    def test_no_additive_edits_for_existing_decisions(self):
+        for kind in ("clarify", "verify", "narrow"):
+            with self.assertRaises(ValueError):
+                adoption.apply(dict(self.edit, kind=kind))
+
+    def test_covered_and_research_preserve_evidence_without_a_write(self):
+        vote = Mock()
+        for status in ("covered", "research", "skip"):
+            with TemporaryDirectory() as folder:
+                prepare = Mock(return_value={"status": status, "reason": "Same tradeoff."})
+                self.assertEqual(intake.process("https://example.org/item", Path(folder), prepare, vote), status)
+                receipt = json.loads(next(Path(folder).glob("*.json")).read_text())
+                self.assertEqual(receipt["reason"], "Same tradeoff.")
+        vote.assert_not_called()
+
+    def test_replacing_an_audit_field_updates_the_export(self):
+        spot = adoption.locations()["02:inspect"]
+        edit = dict(self.edit, target="02:inspect", operation="replace", kind="verify",
+                    revision=spot.revision, current=spot.current)
+        result = dict(MAJORITY, proposal=edit)
+        intake.apply_vote(result)
+        self.assertEqual(result["status"], "applied")
+        self.assertEqual(handbook.chapter_audits()["02"]["inspect"], edit["change"])
+        self.assertIn("**Inspect.** " + edit["change"], handbook.read(spot.path))
+
+    def test_duplicate_or_empty_audit_field_fails_book_check(self):
+        path = self.spot.path
+        original = handbook.read(path)
+        field = next(line for line in original.splitlines() if line.startswith("**Inspect.** "))
+        for invalid in ("**Inspect.** ", field + "\n" + field):
+            path.write_text(original.replace(field, invalid), encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "one inspect field"):
+                handbook.check()
 
     def test_private_inputs(self):
         for url in ("https://127.0.0.1/a", "https://someone:secret@example.com/",

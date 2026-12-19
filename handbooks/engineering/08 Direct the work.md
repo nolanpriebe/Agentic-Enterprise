@@ -1,5 +1,15 @@
 # 8. Direct the work
 
+## Audit
+
+**Decision.** Did the task stop when it should have?
+
+**Inspect.** Follow one failed check across attempts and handoffs. Match the task’s stopping rule to the check outputs and the next action.
+
+**Gap.** A new worker resets the count and keeps trying after the agreed stop, without direction to continue.
+
+**Accept.** The coordinator counts failures across workers and returns the failed assumption and evidence at the agreed limit.
+
 > A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
 
 ## What should the prompt say?
@@ -108,7 +118,7 @@ Other useful parallel checks include collecting enough samples to confirm a perf
 
 ### Isolate each parallel agent
 
-Never share a working tree. Prefer a separate machine per agent so each can install dependencies, run the product and record evidence independently. If work must stay local or needs the user's machine, give each agent a fresh checkout and branch from a named base before it starts. Limit a laptop to a few agents at once.
+Read-only reviewers can share an immutable snapshot. Give each writer its own checkout from a named base. Isolate any mutable test data, caches and running services a second worker could disturb.
 
 Branch independent changes directly from main so each can land separately. Separate shared writable state, ports and build outputs first (chapter 2).
 
@@ -120,11 +130,11 @@ Pass file paths in each brief. By default, launch a fresh background delegate fo
 
 ### Script work that others need to repeat or verify
 
-For anything beyond a couple of obvious edits, build the smallest rerunnable tool that performs or verifies the work. This applies even to a one-time migration, analysis or check.
+For bulk edits, migrations and repeated checks, use the simplest command that lets another person reproduce the result.
 
 1. Do the first unit by hand. Run the tool on that unit to verify it. Make reruns safe for reviewers.
 2. Script deterministic steps. Reserve agents for judgment. If you split the work, give delegates one read-only brief file with the procedure, verification requirements and limits.
-3. Commit the tool if the work outlives the session. Prefer proof from committed scripts. Check the diff for a script, codemod, generator or delegate brief file. Without one, the work fails this requirement.
+3. Give reviewers a repeatable command and its expected result. Reuse an existing tool where possible. Commit a new tool if the work outlives the session. A script in the diff alone proves nothing about safe reruns.
 
 ### Does the extra worker or tool still help?
 
@@ -157,7 +167,7 @@ Record the decision in the existing log. Repeat the comparison when models, tool
 
 ### How do you pause a run?
 
-Pause only on instruction. “Keep going” and “do not stop” require continued work. At a safe boundary, make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action to pause. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
+Keep working within the agreed scope until asked to pause or a stop condition applies. “Keep going” never overrides those limits. At a safe boundary, make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action to pause. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
 
 ### Resume from the last verified step
 
@@ -208,7 +218,7 @@ If **two fixes based on the same assumption fail the same check**, test that ass
 2. Choose a check that would give a different result if the assumption were false. Run it.
 3. Find what the failures have in common. If only retries fail, trace what changes on retry and correct that difference.
 
-If the **same check fails unexpectedly three times on one task**, stop and show a person the assumption and evidence (chapter 10).
+Count unexpected failures across the entire task, including handoffs. Apply the stop in “When must you stop for a person?” and show the assumption and evidence.
 
 ## Performance
 

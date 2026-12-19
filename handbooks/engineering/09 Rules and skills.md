@@ -1,5 +1,15 @@
 # 9. Rules and skills
 
+## Audit
+
+**Decision.** Did the instruction improve the decision?
+
+**Inspect.** Compare the same task before and after the edit. Include a nearby case where the agent should do nothing. Check what each run actually read and did.
+
+**Gap.** The skill triggers correctly but still produces the original error, or a higher total score hides an unacceptable regression.
+
+**Accept.** The revised run avoids the failure and leaves the valid case alone. If both versions succeed equally, prefer the shorter one.
+
 An agent diagnoses a bug without reading the affected code. The diagnosis sounds convincing. The tool calls show the agent guessed.
 
 When the same failure happens twice, decide whether a check could catch it. If so, add the check to the backlog. Reserve written rules for decisions that require judgment. For repeated guessing, a skill can tell the agent to delegate searches, read the affected code and base its diagnosis on what it finds.
@@ -33,7 +43,7 @@ Follow these four steps for every new rule file or skill and every edit.
 
 1. Draft with the project's authoring template or tool.
 2. Validate the metadata, including the name and description. Check that referenced files exist and links to other rule files resolve.
-3. Add test cases for structural changes. Skip new cases for subjective changes. Use the table under “Choose the tests the change needs” to select the evaluation.
+3. Use “Choose the tests the change needs” below. For personal preferences, confirm the wording with the owner. Still test activation if the description changes.
 4. Open a separate change. Never edit a rule in the middle of another task.
 
 ### Which lessons from a session should you keep?
@@ -62,12 +72,12 @@ If several skills always load for one task, check whether you split the work too
 
 ### Where will the agent find it?
 
-Put one folder per skill in `.agents/skills/` at the repository root. Reference B shows how to group skills by owner and includes six skill drafts.
+Start with one folder per skill in `.agents/skills/` at the repository root. Reference B shows how to group skills by owner and includes six skill drafts.
 
 Check how each agent harness (the program that runs the agent and loads skills) finds project skills.
 
 - If the harness reads only its own folder, link that folder to the shared one. Use the harness's own folder for storage only if it can neither read the shared folder nor follow a link.
-- Some harnesses scan from the working directory up to the root. Others read only the root. Choose the closest folder to the verified code where the harness can still find the verification skill (see 4. Runtime verification).
+- Move a verification skill closer to the code it checks only if every supported harness still finds it from the expected working directories (see 4. Runtime verification).
 - A project skill overrides a user skill of the same name, sometimes without warning. The harness should load project skills only in projects the user has marked as trusted.
 
 ### What loads on each run?
@@ -119,7 +129,7 @@ Use one short routing skill to load detailed instructions only when needed. Stat
 | --- | --- |
 | A nontrivial change, an architecture decision or doubt about a claim | Load the investigation skill. |
 | Any new code | Name the data shape first. |
-| A change across a function boundary | Explore several designs in parallel before implementing. |
+| A change to a public interface that callers cannot easily undo | Compare alternatives before implementing. |
 | Work split among many agents | Load the fan-out skill. |
 | A design question for the person | Classify it before asking. |
 
@@ -129,7 +139,7 @@ If reading the code or records settles the question, investigate without buildin
 
 ### Choose the tests the change needs
 
-Request the test with each edit and rerun the applicable evaluation every time. You can run these tests without special tooling. The same rules apply to the evaluation set for review skills (M40).
+Match the edit to the table. For a wording correction that changes neither selection nor behavior, check the rendered text and links. When meaning changes, use the table below. Keep the revision, request, observed activation and result with each run. If a trace is missing, mark the result unverified.
 
 | Change | Required evaluation |
 | --- | --- |
@@ -153,7 +163,7 @@ Compare outputs on two or three realistic cases. For a blind benefit test, keep 
 2. Use separate pilot cases to refine checks. Freeze the checks and rubric before collecting scored outputs.
 3. Run each scored case twice in fresh contexts, once with the proposed skill and once with the prior version or no skill. Repeat as needed under Reference C.
 4. Quote evidence from the output or trace for each check. An unsupported success claim fails. If the harness lost the evidence, flag the run and repeat it. Use an independent judge for subjective criteria in blind tests.
-5. Have a person assess style and look for problems the assertions missed. Use failed assertions, feedback and traces to revise the skill. Retest and recommend whether to promote it.
+5. Check each unacceptable regression before comparing totals. Keep the old version if the new one introduces any. Review failures the assertions missed and retest after revising the skill.
 
 Read traces from real tasks for wasted steps caused by vague or irrelevant instructions and choices with no default. Blind comparisons help detect fixes that work for only one session and rules that drift across edits. If adding rules stops improving the pass rate, remove rules and rerun. See “Run a blind benefit test” in Reference C.
 

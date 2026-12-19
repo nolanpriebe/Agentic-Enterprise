@@ -37,7 +37,7 @@ Run from this checkout with Python 3.10 or newer. No third-party packages are re
 | Command | Result |
 |---|---|
 | `python tools/handbook.py check` | Validate IDs, index entries, local links and diagram text. |
-| `python tools/handbook.py catalog` | Read the current version, questions, purposes and proofs as JSON. |
+| `python tools/handbook.py catalog` | Export the version, ten chapter audits and mechanism catalogue as JSON. |
 | `python tools/handbook.py source "URL"` | Check the research index for known links without fetching or saving anything. |
 | `python tools/handbook.py pack` | Build a portable ZIP under `dist/`. Unpack it in a separate folder to preserve relative links. |
 | `python -m unittest discover -s evaluations` | Exercise the repository tooling. Use the [behavioral trial](evaluations/README.md) to evaluate an agent. |
@@ -46,7 +46,7 @@ Run from this checkout with Python 3.10 or newer. No third-party packages are re
 
 Each handbook owns its [version](handbooks/engineering/VERSION) and [change notes](handbooks/engineering/CHANGES.md). The Markdown is authoritative. The JSON and ZIP are generated on demand.
 
-- **Patch** for a clarification that leaves the assessment unchanged. **Minor** for a compatible addition. **Major** when an existing assessment would need a different interpretation.
+- **Patch** for a clarification that leaves the assessment unchanged. **Minor** for a new audit capability. Group edits into releases. **Major** when an existing assessment would need a different interpretation.
 - Use an independent tag such as `engineering/v0.1.0` for a published release. Cite the version and revision in each assessment. A new commit to research alone does not release a handbook.
 - Keep a permanent ID when the intended result stays the same. For a different result, issue a new ID, preserve the old anchor and record the replacement. Never recycle retired numbers.
 - Before adopting a change, [check the source and counterexamples](research/README.md#review-a-link). If a simpler procedure performs as well, remove the unnecessary steps.

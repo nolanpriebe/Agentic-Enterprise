@@ -36,6 +36,9 @@ class CliTests(unittest.TestCase):
         catalog = json.loads(run("catalog"))
         self.assertEqual(catalog["version"], version)
         self.assertTrue(catalog["mechanisms"]["ENG-M11"]["audit"])
+        self.assertEqual(len(catalog["chapters"]), 10)
+        for chapter in catalog["chapters"].values():
+            self.assertEqual(set(chapter), {"decision", "inspect", "gap", "accept"})
         self.assertIn(f"Engineering {version}: {len(catalog['mechanisms'])} IDs checked", summary)
 
         archive = repo / "dist" / f"engineering-{version}.zip"

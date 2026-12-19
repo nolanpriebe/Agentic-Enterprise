@@ -157,9 +157,9 @@ A module’s interface includes everything callers must know. A deeper module gi
 
 ## Stop rules
 
-- Limit each pass to three reshapes.
+- Start with at most three reshapes per pass.
 - Never add a single-adapter port without the M7 exception or merge modules that own different state.
-- Revert a reshape unless exports, clones or lines decrease.
+- Keep a reshape only when it removes a caller obligation or duplication. Use counts to support the explanation.
 - “No change needed” is valid.
 
 When unattended, open a draft pull request labeled `kind: deepening`. Never merge it.

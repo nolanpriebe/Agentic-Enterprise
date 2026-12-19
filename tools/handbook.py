@@ -86,11 +86,36 @@ def bundle():
                    (p.suffix in {".md", ".png"} or p.name == "VERSION")] + [SKILL, RESEARCH])
 
 
+AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
+
+
+def chapter_audits():
+    """Read the same four fields a person sees, keyed by chapter number."""
+    result = {}
+    for n in range(1, 11):
+        chapter = f"{n:02}"
+        path, = BOOK.glob(chapter + " *.md")
+        text = read(path)
+        if text.count("\n## Audit\n") != 1:
+            raise ValueError(f"{path.name}: expected one Audit section")
+        block = text.split("\n## Audit\n")[1].split("\n## ")[0]
+        fields = {}
+        for key in AUDIT_FIELDS:
+            prefix = f"**{key.title()}.** "
+            matches = [line[len(prefix):].strip() for line in block.splitlines() if line.startswith(prefix)]
+            if len(matches) != 1 or not matches[0]:
+                raise ValueError(f"{path.name}: expected one {key} field")
+            fields[key] = matches[0]
+        result[chapter] = fields
+    return result
+
+
 def _check_engineering():
     version()
     chapters = sorted(BOOK.glob("[0-9][0-9] *.md"))
     if [p.name[:2] for p in chapters] != [f"{i:02}" for i in range(15)]:
         raise ValueError("Expected one file for each chapter or reference from 00 to 14")
+    chapter_audits()
     items = catalog(read(chapters[11]))
     files = set(bundle())
     _check_links(files, files)
@@ -166,7 +191,7 @@ def main():
         pack(path)
         print(path)
     elif args.action == "catalog":
-        print(json.dumps({"version": version(), "mechanisms": _check_engineering()}, indent=2))
+        print(json.dumps({"version": version(), "mechanisms": _check_engineering(), "chapters": chapter_audits()}, indent=2))
     else:
         print(f"Engineering {version()}: {len(check())} IDs checked. Portable links resolve.")
 

@@ -18,6 +18,7 @@ class Spot:
     current: str
     section: str
     revision: str
+    prefix: str = ""
 
 
 def locations():
@@ -43,6 +44,12 @@ def locations():
                 match = re.match(r"### M(\d+)\. ", line)
                 mechanism = "ENG-M" + match[1] if match else None
                 continue
+            if section == "Audit" and chapter != "11":
+                for field in handbook.AUDIT_FIELDS:
+                    prefix = f"**{field.title()}.** "
+                    if line.startswith(prefix):
+                        spots[f"{chapter}:{field}"] = Spot(path, i, line[len(prefix):], section, revision, prefix)
+                continue
             if chapter == "11":
                 if not mechanism or not line.startswith("**Proof.**"):
                     continue
@@ -57,6 +64,8 @@ def locations():
 
 def validate(spot, edit):
     change = edit["change"]
+    if edit["operation"] == "after" and (spot.prefix or edit.get("kind") != "new"):
+        raise ValueError("Only a distinct decision can add a paragraph outside the chapter audit")
     if edit["operation"] not in ("after", "replace") or (
             edit["operation"] == "replace" and edit["target"].startswith("ENG-M")):
         raise ValueError("Invalid paragraph operation")
@@ -88,11 +97,11 @@ def apply(edit):
         raise ValueError("The reviewed chapter has changed")
     lines = original.decode("utf8").splitlines(keepends=True)
     change = edit["change"]
-    if change in original.decode("utf8").splitlines():
+    if change == spot.current or change in original.decode("utf8").splitlines():
         raise ValueError("Paragraph already present")
-    end = lines[spot.line][len(spot.current):]
+    end = lines[spot.line][len(spot.prefix + spot.current):]
     separator = end or "\n"
-    prefix = spot.current + separator * 2 if edit["operation"] == "after" else ""
+    prefix = spot.current + separator * 2 if edit["operation"] == "after" else spot.prefix
     lines[spot.line] = prefix + change + end
     updated = "".join(lines).encode("utf8")
     write(spot.path, updated)

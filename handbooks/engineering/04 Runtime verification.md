@@ -1,5 +1,15 @@
 # 4. Runtime verification
 
+## Audit
+
+**Decision.** Does the evidence support a pass on this build?
+
+**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point.
+
+**Gap.** A pass claims coverage of a path the run explicitly skipped, or the stored state contradicts the reported result.
+
+**Accept.** An independent read confirms the result through each affected path. A headless service can provide a trace and readback.
+
 A shopper can add an item from a product page or from search results. If the agent checks only the product page, the cart change is still **inconclusive**. Run every entry point in the feature map and capture what happens.
 
 ## What counts as proof?
@@ -22,7 +32,7 @@ Give the agent one command to bring up a repeatable environment with seeded data
 
 If a check fails or passes too easily, inspect the check first. Script it so others can repeat it. Wait for the result or the screen’s empty state instead of sleeping for a fixed interval. Check what the product renders after submission. Reading the draft input only confirms what you typed. Check what dry-run and test modes actually skip. Some still contact the network.
 
-Keep the output visible to the person directing the agent. Save evidence in `artifacts/` with the feature ID and entry point on every file. Keep it outside source control unless an audit trail requires committing it.
+Keep the evidence accessible from the change. Identify the build, feature, entry point and verdict. One option is an untracked `artifacts/` directory with a link to the retained run.
 
 | Action | Capture |
 | --- | --- |
@@ -135,7 +145,7 @@ Route all product interaction through the surface’s reusable command-line tool
 
 ### What must the control tool do?
 
-The tool must launch the product, drive the interface, follow mapped journeys, inspect state, take screenshots, record video, measure performance and clean up. See *Control tool capability contract* in Reference C for the eight guarantees.
+The tool must launch the product, exercise its interface, follow mapped journeys, inspect state, capture evidence, measure performance and clean up. For visual interfaces, include screenshots and video. See *Control tool capability contract* in Reference C for the eight guarantees.
 
 - Before each run, declare capabilities and identify which map sections the tool can and cannot drive.
 - Exercise real user actions. Never use internal setters, hidden methods, test-only endpoints or direct storage writes. Never inject changes to create a symptom.
@@ -171,7 +181,7 @@ If the missing environment is part of the defect, you cannot claim an exact repr
 
 ### When can agents rely on the skill and tool?
 
-Treat the skill as a draft until it runs end to end. Before using the tool for verification, require all nine steps of one harmless check to pass.
+Keep the skill in draft until one harmless check works end to end. For a headless product, replace the two visual capture steps with a command trace and an independent read of the resulting state.
 
 1. Launch the product.
 2. Confirm the right app is running.

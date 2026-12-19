@@ -88,15 +88,19 @@ def ask(name, prompt, search=False, images=()):
         work = Path(folder).resolve()
         args = command(name, prompt, search)
         data = "" if name == "neon" else prompt
+        stream_text = name == "neon" and len(prompt) > 12000 and not images
         if images:
             data = with_images(name, args, prompt, images, work)
+        elif stream_text:
+            args[-2:] = ["--input-format", "stream-json", "--output-format", "stream-json", "--print="]
+            data = json.dumps({"event": "user", "message": {"content": [{"type": "text", "text": prompt}]}}) + "\n"
         result = subprocess.run(args, cwd=work, input=data, capture_output=True,
                                 encoding="utf-8", errors="replace", timeout=420,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode:
             raise RuntimeError(f"{name} failed with exit code {result.returncode}")
         stdout = result.stdout
-        if images and name != "astra":
+        if stream_text or (images and name != "astra"):
             stdout = stream_answer(name, stdout, work)
     answer = json.loads(stdout.strip().removeprefix("```json").removesuffix("```").strip())
     if not isinstance(answer, dict):
@@ -120,8 +124,11 @@ def compare(proposal, run=ask):
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
         "Two yes votes apply this edit verbatim. Review the exact wording and placement. "
-        "Does it add useful, supported guidance without duplicating or contradicting existing advice? "
-        "Reject unsupported prescriptions, recycled claims and needless process. "
+        "Inspect adjacent guidance and related checks. Name the decision or evidence that would "
+        "change in a real audit. Would the old text already yield that result? Reject duplication, "
+        "weaker replacements, or an addition where an existing paragraph could carry the lesson. "
+        "Check the suggested failure and valid alternative. Leave optional choices optional. "
+        "Reject a useful source if this exact edit adds no practical distinction. "
         "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
         + ("Also give a visual field describing something you see in a specific frame with its timestamp. "
            if images else "")

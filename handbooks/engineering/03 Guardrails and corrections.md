@@ -1,5 +1,15 @@
 # 3. Guardrails and corrections
 
+## Audit
+
+**Decision.** Does the guard catch a new violation disguised as a move?
+
+**Inspect.** Compare the baseline, diff and CI result for a moved violation and a second copy. Match by rule and content, then count occurrences.
+
+**Gap.** A copy passes an enforced rule without an approved exception, even though the total violation count fell.
+
+**Accept.** A verified move preserves the count and an extra copy fails. Any matching method that distinguishes them works.
+
 An agent reads an environment variable outside the settings module. You ask it to use the module. A week later, another change makes the same mistake. **On the second occurrence, change how the codebase handles settings.** Can you restrict environment access to the settings module? If the language still allows direct reads elsewhere, add a lint check that points to the settings module.
 
 ## Which mistakes deserve a rule?
@@ -54,7 +64,7 @@ Before the first rule in a new codebase, create the rule-to-enforcer table and l
 | Code in one runtime cannot import code from the other. | L1 (M14), L3 backstop | Separate top-level folders and a CI dependency check |
 | Decide whether a new feature deserves its own folder. | L5 | No automatic check. The decision requires judgment about the feature’s scope. |
 
-**M37 Rule-to-enforcer table check** verifies that each named enforcer exists. Every new L5 row must explain why stronger levels cannot work. The total number of L5 rows may only decrease or stay the same.
+**M37 Rule-to-enforcer table check** verifies that each named enforcer exists. Every new L5 row must explain why stronger levels cannot work. Initialize the count when you adopt the table. After that, any increase requires a separate guard change approved by the human owner (M31).
 
 Only a person may raise the line budget for prose outside the table. M37 also rejects new prose files outside allowed folders. Agents put design notes in the change description and add prose documents only on request. See **9. Rules and skills**.
 
@@ -72,7 +82,7 @@ Name the rule, give an openable path to the file or symbol and point to an exist
 
 1. Copy a real violation from a past change and record its commit. Only a human-marked preventive rule may use a constructed violation.
 2. Run the check against that example. It must fail with the expected message and name an existing fix.
-3. Run the check against correct code. It must pass.
+3. Run a valid case as close as possible to the violation. It must pass.
 4. Store both examples beside the rule and rerun them whenever the rule changes.
 
 ## When should a check block a change?
@@ -110,7 +120,7 @@ Protect checks and their rule data, the CI configuration that runs them, baselin
 
 Apply these rules to changes that touch protected files or an inline exception.
 
-- **Automatic baseline reductions.** If the check’s own tool only removes entries or lowers counts, normal merge conditions apply. No human owner is required.
+- **Automatic baseline reductions.** Compare entries individually after verified moves. Normal merge rules apply when the check’s tool only removes entries or lowers counts. Removing three old violations cannot authorize a new one.
 - **A new rule with mechanical fixes.** One correction may introduce a rule and mechanically reduce its violations to zero. It cannot weaken or remove existing checks. All other checks still run from the base branch. A human owner still approves and merges.
 - **Generated files.** For files designed to change with code, such as a generated exception ledger, M18 makes CI fail if the file differs from what its source generates.
 - **Inline exceptions.** When the exception must share the offending line, submit just that statement and its annotation for independent owner review (M38). Keep unrelated work separate.

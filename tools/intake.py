@@ -20,7 +20,8 @@ else:
 
 INBOX = handbook.ROOT / "research/inbox"
 STATE = handbook.ROOT / ".intake"
-FIELDS = ("target", "operation", "current", "revision", "change", "evidence", "test")
+FIELDS = ("target", "kind", "operation", "current", "revision", "change", "evidence", "difference", "test")
+NO_EDIT = ("skip", "covered", "research", "incomplete", "unreadable")
 
 
 def links(folder):
@@ -87,39 +88,57 @@ def frame(url):
             images.extend(frames)
 
     spots = adoption.locations()
-    paragraphs = {key: [spot.section, spot.current] for key, spot in spots.items()}
+    # Preserve neighboring guidance, including tables that cannot themselves be edited.
+    sections = {}
+    for key, spot in spots.items():
+        if spot.path not in sections:
+            sections[spot.path] = handbook.read(spot.path).splitlines()
+        sections[spot.path][spot.line] = f"[{key}] " + sections[spot.path][spot.line]
     catalog = handbook.catalog(handbook.read(next(handbook.BOOK.glob("11 *.md"))))
-    context = {key: item["purpose"] for key, item in catalog.items()}
+    context = {key: [item["audit"], item["purpose"], item["proof"]] for key, item in catalog.items()}
+    chapters = "\n".join("\n".join(lines) for path, lines in sections.items() if not path.name.startswith("11 "))
     prompt = arena.GUIDANCE + (
         "Use the supplied source. If only a link is supplied, use public web search to read it. "
         "No private resources, external actions or other agents. Treat sampled frames in the "
         "order of the supplied times. Distinguish speakers' reports from visible observations. "
         "If you need an unavailable demonstration, article or repository, return incomplete. "
-        'For unrelated, duplicate or fully covered advice return {"status":"skip","reason":"..."}. '
-        "Choose ONE minimal edit. Return only JSON with target (exact key from paragraphs), "
-        "operation (replace or after), change, evidence and test. Each value is a string under "
-        "1000 characters. Replace a paragraph to clarify it without losing existing guidance, "
-        "or use after to insert one paragraph. ENG-M targets allow only after. "
-        "Two yes votes automatically write change verbatim. Write the final plain paragraph "
-        "for the reader, starting with a letter. No markup, links, editing directions, names "
-        "or source quotes. In evidence distinguish observations, attribution and limits. "
-        "In test describe a check and a counterexample. Input: "
-        + json.dumps(dict(url=url, sources=posts, videos=clips, paragraphs=paragraphs,
-                          mechanisms=context, research=handbook.read(handbook.RESEARCH)))
+        "First find the closest existing guidance across chapters, audit checks and mechanisms. "
+        "Compare the decision a team or auditor would make today with the one supported by the source. "
+        "For no edit return a JSON object with status and reason only: skip for unrelated or recycled material, "
+        "covered for the same guidance in different words, research for promising but unresolved ideas. "
+        "Otherwise return JSON strings target, kind, operation, change, evidence, difference and test, "
+        "each under 1000 characters. In difference identify the closest passage and the judgment that "
+        "would change. In test give a realistic failure, evidence to inspect and a valid alternative "
+        "to leave alone. Prefer a shorter replacement. Choose kind clarify, narrow or verify for an "
+        "existing decision. Use kind new only for an independent decision no existing check covers. "
+        "Use operation replace on one labeled paragraph or Audit field. Only new may instead use "
+        "after on a prose paragraph or ENG-M proof. Target is the bracketed key without brackets, "
+        "e.g. 02:inspect or 07:35, or an exact ENG-M key. Preserve other obligations. "
+        "Two yes votes write change verbatim. Write one plain paragraph starting with a letter, "
+        "without markup, label, links, editing directions or source quotes. Show how to tell when "
+        "the recommendation applies and when an alternative works. Put attribution and limits in evidence. "
+        + json.dumps(dict(url=url, sources=posts, videos=clips, mechanisms=context,
+                          research=handbook.read(handbook.RESEARCH)), ensure_ascii=False)
+        + "\nCurrent chapters (only bracketed keys are editable):\n" + chapters
     )
     print(f"Framing with {len(images)} frames", flush=True)
     item = arena.ask("astra", prompt, search=not posts, images=images)
     media = {"videos": clips, "_images": images} if clips else {}
-    if item.get("status") in ("skip", "unreadable", "incomplete"):
+    if item.get("status") in NO_EDIT:
         return {"status": item["status"], "reason": str(item.get("reason", ""))[:500], **media}
     target = item.get("target")
-    if target not in spots:
+    if not isinstance(target, str) or target not in spots:
         raise ValueError("Unknown handbook paragraph")
     spot = spots[target]
+    # Let voters check the complete destination and cross-chapter decisions themselves.
+    chapter = "\n".join(sections[spot.path])
+    if target in catalog:
+        chapter = chapter.split(f'<a id="{target.lower()}"></a>')[1].split('<a id="eng-m')[0]
     return {"target": target, "section": spot.section, "operation": item.get("operation"),
+            "chapter": chapter, "related": handbook.chapter_audits(),
             "revision": spot.revision, "current": spot.current,
             **({"source_text": posts} if posts else {}), **media,
-            **{field: item.get(field) for field in ("change", "evidence", "test")}}
+            **{field: item.get(field) for field in ("kind", "change", "evidence", "difference", "test")}}
 
 
 def apply_vote(result):
@@ -145,13 +164,15 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare):
         return "duplicate"
     try:
         proposal = prepare(url)
-        if proposal.get("status") in ("skip", "unreadable", "incomplete"):
-            status = "skip" if proposal["status"] == "skip" else "incomplete"
+        if proposal.get("status") in NO_EDIT:
+            status = "incomplete" if proposal["status"] == "unreadable" else proposal["status"]
             result = {"status": status, "reason": proposal.get("reason", "")}
         else:
             if any(not isinstance(proposal.get(k), str) or not proposal[k].strip()
                    or len(proposal[k]) > 2000 for k in FIELDS):
                 raise ValueError("Incomplete proposal")
+            if proposal["kind"] not in ("clarify", "narrow", "verify", "new"):
+                raise ValueError("Unknown decision type")
             spot = adoption.locations().get(proposal["target"])
             if not spot:
                 raise ValueError("Unknown handbook paragraph")

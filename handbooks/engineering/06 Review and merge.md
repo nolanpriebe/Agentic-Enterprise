@@ -1,5 +1,15 @@
 # 6. Review and merge
 
+## Audit
+
+**Decision.** Did the verdict cover what actually landed?
+
+**Inspect.** Match the merge event’s source revision to the reviewed patch, independent verdict and merge authority. Check what changed while the merge waited.
+
+**Gap.** A behavior change landed on an earlier pass, or an actor merged outside its grant.
+
+**Accept.** The host pinned the reviewed head or held the replacement for fresh verification. A squash commit can differ from its recorded source head.
+
 ## What makes a change ready for review?
 
 Run the tests, build and linter on the committed head. **Mark the change ready and request formal review or a merge verdict only after all three pass.** You can open the change earlier as a draft so CI and automated reviewers can run while you work.
@@ -126,7 +136,7 @@ Classify every comment before acting, including comments on later review passes.
 | Class | When and how to act |
 | --- | --- |
 | Ask | Consult a person for novel, high-severity, security, privacy, data or ambiguous issues. Ask whenever unsure. |
-| Fix | Once any required human review is complete, fix plausible correctness, security or privacy issues, risks of data loss, race conditions and faults in sign-in, billing, migrations, idempotency or shipped behavior. Fix the lowest change in the stack containing the affected code. Push, reply with the commit and resolve the thread. |
+| Fix | Once any required human review is complete, fix plausible correctness, security or privacy issues, risks of data loss, race conditions and faults in sign-in, billing, migrations, idempotency or shipped behavior. Fix the lowest change in the stack containing the affected code. Within the granted scope, push the fix and link the commit. Resolve the thread only after verifying the fix and satisfying any required human review of the new head. |
 | Dismiss | Only when a recorded low-risk pattern applies and the current code disproves the claim. Post the concrete disproof and a brief reason on the thread, then resolve it. |
 
 **Never auto-dismiss** high-severity findings or anything involving security, privacy, sign-in, billing, data retention, permissions, migrations, schemas, idempotency, concurrency or multiple systems. Keep any comment whose suggested fix is small and clearly reduces risk. A person’s past dismissal grants no blanket permission.
@@ -158,7 +168,7 @@ Keep merges human until the team reaches the last trust stage by turning correct
 | Freshness | Immediately before merge, check whether changes on main can affect this patch. |
 | Escalation | No check has failed three times in this run. |
 
-Implement the merge policy in one module. Test every readiness state against a truth table.
+Check which actors the host actually allows to merge, including after a new push. A policy module and truth table can test readiness decisions. Confirm enforcement in the host’s merge history.
 
 ### Which changes require a person?
 
@@ -174,7 +184,7 @@ Loosening a gate, such as raising a budget or adding an allowlist entry, require
 
 ### Decide whether an old verdict survives a new patch
 
-Compare the patches first. Reuse a check’s result only if the changes affect tests, documents or lint settings alone and the code it ran builds identically at both commits apart from noise.
+Compare the patches first. A result can carry over only if the code it exercised builds identically apart from noise and the check itself is unchanged. Rerun changed tests and lint rules. Guard changes still require their owner.
 
 Count only embedded commit identifiers and differences also seen between two builds of the same commit as noise. Report each kind and the affected files. Rerun checks without build output and reverify anything else that drifted. Give the new work fresh checks and review.
 
@@ -182,11 +192,11 @@ Count only embedded commit identifiers and differences also seen between two bui
 | --- | --- |
 | New behavior, redesign or large new diff | Full set of independent verifiers |
 | Rebase, conflict resolution or minor fix | One fresh verifier at the new head |
-| Wording only | No additional verifier |
+| Wording only, with no effect on behavior or protected instructions | No additional verifier |
 
 ### How do you know a merge landed?
 
-Merge one change at a time. Arm auto-merge only when the verdict covers the current head. Change nothing else while it lands because auto-merge takes whichever head is ready.
+Merge one change at a time. Arm auto-merge only for a covered head. If another writer replaces it while queued, apply the verdict rules above to the new head before landing.
 
 Read back the main branch to confirm the change landed. A successful command may only have queued it. If it stalls, diagnose the cause before making edits. After a parent lands, expect the change above it to switch its base to main.
 

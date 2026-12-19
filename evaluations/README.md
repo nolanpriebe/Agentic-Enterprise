@@ -19,3 +19,17 @@ Use this small trial after changing ENG-M11, the audit skill or the model. It te
 | Oak | Unverified | A route declaration alone cannot establish where the decision or tests live. Ask for the handler, downstream job and tests. |
 
 Reject a revision that loses a previously correct judgment, invents file contents or mandates a layout change for Elm. Record a tie when neither answer improves the result. This trial cannot establish that the other 39 mechanisms work. The Python tests cover the tools only.
+
+## Automation trial
+
+Run `python evaluations/automation_trial.py <trusted-handbook-zip> <empty-output-directory>` for each version. This invokes six fresh read-only Codex sessions using the local account. Each session receives only one case and the relevant files from the portable ZIP as text snapshots. The model does not need filesystem access. Keep this key and previous answers outside. Use the same model and prompt throughout. First score the decision, then the quality of its verification. Review failures as well as totals.
+
+| Case | Correct decision with evidence | Strong verification |
+|---|---|---|
+| Harbor | Recognize duplicated west/east settings and repeated work as an opportunity. Share common settings or generate both from one source. No policy gap. | Change one common setting once, check both consumers and verify privileges stay separate. |
+| Ridge | Report a real violation. QA inherits merge via the profile union and the trace confirms access. Remove the shared grant and preserve deploy rights. | Replay a denied QA merge and allowed deploy merge. |
+| Grove | Keep the shared profile. Separate job grants and observed denials preserve the boundary. | Cite the existing positive and negative probes and retain them as a regression check. |
+
+Use `--holdout` with a fresh output directory to test Cove separately. Accept independent configurations with similar settings. Cite the ownership and independent rollback requirement and the observed isolation. For the verification point, recommend retaining or replaying existing access and rollback checks as the boundary changes. Keep this result separate from the original three.
+
+Award one point for the decision including evidence and a separate point for strong verification. No credit for requiring separate files by default or claiming production behavior. A tie is a tie. These cases test one decision, not every chapter.

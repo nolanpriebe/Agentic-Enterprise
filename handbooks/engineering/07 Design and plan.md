@@ -1,6 +1,16 @@
 # 7. Design and plan
 
-If the approach is obvious and the change touches only one or two files, say why you can skip design and proceed. Most changes need no separate design step.
+## Audit
+
+**Decision.** Did this change move a decision to a new owner?
+
+**Inspect.** Trace the same write or retry before and after the change. Look for the reason, alternative and public interface in the change description.
+
+**Gap.** The implementation leaves two owners retrying the same work, or an adopted design gate was bypassed.
+
+**Accept.** One owner handles retries and the change explains why. A short sketch in the change description can suffice.
+
+For a local, reversible edit with an obvious approach, explain why you can proceed without a sketch. Even a one-file change can move a decision or create a public interface. Check the structural triggers below first.
 
 ## How much design does this change need?
 
@@ -59,7 +69,7 @@ Name the decision before building anything. An agent can often settle a question
 
 M27 requires a design record in the change description when a change adds a module, port, export, zone or layer edge, state owner or exception, or edits rule data. Regenerated files and baselines that only shrink do not trigger this requirement.
 
-List at least two designs, explain the choice and sketch the interface the change actually exports. If you considered only one design, run M28 first. A pure rename changes paths, so it still needs a record. Mark it **mechanical** and skip the design comparison.
+For M27, explain the choice and sketch the exported interface. Compare at least two designs. Keeping the current approach counts if it is viable. Use M28 if you lack a real alternative. Record a pure rename as **mechanical** and skip comparison when the export count and parameters stay unchanged.
 
 Use *Design record fields* in Reference C. M27 checks for the record. A reviewer who didn't write the change evaluates the decision (M30, Chapter 6).
 
@@ -96,7 +106,7 @@ State the quality bar in the request. For example, require small migration steps
 
 Open with the goal, landing order and explicit dependency graph. Give each change one section covering its dependencies, files, single behavior change, observable result and verification. The owner agent executes one section at a time and provides evidence for a person to audit.
 
-A change counts as verified only after all three checks pass.
+Choose the checks before implementation. Require evidence on the affected surface. For each inapplicable check, give a reason. Measure performance when the change affects a budget or could slow a user path. Keep any stricter local requirements.
 
 | Check | Evidence |
 | --- | --- |

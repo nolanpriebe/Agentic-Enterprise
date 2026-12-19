@@ -533,7 +533,7 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 | A caller or dependency of the patch | Run the patch's checks on the merge result. Merge on a pass |
 | Nothing affecting the patch | Merge |
 
-**Flaky failures.** Only in a merge queue, a failure unrelated to the change may get one fresh build to unblock that merge. Immediately report the test for repair or deletion under 5. Tests, formal checks and measurement. Never retry a test elsewhere to get a pass.
+**Flaky failures.** Only in a merge queue, a failure unrelated to the change may get one fresh build to unblock that merge. Report the failure immediately. Restore reliable coverage under 5. Tests, formal checks and measurement. Never retry a test elsewhere to get a pass.
 
 **Coordinator duties.**
 
@@ -594,9 +594,9 @@ Give each behavior change its own section and evidence.
 | Files | Files this change edits |
 | Change | One behavior to implement |
 | Result | What an observer will see |
-| Verification | All three checks below |
+| Verification | Applicable checks and reasons for omissions |
 
-Mark a change verified only after documenting and completing all three checks.
+Mark a change verified when the required checks pass on the intended revision. For each row, specify the evidence or explain why the risk does not apply. Honor stricter project policy.
 
 | Verification box | What to specify |
 | --- | --- |
@@ -631,12 +631,12 @@ Present scope, checks and tradeoffs before a long run. Proceed with reversible w
 
 Put the structural change's design record (M27) in the change description. Do not add a repository document.
 
-A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, if you considered only one shape, design the interface several ways first (M28).
+A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, compare a viable alternative, including the current interface if appropriate. Use M28 if none is apparent.
 
 **Design record checklist**
 
 - Change kind and affected state owners
-- At least two shapes considered, the choice and why
+- At least two shapes considered, the choice and why, except for a verified mechanical rename (M27)
 - Interface sketch matching actual exports
 - Dependency category for each new port
 - Approved behavior changes, if any

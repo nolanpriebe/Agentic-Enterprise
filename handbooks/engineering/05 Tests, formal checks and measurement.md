@@ -1,10 +1,20 @@
 # 5. Tests, formal checks and measurement
 
+## Audit
+
+**Decision.** Would the test detect both a missing effect and an extra one?
+
+**Inspect.** For one operation, compare a permitted case with a prohibited one. Find what the tests observe after each call.
+
+**Gap.** Checkout reports success while the test would accept zero or two charges. A confirmation screen alone cannot establish the count.
+
+**Accept.** The assertions count charges for approved and declined payments and still work after a private helper changes.
+
 ## Which test should you write first?
 
 If you can afford only one kind of test, choose **end-to-end**. In a new codebase, cover the main user flow before building the second feature. In an existing codebase, cover the flow that breaks most often.
 
-For checkout, add an item to the cart, check out and verify that the confirmation appears. Define what counts as success. On failure, report the step trace, a screenshot and one sentence naming the failed step. A timeout alone leaves the agent guessing.
+For checkout, verify both the confirmation and exactly one recorded charge. On a decline, verify that no charge occurred. On failure, report the step trace, a screenshot and one sentence naming the failed step. A timeout alone leaves the agent guessing.
 
 Add **property tests** when a rule must hold across many inputs. Add **comparison tests** when a migration or rewrite must preserve behavior. Both give the agent an independent check on its work. A generator chooses the inputs or the old system supplies the expected results.
 
@@ -44,9 +54,9 @@ Report which check failed before the fix, how it failed and which run passed aft
 
 Keep the default suite fast enough to run after every small change so the agent can trace a failure to its cause. Run tests too expensive for that cycle once before committing.
 
-List every flaky test and assign each an owner. Fix the cause or delete the test and record why. If the cause remains unknown, delete the test and document the gap. Never retry a test to make it pass. Don't skip it or mask failures with waits or sleeps.
+Assign an owner to every intermittent failure. Investigate whether it exposes a product defect. Repair the test or replace its coverage before retiring it. Record why. Never hide a failure with retries, skips or sleeps.
 
-**Merge queue only.** If the change didn't cause the failure, the queue may run one fresh build to unblock that merge alone. Report the flaky test immediately for repair or deletion. See 6. Review and merge.
+**Merge queue only.** If the change didn't cause the failure, the queue may run one fresh build to unblock that merge alone. Report the intermittent failure immediately and preserve coverage while investigating it. See 6. Review and merge.
 
 ## How do you test inputs the author missed?
 
@@ -75,7 +85,7 @@ When a written specification has drifted, use the running system as the referenc
 
 ## Where should tests live?
 
-Put module tests beside the entry point. Keep shared test helpers and cross-module suites in `tests/`. Use registered adapters for remote dependencies. For policies with finitely many states, such as merge readiness, put a truth table beside the policy module. For file transformations, keep a **golden corpus** with one folder per case containing the input and every expected output. Check every tool change against it.
+Make each test easy to find from the behavior it covers. One layout puts module tests beside the entry point and shared helpers and cross-module suites in `tests/`. Use registered adapters for remote dependencies. For policies with finitely many states, such as merge readiness, put a truth table beside the policy module. For file transformations, keep a **golden corpus** with one folder per case containing the input and every expected output. Check every tool change against it.
 
 ### What can a module test call?
 
@@ -88,7 +98,7 @@ Put module tests beside the entry point. Keep shared test helpers and cross-modu
 
 Never export an internal function solely for a test. If the entry point hides behavior you need to check, reconsider the interface. For direct tests of a complex algorithm, consider giving it its own module and entry point. See 2. Structure the codebase.
 
-Before any refactor, capture current behavior with a characterization test, snapshot or comparison harness. Type checks and lint alone can't tell you whether behavior changed.
+Before a refactor, identify the test that would fail if observable behavior changed (M26). If none exists, capture it at the public entry point. Pin the result a caller relies on, leaving private steps free to change.
 
 ### What should a production failure change?
 

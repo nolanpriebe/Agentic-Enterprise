@@ -1,5 +1,15 @@
 # 1. Principles
 
+## Audit
+
+**Decision.** Can this task start without supervision?
+
+**Inspect.** Find the first unattended run. Compare its permissions and writes with earlier supervised trials of duplicate delivery, a missing prerequisite and failed verification.
+
+**Gap.** The run can write after a failed check, or a trial produced a second unintended effect.
+
+**Accept.** The trials show each failure stopped safely. A team can also keep the task supervised.
+
 An agent uses the instructions and evidence it can see to choose an action, observe the result and decide what to try next. A tool determines what it can actually do. The agent can reach the wrong conclusion even when every tool call succeeds.
 
 Suppose a support agent reports a fix and a development agent runs the tests. If the tests ran on yesterday’s build, the report tells you nothing about today’s fix. The same mistake is possible when one agent does both jobs. Record which build produced the evidence and check it against the build that will ship.
@@ -8,7 +18,7 @@ Suppose a support agent reports a fix and a development agent runs the tests. If
 
 List the three mistakes you spend the most time correcting. For each, ask whether you can prevent it before the agent writes code. If agents keep writing directly to stored data, for example, let only one module write it. Give callers named operations such as `renameProject` instead of direct access.
 
-**1. Enforce each rule at the strongest level available.** Start at L1 in the diagram. Stop at the first level that can prevent or detect the mistake.
+**1. Enforce each rule at the strongest level available.** Start at L1. Check every known path to the mistake. If the first control covers only some paths, close the remaining ones at the next effective level.
 
 ![L1 structure, L2 types and L3 static checks block violations. L4 tests cover the cases they run. L5 skills and L6 review depend on judgment.](figures/enforcement.png)
 
@@ -61,7 +71,7 @@ See **2. Structure the codebase** for folder boundaries, ownership and contracts
 
 **5. Remove examples you no longer want copied.** Delete obsolete code when its replacement is ready. If callers need time to migrate, schedule the removal (M32, M33).
 
-**6. Use folders and filenames to show which rules apply.** Give each feature its own folder. Check both the layout and the names in CI.
+**6. Make boundaries visible.** The reference design gives each feature a folder and checks names in CI. If a package enforces the same boundary, inspect its callers before recommending a move.
 
 **7. Act on the second occurrence.** If two reviews flag the same mistake, change the design or add a check that catches it (chapter 3).
 
@@ -73,7 +83,7 @@ See **2. Structure the codebase** for folder boundaries, ownership and contracts
 
 ## How can an agent prove a change works?
 
-**11. Review evidence for every change and sample the code.** Have the agent walk you through recordings, screenshots, traces or check results from the real product. Read a sample of the code to judge design, including samples of merged work. Passing checks establish only what they cover.
+**11. Review evidence for every change and sample the code.** Match the artifacts to the revision being shipped. Ask the agent to show what happened in the product. Sample merged code to judge design.
 
 **12. Give agents one reusable tool to run the real product.** Build a small command-line tool that launches the product, drives it and captures results. Keep one verification skill in the repository so teammates and automations can repeat the same steps. See **4. Runtime verification**.
 

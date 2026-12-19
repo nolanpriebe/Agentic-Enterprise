@@ -8,7 +8,7 @@ Start with a failure you can reproduce. Ask which assumption let it happen, then
 
 The handbook offers a reference design. Its commands, filenames, team sizes and suggested thresholds are starting points. A team can adopt a specific convention as policy. Otherwise judge the outcome and accept equivalent evidence. A project’s existing permission limits and independent approvals still apply.
 
-For a read-only assessment, use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md). The 40 numbered mechanisms cover the catalogue. The chapters also cover decisions and working practices that require other evidence.
+For a read-only assessment, use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md). Start with the Audit section at the top of the relevant chapter. It gives a decision, evidence to inspect, a failure and a valid approach. Missing evidence means unverified. Use the 40 mechanisms for more specific checks. Report a finding once even if several checks expose it.
 
 ## Choose a starting point
 

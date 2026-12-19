@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 0.3.0
+
+Each chapter now opens with a decision, evidence to inspect, a failure and a valid alternative. The audit skill links to these checks. The JSON catalogue exports them alongside the 40 existing mechanisms. Chapter 10 now asks reviewers to compare a workflow’s effective permissions with the owner’s grant. The examples allow equivalent implementations. The separate configuration recommendation from 0.2.0 was removed.
+
 ## 0.2.0
 
 Chapter 10 explains when workflows can share an agent configuration. Compare ownership and access needs before splitting workflows that run on different schedules.

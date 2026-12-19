@@ -1,5 +1,15 @@
 # 2. Structure the codebase
 
+## Audit
+
+**Decision.** Can another entry point bypass the owner of a decision?
+
+**Inspect.** Follow one user action and a background job that changes the same state. Find the rule, the writer and its callers.
+
+**Gap.** The job repeats a business rule that can drift or writes around the owner’s checks.
+
+**Accept.** Both paths use one enforced boundary. A package or service can provide it without a particular folder name.
+
 An agent adding a screen should be able to copy the nearest feature’s layout, add files in one folder and pass the build without editing a shared list. Make the folder tree show where code belongs and the build reject misplaced dependencies.
 
 ## Which checks should run first?
@@ -47,6 +57,8 @@ The application consists of features. The **platform** in `platform/` supports e
 *Reference A* — M14. Execution zones in top-level folders · M5. Boundary map with direction and cycle check · M6. Platform never references the application
 
 ## How do I add a feature?
+
+The following layout implements M11 and M12. Apply the exact file checks where the team adopted this layout. Elsewhere, trace whether a new feature can own its decisions and contribute an entry point without changing unrelated features.
 
 ### Create the whole folder with one command
 
@@ -103,7 +115,7 @@ Once tests pass, examine every module the change touched. “No change needed”
 
 1. Before merging modules, classify each shared dependency using the table below. Never merge modules with different state owners.
 2. Send any non-trivial reshape to the design-it-twice practice (M28, chapter 7).
-3. Make at most three reshapes. Run interface tests and commit each separately. Keep a reshape only if it reduces the export count, clone count or line count. Otherwise revert it.
+3. Keep each reshape in its own commit and run the interface tests. Name the repeated code or caller obligation it removes, such as a required call order. Fewer lines alone cannot justify it. Start with at most three reshapes per change.
 
 *Reference A* — M1. One entry point per module · M2. Surface snapshot with growth budget · M8. Pure core cannot reach I/O · M3. Pass-through and wrapper lint · M4. Deepening pass on every change
 
@@ -149,7 +161,7 @@ What happens if another actor changes this object at the same time? If anything 
 
 ### Make operations safe to repeat
 
-Run each state-changing command, lifecycle step or processing loop twice. Then test a crash at every possible stopping point followed by a retry. Every run must converge on the same correct state, even after repeated retries in automation (chapter 10).
+Retry the same request after a crash at each step. Check that it takes effect once. Then submit a distinct request with identical inputs. Two deliberate purchases should produce two charges, even when a retry of the first produces none.
 
 1. Read the actual state, compare it with the goal and apply only the difference.
 2. Make stale locks, temporary files, partial records and abandoned job claims recognizable on the next run.

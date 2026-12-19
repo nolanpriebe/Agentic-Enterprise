@@ -203,8 +203,8 @@ If <function> should hide something, move that logic into it in this change.
 
 1. Read the diff and `tools/arch report --changed`. Apply the deletion, caller and copy tests from Reference B to each touched module. If deleting a module eliminates its complexity, it only forwarded calls. If callers inherit the complexity, keep the module.
 2. Never merge modules that own different state. Before merging, classify every shared dependency and follow the table below.
-3. Send non-trivial reshapes through Design it twice (M28) before editing code. Make at most three reshapes. Pin each with interface tests (M26), replace old tests at the new interface and commit reshapes separately from feature work.
-4. Count exports, clones and lines before and after each reshape. Revert it if none of the counts falls.
+3. Send non-trivial reshapes through Design it twice (M28) before editing code. Start with at most three reshapes per change. Pin each with interface tests (M26), replace old tests at the new interface and commit reshapes separately from feature work.
+4. Compare what callers must know before and after each reshape. Count exports, clones or lines as supporting evidence. Revert if no caller obligation or duplication disappeared.
 
 | Shared dependency | When to merge |
 | --- | --- |
@@ -963,14 +963,14 @@ Ignore files listed in `architecture/generated` and edits to `architecture/basel
 
 1. Read the design record block in the change description. Fail if the block is missing or any required field is empty.
 2. Require the kind, state owners touched, shapes considered, chosen shape and reason, interface sketch, dependency category for each new port and approved behavior changes. Accept only `feature`, `refactor`, `deepening`, `reshape` or `mechanical` as the kind.
-3. Fail if the author lists fewer than two shapes or the interface sketch names differ from the `surface.lock` delta.
+3. Require at least two shapes except for a verified mechanical rename. In every case, check the interface sketch against the `surface.lock` delta.
 4. Save the block in `artifacts/design-records/` so reviewers can search past decisions for candidate rules.
 
 ```text
 design-record: this change is structural because it <trigger>.
 The change description needs a design record with these fields: <missing fields>.
-List at least two shapes you considered and say why you chose one.
-Run the design-it-twice skill if you have only one shape.
+For a verified rename with unchanged export count and parameters, mark the record mechanical.
+Otherwise list at least two shapes and explain the choice. Use M28 if needed.
 ```
 
 **Where it lives.** `tools/arch/checks/design-record/`. Include the record in the repository's change description template.
@@ -1287,7 +1287,7 @@ A rule must fail on a real past mistake and tell the agent what to do instead.
 
 1. Read each rule, level and enforcer path from the table in `AGENTS.md`. Verify every path exists.
 2. Require every L3 enforcer in `architecture/rules` and every registered rule in the table.
-3. Ratchet the L5 row count. Require a filled "why no higher level" cell for each new L5 row.
+3. Record the initial L5 count. Require a reason why stronger controls cannot work for each new row. Apply the M31 guard-change process to any increase.
 4. Limit lines of prose outside the table. Only a human may raise the budget. Reject new prose documents outside allow-listed folders.
 
 **Message.**

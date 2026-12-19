@@ -1,5 +1,15 @@
 # 10. Automation
 
+## Audit
+
+**Decision.** Can the automation act outside its assignment?
+
+**Inspect.** Compare each workflow’s effective permissions and recorded writes with its owner’s grant. Trace one event through an interrupted write and retry.
+
+**Gap.** A run can perform a forbidden action, or redelivery produces a second effect after the first acknowledgment is lost.
+
+**Accept.** Allowed actions work, prohibited actions fail and recovery finds the original result. A separate process for each step is optional.
+
 “Zero old callers, all fixtures pass, old API deleted” gives an agent a way to tell when a migration is done. “Work on this for four hours” leaves it guessing. Before you leave a loop unattended, watch the agent make a change, run the checks and explain its decision.
 
 ## Can this loop run unattended?
@@ -28,7 +38,7 @@ Within the contract, act first and present the result with your reasons. The per
 
 | Action | Examples | What the agent does |
 | --- | --- | --- |
-| Reversible | Write code, edit notes, split tasks, post to team chat, update a ticket, start an evaluation | Proceed without asking |
+| Reversible | Edit code or notes within scope, split tasks | Proceed without asking |
 | Irreversible | Deploy, delete data, force-push to a shared branch, message someone outside the run | Always pause for confirmation |
 | Product decision | Choose what to build or settle a preference no experiment can resolve | Ask the person to decide |
 
@@ -64,7 +74,7 @@ Keep one append-only decision log per body of work from the first iteration. Eve
 | --- | --- | --- | --- | --- | --- |
 | 2026-01-08T14:03:00Z | Migration | Reverted the caller update | Two fixtures failed | `artifacts/fixtures.log` | Reverted |
 
-Record decisions and checkpoints. Put only a link or path in Evidence. Begin each run with a `start` row, including when work resumes, an agent takes over or a new conversation begins. Keep the log uncommitted in the work directory unless a reviewer needs the committed trail to trust the result.
+Record decisions and checkpoints. Put only a link or path in Evidence. Begin each run with a `start` row, including when work resumes, an agent takes over or a new conversation begins. Reuse existing CI and review records if they identify the revision, owner, decision and evidence. Keep any additional log local unless the team needs it for review.
 
 ### Keep logs safe to open
 
@@ -78,11 +88,11 @@ Treat every cell in any agent-written table that might reach a spreadsheet as un
 
 The final report gives the finish condition, iteration count, what landed, what the agent discarded and which checks now pass or fail.
 
-End **every reply** for a logged run with an attention section. If review has not run, say “Review pending.” Otherwise name the reviewing model and list the flagged rows or write “No flags.” The person reads this section first, then the cited rows.
+Lead the handoff with unresolved findings and links to the affected decisions. Say if review is pending. An existing review thread can serve as the record.
 
 ## Coordinate long runs
 
-Keep one coordinator for the life of the work. Give it related completed conversations as context. Require a plan backed by data and use prototypes to answer open questions. Before merging, have several agents verify the change in parallel.
+Keep one coordinator for the life of the work. Give it related completed conversations as context. Require a plan backed by data and use prototypes to answer open questions. Apply the review requirements in Chapter 6. Run independent checks in parallel when that saves time.
 
 Audit the run at fixed intervals until all delegated work ends. Try one hour initially. On a stop, send every worker an explicit stop order. Every worker must immediately cease writing. See 8. Direct the work for the worker contract, pauses and takeovers.
 
@@ -130,11 +140,9 @@ For a task you’ve watched succeed, list the trigger, required evidence, permit
 
 Share a workflow only when the team uses the same routing, permissions and budget. When copying it to another team, grant access afresh. Test that each user can reach only their own authorized data and actions.
 
-Before creating another agent configuration, compare who owns each workflow and which tools, secrets and product surfaces it needs. Try separate workflows in one shared configuration when ownership aligns and each workflow can retain its own permissions. This may reduce duplicated setup. Split configurations when sharing would widen access or cross an ownership boundary. A different schedule alone need not trigger a split.
-
 ## How does an issue report become a draft fix?
 
-A feedback post, ticket, chat message, schedule, monitoring alert or release can trigger a line. Each stage either passes evidence to the next or stops. For issue reports, use two automations. The first triages one report. The second reproduces the symptom, fixes it if needed and verifies the result.
+A feedback post, ticket, chat message, schedule or monitoring alert can start a run. Separate read-only triage from reproduction, repair and verification. Use two automations or isolate the stages within one. Pass evidence forward only when the stage succeeds.
 
 ![An issue moves from triage through reproduction, repair and verification to a draft change. Each stage can stop the run.](figures/automation.png)
 
@@ -211,9 +219,10 @@ Include these failure cases where applicable.
 | --- | --- |
 | Deliver the same event twice | One logical result, with no duplicate ticket or draft |
 | Remove a required capability | The run stops before writing anything |
-| Interrupt the run after a permitted write | On recovery, the agent reads back the result before retrying the step |
+| Try an allowed action and a forbidden one with the workflow’s test identity in an isolated environment | The host permits the first, denies the second and records no forbidden write |
+| Lose the acknowledgment after a ticket is created, then redeliver the event | Recovery finds the original ticket before retrying. Tracker and thread history show one ticket and one reply. |
 
-A trigger grants no permission to merge, deploy or contact another channel.
+A trigger grants no permission to merge, deploy or contact another channel. Match each external write to an authorized actor and destination before sending it.
 
 ## Which structural changes can run nightly?
 
