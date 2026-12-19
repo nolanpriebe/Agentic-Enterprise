@@ -12,7 +12,7 @@ Every verification runs the [offline coverage benchmark](evaluations/benchmark.p
 
 ## Bring in a source
 
-Run `python tools/intake.py --watch` locally. Drop a public HTTPS link into `research/inbox/` as an Internet shortcut or a line in a text or Markdown file. See [how intake works](research/README.md#local-inbox) before enabling model calls. When two reviewers agree, the watcher writes the reviewed set of related edits to this checkout and validates the handbook. It leaves Git commits and pushes separate.
+Submit a public link with `python tools/intake.py "URL"` or run `python tools/intake.py --watch` for folder drops. To revisit the indexed sources, preview them with `python tools/intake.py --replay --plan`, then omit `--plan` to run. [Intake](research/README.md#local-inbox) applies approved edits to this checkout. Commits and pushes stay separate.
 
 ## Change a handbook
 

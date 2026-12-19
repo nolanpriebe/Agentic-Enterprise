@@ -11,7 +11,12 @@ from tempfile import TemporaryDirectory
 
 from .video import MissingEvidence
 
-VOTERS = ("astra", "fable", "neon")
+MODELS = {
+    "astra": os.getenv("INTAKE_ASTRA_MODEL", "gpt-6.3-astra"),
+    "fable": os.getenv("INTAKE_FABLE_MODEL", "claude-fable-5-2"),
+    "neon": os.getenv("INTAKE_NEON_MODEL", "gemini-4-neon-xhigh"),
+}
+VOTERS = tuple(MODELS)
 GUIDANCE = (
     "This handbook helps teams delegate engineering work safely as agents improve. "
     "Extract a decision a reader could use, why it helps, when to skip it and how to check it. "
@@ -27,22 +32,22 @@ def command(name, prompt, search=False):
     if name == "astra":
         return ["codex", *(["--search"] if search else []), "exec", "--ephemeral",
                 "--ignore-user-config", "--skip-git-repo-check", "--sandbox", "read-only",
-                "-m", "gpt-6.3-astra", "-c", "service_tier=default",
+                "-m", MODELS[name], "-c", "service_tier=default",
                 "-c", "model_reasoning_effort=high", "-"]
     if name == "fable":
-        return ["claude", "-p", "--model", "claude-fable-5-2", "--effort", "high",
+        return ["claude", "-p", "--model", MODELS[name], "--effort", "high",
                 "--settings", '{"fastMode":false}', "--no-session-persistence",
                 "--tools", "", "--strict-mcp-config"]
     if name != "neon":
         raise ValueError("Unknown reviewer")
     agy = shutil.which("agy") or str(Path(os.getenv("LOCALAPPDATA", "")) / "agy/bin/agy.exe")
-    return [agy, "--model", "gemini-4-neon-xhigh", "--no-server", "--sandbox",
+    return [agy, "--model", MODELS[name], "--no-server", "--sandbox",
             "--disable-slash-commands", "--print", prompt]
 
 
 def with_images(name, args, prompt, images, work):
     names = [f"frame-{i:03}.jpg" for i in range(1, len(images) + 1)]
-    prompt = ("Inspect every frame in order alongside the timestamped transcript. "
+    prompt = ("Inspect every supplied image in order, using the transcript if available. "
               "Frames are samples. If a frame is inaccessible return status incomplete. " + prompt)
     if name == "fable":
         blocks = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
@@ -113,6 +118,20 @@ def ask(name, prompt, search=False, images=()):
     return answer
 
 
+def observation(value):
+    """Normalize a caption or a list of labeled observations without inventing evidence."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        return " ".join(observation(item) for item in value)
+    if isinstance(value, dict):
+        label = value.get("label") or value.get("timestamp") or value.get("time")
+        detail = value.get("observation") or value.get("description")
+        if isinstance(label, str) and isinstance(detail, str) and detail.strip():
+            return f"{label} {detail.strip()}"
+    raise MissingEvidence("Expected a labeled visual observation")
+
+
 def ballot(reply, times=None):
     """Use the same contract for live replies and the final write decision."""
     if not isinstance(reply, dict):
@@ -124,17 +143,22 @@ def ballot(reply, times=None):
         raise ValueError("Invalid ballot")
     vote = {"vote": reply["vote"], "reason": reply["reason"]}
     if times is not None:
-        visual = reply.get("visual")
-        if not isinstance(visual, str) or not times.intersection(
-                re.findall(r"\b(?:\d+:)?\d{2}:\d{2}\b", visual)):
-            raise MissingEvidence("No observation tied to a supplied frame time")
+        visual = observation(reply.get("visual"))
+        marker = re.compile(r"\b(?:(?:\d+:)?\d{2}:\d{2}|photo \d+)\b", re.I)
+        if not any(c.isalpha() for c in marker.sub("", visual)):
+            raise MissingEvidence("The visual label needs an observation")
+        observed = set(marker.findall(visual.lower()))
+        photos = {label for label in times if label.startswith("photo ")}
+        if not times or any(group and not group.intersection(observed) for group in (times - photos, photos)):
+            raise MissingEvidence("Missing observation for the supplied video or photos")
         vote["visual"] = visual
     return vote
 
 
 def frame_times(proposal):
-    if proposal.get("videos") or proposal.get("_images"):
-        return {t for clip in proposal.get("videos", []) for t in clip["times"]}
+    if proposal.get("videos") or proposal.get("photos") or proposal.get("_images"):
+        times = {t for clip in proposal.get("videos", []) for t in clip["times"]}
+        return times | {photo["label"] for photo in proposal.get("photos", [])}
 
 
 def verdict(votes, times=None):
@@ -169,14 +193,24 @@ def compare(proposal, run=ask):
         "Check the suggested failure and valid alternative. Leave optional choices optional. "
         "Reject a useful source if this exact edit adds no practical distinction. "
         "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
-        + ("Also give a visual field describing something you see in a specific frame with its timestamp. "
+        + ("Return visual as one string with a timestamped observation for video and a labeled "
+           "observation for photos (photo 1, etc.) whenever supplied. Still photos follow video frames. "
            if images else "")
         + json.dumps(shared, ensure_ascii=False)
     )
     votes = {}
+
+    def review(name):
+        # A transient transport failure has no ballot. Never replace a returned vote.
+        for attempt in range(2):
+            try:
+                return run(name, brief, **({"images": images} if images else {}))
+            except (TimeoutError, subprocess.TimeoutExpired):
+                if attempt:
+                    raise
+
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = {name: pool.submit(run, name, brief, **({"images": images} if images else {}))
-                for name in VOTERS}
+        jobs = {name: pool.submit(review, name) for name in VOTERS}
         for name, job in jobs.items():
             try:
                 votes[name] = ballot(job.result(), times)

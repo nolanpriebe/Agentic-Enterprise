@@ -126,9 +126,21 @@ def render(original, edits):
 
 
 def apply(proposal, pending=None, receipt=None):
-    files = {}
-    for spot, edit in reviewed_edits(proposal):
-        files.setdefault(spot.path, []).append((spot, edit))
+    return apply_all([proposal], pending, receipt)
+
+
+def apply_all(proposals, pending, receipt):
+    """Validate all destinations against one revision and write each chapter once."""
+    files, targets = {}, {}
+    for proposal in proposals:
+        for spot, edit in reviewed_edits(proposal):
+            action = (edit["operation"], edit["change"])
+            if spot in targets:
+                if targets[spot] != action:
+                    raise ValueError("Conflicting changes to the same paragraph")
+                continue
+            targets[spot] = action
+            files.setdefault(spot.path, []).append((spot, edit))
 
     prepared = {}
     for path, edits in files.items():

@@ -1,5 +1,6 @@
 """Serialize approved edits and undo an interrupted write before the next scan."""
 from contextlib import contextmanager
+import errno
 from hashlib import sha256
 import json
 import os
@@ -22,17 +23,32 @@ def write(path, data):
         temp.unlink(missing_ok=True)
 
 
+class Busy(Exception):
+    """Another intake owns this link or replay."""
+
+
+@contextmanager
+def exclusive(path, wait=False):
+    # The OS releases this lock even when the process exits abnormally.
+    with path.open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if wait or exc.errno not in (errno.EAGAIN, errno.EACCES):
+                raise
+            raise Busy from exc
+        yield
+
+
 @contextmanager
 def writer(state):
-    # The OS releases this lock even when the process exits abnormally.
-    with (state / "writer.lock").open("a+b") as lock:
-        if os.name == "nt":
-            import msvcrt
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+    with exclusive(state / "writer.lock", wait=True):
         pending = state / "pending"
         if pending.exists():
             recover(pending)

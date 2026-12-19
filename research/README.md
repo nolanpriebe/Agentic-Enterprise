@@ -4,13 +4,26 @@ Start here when a talk, article or repository changes how you think about engine
 
 ## Local inbox
 
-From a full checkout, run `python tools/intake.py --watch` or use `python tools/intake.py` for a single scan. In `research/inbox/`, save a Windows .url shortcut or put one bare public HTTPS URL per line in a UTF-8 .txt or .md file up to 128 KiB. Wait for two stable scans. The watcher uses no model while idle. Stop it with Ctrl+C or create `.intake/STOP`. Remove that file before restarting.
+Run `python tools/intake.py --watch` in a full checkout. Drop public HTTPS links into `research/inbox/` as Windows shortcuts or one link per line in UTF-8 `.txt` or `.md` files up to 128 KiB. Markdown links and bullets work. The watcher waits for two matching scans and uses no models while idle. Stop with Ctrl+C or create `.intake/STOP` and remove it before restarting.
 
-Only submit material you can share with the configured providers. The folder is local and Git-ignored. URL checks catch obvious private addresses and secrets but cannot establish that a link is public. Keep signed, internal and personal links out. Runs consume the signed-in CLI accounts' quotas.
+| To do this | Run |
+| --- | --- |
+| Submit one new link directly | `python tools/intake.py "URL"` |
+| Scan the inbox once | `python tools/intake.py` |
+| Retry unfinished submissions | `python tools/intake.py --retry` |
+| List indexed sources and models offline | `python tools/intake.py --replay --plan` |
+| Review the source tables again or resume a replay | `python tools/intake.py --replay` |
+| Revisit one indexed link | `python tools/intake.py --replay "URL"` |
 
-1. The reader skips known URLs. For X it sends only the post ID to FxTwitter and checks the post and quoted source. For attached X videos, YouTube and direct video links, the shared `watch` skill downloads temporary media locally. It uses captions or your configured transcription backend and samples up to 12 frames per clip. Configure local WhisperX if audio must stay on your machine.
-2. The reader compares the chapters, full catalogue, templates, procedures and audit skill. A decision already explained in a reference counts as covered. Reviewers see the full text of mechanisms named in the proposed difference. It records a duplicate or unrelated item as **skip**, existing guidance as **covered** and a promising unresolved idea as **research** in the local receipt. For a change, it names a decision that would differ and a test with a valid counterexample. Clarifications, limits and stronger checks replace existing guidance. Only a distinct decision can add prose. When a previous approach loses to a simpler one, the reader can propose **supersede** or **retire** with the observed before, after and control results. A test someone intends to run is insufficient. Include dependent edits in the same vote. Astra 6.3 High, Fable 5.2 High and Neon XHigh independently see the same proposed edit, destination chapter or mechanism, chapter audit checks and source evidence. For video each receives the transcript and sampled images. A voter describes a timestamped observation. Missing material evidence means **incomplete**. Two yes votes apply the complete reviewed change automatically. A separate Neon critique has no vote.
-3. The watcher writes only the reviewed passages. It may retire standalone chapter prose. It preserves required audit fields and permanent IDs. It serializes writes, stops on a changed destination and rolls back its own edits if validation fails. On restart, an interrupted change with no completed receipt is rolled back where the text still matches what the watcher wrote. A completed receipt keeps the edit and prevents a second vote. The local `.intake/` receipt records the result, reasons and media coverage. An **applied** result is already in the local Markdown. No second vote or human approval follows. Git publishing stays separate. To retry an incomplete run, move its receipt outside the folder and run one scan.
+Submit only public material you can share with the configured providers. Keep signed, internal and personal links out. The inbox and receipts stay local and Git-ignored. Live runs consume your signed-in CLI quotas.
+
+**What the reviewers receive.** The reader collects the page text and supported figures, or uses public web search when direct reading fails. GitHub links select the named file, a subtree at the linked revision or the root README. Large subtrees are summarized by file. For X, the reader sends only the post ID to FxTwitter and checks the post, quoted source and attachments. The shared `watch` skill uses captions or configured transcription and samples up to 12 frames per clip. Reviewers receive the same evidence and identify their visual observations. Missing material evidence leaves a source **incomplete**.
+
+**What changes.** Ordinary submissions skip known links. The reader checks the chapters, catalogue, procedures and audit skill. It marks recycled material **skip**, existing advice **covered** and unresolved ideas **research**. A proposal must identify a decision that changes, a realistic failure and a valid alternative. Retiring or superseding advice also requires observed results and controls. Two of three independent reviewers must approve the exact wording and any dependent edits together. The critic has no vote. An **applied** result means the local Markdown has already changed. Git publishing stays separate.
+
+**Replay.** The command reads the public source tables below, independently of inbox receipts. It checkpoints each decision in `.intake/`. Run it again after an interruption to resume and retry incomplete sources. A changed handbook, source list or model ID starts a new comparison. Set `INTAKE_ASTRA_MODEL`, `INTAKE_FABLE_MODEL` or `INTAKE_NEON_MODEL` to test a replacement. Use `--replay --fresh` when the evidence changed at an existing URL or a provider updated the same model name.
+
+Each run checks the handbook revision before writing. Compatible edits apply together. Identical edits land once. Competing changes to one paragraph stay out, including their dependent edits. The command reports conflicts and incomplete sources with a nonzero exit. If validation fails or a write is interrupted, recovery restores only text that still matches what intake wrote.
 
 ## Review a link
 

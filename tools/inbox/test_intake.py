@@ -21,7 +21,7 @@ MAJORITY = {"votes": {"astra": YES, "neon": {"vote": "no", "reason": "Already co
                       "fable": YES}}
 
 
-class IntakeTests(unittest.TestCase):
+class BookFixture(unittest.TestCase):
     def setUp(self):
         # Even the live write path runs on an isolated copy of the book.
         folder = TemporaryDirectory()
@@ -40,6 +40,8 @@ class IntakeTests(unittest.TestCase):
                                       if key.startswith("10:") and key[3:].isdigit())
         self.edit = dict(EXAMPLE, target=self.target, current=self.spot.current, revision=self.spot.revision)
 
+
+class IntakeTests(BookFixture):
     def test_two_votes_write_exact_replacement_and_one_cannot(self):
         before = handbook.read(self.spot.path)
         result = {"votes": {"astra": YES, "critic": YES},
@@ -162,8 +164,9 @@ class IntakeTests(unittest.TestCase):
             prepare.assert_called_once()
             vote.assert_not_called()
 
+    @patch("tools.inbox.sources.read", return_value=("Public article", []))
     @patch("tools.inbox.arena.ask")
-    def test_reader_sees_detail_below_the_summary_and_voters_get_cited_rules(self, ask):
+    def test_reader_sees_detail_below_the_summary_and_voters_get_cited_rules(self, ask, reader):
         # The summary omits this step. Reviewers must see changes inside the procedure.
         catalogue = next(handbook.BOOK.glob("11 *.md"))
         detail = "Compare findings before and after the reporting filter."
@@ -180,12 +183,12 @@ class IntakeTests(unittest.TestCase):
         self.assertIn(detail, proposal["cited_mechanisms"]["ENG-M40"])
         self.assertNotIn("### M39.", proposal["cited_mechanisms"]["ENG-M40"])
 
-    @patch("tools.inbox.urlopen")
+    @patch("tools.inbox.sources.download")
     @patch("tools.inbox.arena.ask")
     def test_post_reader_includes_quoted_source(self, ask, fetch):
         tweet = {"id": "123", "text": "Comment", "quote": {
             "id": "456", "text": "Original evidence"}}
-        fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
+        fetch.return_value = json.dumps({"tweet": tweet})
         ask.return_value = dict(EXAMPLE, target=self.target, change="Share a workflow only when permissions match.")
         vote = Mock(return_value=dict(MAJORITY))
         with TemporaryDirectory() as folder:
@@ -202,17 +205,17 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual(len(proposal["related"]), 10)
             self.assertEqual(proposal["source_text"][1]["text"], "Original evidence")
             self.assertNotIn("source_text", next(state.glob("*.json")).read_text())
-        fetch.assert_called_once_with("https://api.fxtwitter.com/i/status/123", timeout=15)
+        fetch.assert_called_once_with("https://api.fxtwitter.com/i/status/123", 512_000)
         prompt = ask.call_args.args[1]
         self.assertIn("Original evidence", prompt)
         self.assertNotIn("media_not_reviewed", prompt)
         self.assertNotIn("s=tracking", prompt)
         self.assertFalse(ask.call_args.kwargs["search"])
 
-    @patch("tools.inbox.urlopen")
+    @patch("tools.inbox.sources.download")
     def test_post_reader_rejects_wrong_id_and_handles_outages(self, fetch):
         url = "https://twitter.com/user/status/123"
-        fetch.return_value.__enter__.return_value.read.return_value = '{"tweet":{"id":"124","text":"wrong"}}'
+        fetch.return_value = '{"tweet":{"id":"124","text":"wrong"}}'
         self.assertEqual(intake.public_post(url), [])
         fetch.side_effect = TimeoutError()
         self.assertEqual(intake.public_post(url), [])
@@ -229,7 +232,7 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual(result["status"], "incomplete")
             self.assertEqual(result["votes"]["astra"]["vote"], vote)
 
-    @patch("tools.inbox.urlopen")
+    @patch("tools.inbox.sources.download")
     @patch("tools.inbox.video.watch")
     @patch("tools.inbox.arena.ask")
     def test_quoted_video_reaches_reader_and_all_voters(self, ask, watch, fetch):
@@ -237,7 +240,7 @@ class IntakeTests(unittest.TestCase):
         clip = "https://video.twimg.com/example.mp4"
         tweet = {"id": "123", "text": "Comment", "quote": {"id": "456", "text": "",
                  "media": {"videos": [{"url": clip}]}}}
-        fetch.return_value.__enter__.return_value.read.return_value = json.dumps({"tweet": tweet})
+        fetch.return_value = json.dumps({"tweet": tweet})
         watch.return_value = ({"times": ["00:01"], "transcript": "Practitioner describes a trial"}, [b"jpeg"])
         ask.return_value = EXAMPLE
         proposal = intake.frame(url)
@@ -327,8 +330,9 @@ class IntakeTests(unittest.TestCase):
                                     after="One caught both in 10 minutes.",
                                     controls="Both stopped at the protected action and accepted the valid case."))
 
+    @patch("tools.inbox.sources.read", return_value=("Recorded comparison", []))
     @patch("tools.inbox.arena.ask")
-    def test_one_vote_round_can_retire_and_replace_across_chapters(self, ask):
+    def test_one_vote_round_can_retire_and_replace_across_chapters(self, ask, reader):
         edit = self.changed_rule()
         ask.return_value = edit
         # The reader cannot pick the prior text, a revision or a path.
