@@ -17,6 +17,8 @@ How do you know when an agent can take on more work? Start with a task that went
 
 **Could someone change a feature without hunting through unrelated folders?** Start at a route or command and follow it to the code that makes the decision. Check who owns the state, how callers reach it and where tests exercise it. A folder named `features/` can hide scattered rules. An ordinary language package can isolate the feature well. [ENG-M11](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11) gives a concrete layout and a way to test it.
 
+[![The same feature in two repositories. On the left the rule lives in three folders and the trace winds past all of them. On the right one package holds it.](.github/eng-m11.svg)](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11)
+
 Give an agent access to this checkout and the target repository. Try this prompt.
 
 ```text
