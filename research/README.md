@@ -23,7 +23,7 @@ Submit only public material you can share with the configured providers. Keep si
 
 **Replay.** The command reads the public source tables below, independently of inbox receipts. It checkpoints each decision in `.intake/`. Run it again after an interruption to resume and retry incomplete sources. A changed handbook, source list or model ID starts a new comparison. Set `INTAKE_ASTRA_MODEL`, `INTAKE_FABLE_MODEL` or `INTAKE_NEON_MODEL` to test a replacement. Use `--replay --fresh` when the evidence changed at an existing URL or a provider updated the same model name.
 
-Each run checks the handbook revision before writing. Compatible edits apply together. Identical edits land once. Competing changes to one paragraph stay out, including their dependent edits. The command reports conflicts and incomplete sources with a nonzero exit. If validation fails or a write is interrupted, recovery restores only text that still matches what intake wrote.
+Intake checks the handbook before spending quota and validates it again after editing. Replay also checks the revision before writing. Compatible edits apply together. Identical edits land once. Competing changes to one paragraph stay out, including their dependent edits. The command reports conflicts and incomplete sources with a nonzero exit. If validation fails or a write is interrupted, recovery restores only text that still matches what intake wrote.
 
 ## Review a link
 

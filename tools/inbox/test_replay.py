@@ -84,13 +84,25 @@ class ReplayTests(BookFixture):
         with patch.dict(arena.MODELS, astra="new-model"):
             self.assertEqual(self.run_batch(lambda _: {"status": "covered"}), {"covered": 3})
 
+    def test_broken_checkout_spends_no_votes_and_does_not_claim_the_source(self):
+        reader = Mock()
+        with patch.object(publication, "check", side_effect=ValueError("broken link")):
+            with self.assertRaisesRegex(RuntimeError, "broken link"):
+                inbox.process("https://example.org/new", self.state, reader, self.vote)
+            with self.assertRaisesRegex(ValueError, "broken link"):
+                self.run_batch(reader)
+        reader.assert_not_called()
+        self.vote.assert_not_called()
+        self.assertEqual(list(self.state.glob("*.json")), [])
+
     def test_failed_validation_restores_book_and_resumes_without_revote(self):
         reader = Mock(return_value=self.edit)
         original = self.spot.path.read_bytes()
-        with patch.object(publication, "check", side_effect=ValueError("broken")):
+        with patch.object(publication, "check", side_effect=[None, ValueError("broken")]):
             with self.assertRaisesRegex(ValueError, "broken"):
                 self.run_batch(reader)
         self.assertEqual(self.spot.path.read_bytes(), original)
+        self.assertEqual(self.vote.call_count, 3)
         self.assertFalse((self.state / "pending").exists())
         self.assertEqual(self.run_batch(reader), {"applied": 3})
         self.assertEqual(self.vote.call_count, 3)

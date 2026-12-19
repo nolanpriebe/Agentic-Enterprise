@@ -277,6 +277,10 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False)
                         return "duplicate"
                 elif retry:
                     return "unseen"
+                try:
+                    handbook.check()
+                except ValueError as exc:
+                    raise RuntimeError(f"Fix the handbook before intake. {exc}") from exc
                 save(receipt, {"url": url, "status": "started"})
             print(f"Reading {urlsplit(url).hostname} ({key[:8]})", flush=True)
             result = review(url, prepare, vote)
@@ -365,10 +369,10 @@ def main():
                         raise SystemExit(1)
                     return
             previous = batch
-        except OSError as exc:
+        except (OSError, RuntimeError) as exc:
             if not args.watch:
-                raise
-            print(f"Cannot scan the inbox: {exc}. Retrying in five seconds.", flush=True)
+                parser.error(str(exc))
+            print(f"Cannot scan the inbox. {exc}. Retrying in five seconds.", flush=True)
         time.sleep(5)
 
 

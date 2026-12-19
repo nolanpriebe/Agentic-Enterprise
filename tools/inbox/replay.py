@@ -58,6 +58,7 @@ def run(urls, state, prepare, vote, *, fresh=False):
     receipt = state / (sha256(key.encode()).hexdigest() + ".json")
     with recovery.exclusive(state / "replay.lock"):
         with recovery.writer(state):
+            handbook.check()
             before = revision()
             previous = json.loads(receipt.read_bytes()) if receipt.exists() and not fresh else {}
             if previous.get("status") == "stale" or previous.get("after", previous.get("before")) != before:
