@@ -24,6 +24,8 @@ Unpack the handbook separately from the project and point the agent at both fold
 
 To divide the work, add “Use one independent reviewer per chapter and combine the findings.” A single agent can follow the same plan. Limit a focused review by naming a chapter or ID.
 
+Give reviewers access to local history, change notes and any relevant build or review records. If there has never been a release, ask what to check on the first one. If the release happened but its records are missing, ask where to find them.
+
 When you want changes, give a separate instruction.
 
 > Implement the confirmed gaps within the agreed scope. Follow our review policy. Group fixes that share a cause, prove each fix and prepare a pull or merge request for each independently reversible change. Leave publication and merge to the authorized owner unless I grant those actions.

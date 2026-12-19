@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 0.4.1
+
+The audit skill checks available history before drawing conclusions from a snapshot. Reviewers distinguish a first event that has yet to happen, missing records and behavior that needs a runtime check. The 50 audit questions and their meanings are unchanged.
+
 ## 0.4.0
 
 Start here follows one change from a customer complaint to a repeatable check. Read the chapter explanations or go straight to their closing audit sections. The audit plan assigns every active mechanism to a chapter and records feature folders explicitly. A separate skill prepares authorized fixes. Chapter 8 applies removal trials to the handbook itself.

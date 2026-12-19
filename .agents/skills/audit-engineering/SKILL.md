@@ -15,6 +15,12 @@ From the trusted handbook folder, run `python tools/audit.py plan`. For a chapte
 
 For authorized parallel work, assign each chapter and its indexed checks once. Give reviewers the same revision, scope and evidence standard. A chapter with no numbered mechanisms still has an audit question. Reconcile conflicting observations against the files before combining results.
 
+## Check what history is available
+
+Check the changelog, local Git history and supplied review or build records for this revision. Check for shallow history and squash merges. When chapter reviewers lack access, give them the relevant log, diff and records.
+
+Count unknowns by cause. Separate events that have yet to happen, unavailable records and behavior that needs a runtime check. Reserve out of scope for practices with no applicable target. A broken safeguard is a gap even on day one.
+
 ## Trace a real change
 
 Follow an entry point through its owner, actions, tests and evidence on this build. For tooling or docs, follow one change to its published result. Test your judgment against a known fault and an acceptable alternative. A configuration alone cannot establish enforcement.

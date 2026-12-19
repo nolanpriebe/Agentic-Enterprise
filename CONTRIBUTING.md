@@ -2,7 +2,7 @@
 
 ## Work on this repository
 
-Run `git config --local core.hooksPath .githooks` once per clone if it has no custom hooks. Run `python tools/verify.py --base origin/main` to check work in progress. The pre-push hook tests the outgoing commit in a temporary directory, so an uncommitted repair cannot hide a broken push. CI runs the same checks on pull requests and pushes to main. GitHub branch protection is a separate repository setting.
+Run `git config --local core.hooksPath .githooks` once per clone if it has no custom hooks. Run `python tools/verify.py --base origin/main` to check work in progress. The pre-push hook tests the outgoing commit in a temporary directory, so an uncommitted repair cannot hide a broken push. CI runs the same checks on pull requests and pushes to main. The prior revision supplies the ID, layout, coverage and portable CLI checks. The proposed revision also runs its own suite. Live model and video calls are disabled during verification. GitHub branch protection is a separate repository setting.
 
 Use [review-handbook](.agents/skills/review-handbook/SKILL.md) for the judgment calls a script cannot make. When adding another handbook, give it a directory under `handbooks/`, its own VERSION, change notes and an entry point. Verification discovers its local links and version. Add a domain check only when a real failure warrants it.
 
