@@ -14,6 +14,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     checks = [
         ["tools/handbook.py", "check"],
+        ["evaluations/benchmark.py"],
+        ["-m", "unittest", "discover", "-s", "tools", "-t", "."],
         ["-m", "unittest", "discover", "-s", "evaluations"],
     ]
     if args.base:

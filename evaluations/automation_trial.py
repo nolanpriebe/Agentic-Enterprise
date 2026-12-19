@@ -69,7 +69,7 @@ def run(archive, name):
         with ZipFile(archive) as package:
             files = {"reference/" + name: package.read(name).decode("utf8")
                      for name in package.namelist()
-                     if name.endswith(("/SKILL.md", "/VERSION", "/00 Start here.md", "/10 Automation.md"))}
+                     if name.endswith(("/audit-engineering/SKILL.md", "/VERSION", "/00 Start here.md", "/10 Automation.md"))}
             index = next(name for name in package.namelist() if "/11 Reference" in name)
             files["reference/" + index] = package.read(index).decode("utf8").split("## Theme A")[0]
         files.update({"service/" + key: value for key, value in sample(name).items()})

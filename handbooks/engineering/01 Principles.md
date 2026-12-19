@@ -1,15 +1,5 @@
 # 1. Principles
 
-## Audit
-
-**Decision.** Can this task start without supervision?
-
-**Inspect.** Find the first unattended run. Compare its permissions and writes with earlier supervised trials of duplicate delivery, a missing prerequisite and failed verification.
-
-**Gap.** The run can write after a failed check, or a trial produced a second unintended effect.
-
-**Accept.** The trials show each failure stopped safely. A team can also keep the task supervised.
-
 An agent uses the instructions and evidence it can see to choose an action, observe the result and decide what to try next. A tool determines what it can actually do. The agent can reach the wrong conclusion even when every tool call succeeds.
 
 Suppose a support agent reports a fix and a development agent runs the tests. If the tests ran on yesterday’s build, the report tells you nothing about today’s fix. The same mistake is possible when one agent does both jobs. Record which build produced the evidence and check it against the build that will ship.
@@ -71,7 +61,7 @@ See **2. Structure the codebase** for folder boundaries, ownership and contracts
 
 **5. Remove examples you no longer want copied.** Delete obsolete code when its replacement is ready. If callers need time to migrate, schedule the removal (M32, M33).
 
-**6. Make boundaries visible.** The reference design gives each feature a folder and checks names in CI. If a package enforces the same boundary, inspect its callers before recommending a move.
+**6. Give each feature a home.** Keep its decisions in one folder per execution zone. A dedicated package counts. Check that every caller uses it before recommending a move.
 
 **7. Act on the second occurrence.** If two reviews flag the same mistake, change the design or add a check that catches it (chapter 3).
 
@@ -144,3 +134,13 @@ Compare that cost with the hours people would spend checking the same rules on e
 - **Model costs.** Choose a model after the constraints are in place. Compare capability and cost on your own changes. Include retries and human repair time in the comparison.
 - **Contributor time.** Strict checks can frustrate people writing code by hand. Agents can handle the corrections. New engineers, designers and product staff can ship fixes and features through the same checks. An engineer still reviews and approves contributions from non-engineers. Track how often these changes pass without rework.
 - **Shared automation.** Reuse the team's verification skill for first-pass report triage. An “already fixed” result saves a manual investigation. Give stakeholders a summary agent that reports what merged overnight. See **10. Automation**.
+
+## Audit
+
+**Decision.** Can this task start without supervision?
+
+**Inspect.** Find the first unattended run. Compare its permissions and writes with earlier supervised trials of duplicate delivery, a missing prerequisite and failed verification.
+
+**Gap.** The run can write after a failed check, or a trial produced a second unintended effect.
+
+**Accept.** The trials show each failure stopped safely. A team can also keep the task supervised.

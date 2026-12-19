@@ -1,15 +1,5 @@
 # 3. Guardrails and corrections
 
-## Audit
-
-**Decision.** Does the guard catch a new violation disguised as a move?
-
-**Inspect.** Compare the baseline, diff and CI result for a moved violation and a second copy. Match by rule and content, then count occurrences.
-
-**Gap.** A copy passes an enforced rule without an approved exception, even though the total violation count fell.
-
-**Accept.** A verified move preserves the count and an extra copy fails. Any matching method that distinguishes them works.
-
 An agent reads an environment variable outside the settings module. You ask it to use the module. A week later, another change makes the same mistake. **On the second occurrence, change how the codebase handles settings.** Can you restrict environment access to the settings module? If the language still allows direct reads elsewhere, add a lint check that points to the settings module.
 
 ## Which mistakes deserve a rule?
@@ -195,3 +185,13 @@ Schedule a recurring review of observe logs, baseline trends, bypass and excepti
 | A checklist item or written instruction | A stronger mechanism enforces it or the code it protected is gone. |
 
 Reference A gives the build specifications for M31 through M40.
+
+## Audit
+
+**Decision.** Does the guard catch a new violation disguised as a move?
+
+**Inspect.** Compare the baseline, diff and CI result for a moved violation and a second copy. Match by rule and content, then count occurrences.
+
+**Gap.** A copy passes an enforced rule without an approved exception, even though the total violation count fell.
+
+**Accept.** A verified move preserves the count and an extra copy fails. Any matching method that distinguishes them works.

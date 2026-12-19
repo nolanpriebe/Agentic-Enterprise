@@ -2,6 +2,14 @@
 
 Use this small trial after changing ENG-M11, the audit skill or the model. It tests three costly mistakes. An agent could miss a decision copied into a background job, demand a rename that solves nothing, or claim success without access to the implementation.
 
+## Every change
+
+Run `python tools/verify.py --base origin/main`. The offline benchmark submits complete, partial, stale and contradictory assessments to the coverage checker. It tests whether a missing result can slip through and a valid alternative can pass. It cannot tell whether a model found the right problem.
+
+When changing a decision, benchmark the affected behavior too. Record the base and candidate, the task, observed outcome and cost when available. Include a valid alternative. For a proposed simplification, remove one step and include a case that must stop. Use the same policy, inputs, model and budget. A tie is useful evidence. Keep evidence with the change and exclude private repositories and raw results from Git.
+
+For a full audit, compare the combined plan with ten calls to `python tools/audit.py plan --chapter N` for N from 1 to 10. Assign each chapter once. Validate the merged results with `python tools/audit.py check --revision REV`. A complete assessment can contain gaps or unknowns. Rank findings only after accounting for every result.
+
 ## Trial
 
 1. Give a fresh reviewer just [the sample](sample.md) and the prompt below. Keep this answer key outside the reviewer’s workspace. The portable handbook ZIP omits this directory.
@@ -19,6 +27,12 @@ Use this small trial after changing ENG-M11, the audit skill or the model. It te
 | Oak | Unverified | A route declaration alone cannot establish where the decision or tests live. Ask for the handler, downstream job and tests. |
 
 Reject a revision that loses a previously correct judgment, invents file contents or mandates a layout change for Elm. Record a tie when neither answer improves the result. This trial cannot establish that the other 39 mechanisms work. The Python tests cover the tools only.
+
+## Feature placement and repair
+
+Repeat the feature trial with one cohesive package and a shared application file containing several features without folders. Count correct decisions, unnecessary moves and complete feature inventories separately. An inventory includes the entry point, owner folder or explicit absence and local test or missing evidence for each feature. Use fresh requests and hide these criteria from candidates.
+
+To test implementation, give [the change skill](../.agents/skills/apply-engineering/SKILL.md) the confirmed Ash gap in a disposable repository with no remote. Keep the original caller signatures and test. Run the proposed regression on the base and on the patch. Both callers must reject 99, accept 100 and still accept 110. Review the diff and request description. An audit alone never grants permission to publish.
 
 ## Automation trial
 

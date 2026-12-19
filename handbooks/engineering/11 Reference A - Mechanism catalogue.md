@@ -424,9 +424,9 @@ Rank findings in a table with columns for fault type, evidence, affected callers
 
 ### M11. One folder per feature with fixed layout
 
-**ENG-M11 · Audit.** Inventory routes, commands, screens, scheduled jobs and handlers across the repository before inspecting feature folders. Trace each capability to its implementation, owner, public interface and tests. Flag scattered feature-only decisions or unrelated changes needed for one local edit. Check exact filenames only where adopted.
+**ENG-M11 · Audit.** Map every feature in scope to one owning folder per execution zone. Start from commands, screens, routes and jobs so missing folders remain visible. Record the entry point, folder or absence, and test. Flag scattered ownership and callers that repeat the rule. Check adopted naming rules separately.
 
-**Purpose.** Keep each feature's files together. Run `tools/arch new feature <name>` to create a folder that passes every check before you edit it.
+**Purpose.** Give the next change one obvious home. A package directory or a dedicated service directory can serve as the feature folder.
 
 **Kind and level.** L1 structure rule with an L3 CI layout check.
 
@@ -453,7 +453,7 @@ Put the code in the feature that uses it. If two features use it, put it in a na
 
 **Where it lives.** `src/<zone>/features/<feature>/`. Check in `tools/arch/checks/layout/`. Scaffold in `tools/arch/new/`.
 
-**Proof.** CI must reject both a feature without a manifest and a new `utils/` folder. Run the scaffold and verify that its output passes every check.
+**Proof.** Move one decision outside its feature folder. Confirm the check catches it and accepts a cohesive package under another name. Where the scaffold is required, also reject a missing manifest or new catch-all folder and accept the scaffold output.
 
 <a id="eng-m12"></a>
 

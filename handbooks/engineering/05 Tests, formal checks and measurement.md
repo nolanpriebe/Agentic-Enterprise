@@ -1,15 +1,5 @@
 # 5. Tests, formal checks and measurement
 
-## Audit
-
-**Decision.** Would the test detect both a missing effect and an extra one?
-
-**Inspect.** For one operation, compare a permitted case with a prohibited one. Find what the tests observe after each call.
-
-**Gap.** Checkout reports success while the test would accept zero or two charges. A confirmation screen alone cannot establish the count.
-
-**Accept.** The assertions count charges for approved and declined payments and still work after a private helper changes.
-
 ## Which test should you write first?
 
 If you can afford only one kind of test, choose **end-to-end**. In a new codebase, cover the main user flow before building the second feature. In an existing codebase, cover the flow that breaks most often.
@@ -156,6 +146,10 @@ Replay each failing path against the real code. If the failure doesn't reproduce
 
 ## Benchmarks and costs
 
+### Would a failing result turn the dashboard red?
+
+A release index can list every requirement as passed while a linked report says the run failed. Try an empty report, an explicit failure and a pass from another build. None establishes a pass for this build. Also try a genuine pass. Check the result and its revision before counting a success. A skipped or unavailable run belongs in the denominator of attempted work and outside the count of successes.
+
 ### Did the benchmark measure successful requests?
 
 A server that rejects requests quickly can look faster. Before acting on throughput, latency, a reported speedup or a regression, check what the run actually measured.
@@ -202,3 +196,13 @@ Only B meets the target. Repeat the comparison before choosing a default (chapte
 4. Divide spend by accepted tasks. With no acceptances, report spend and zero passes. The ratio is undefined.
 
 Report acceptance rate, elapsed time, human minutes and cost. Did the cheaper run shift work to people?
+
+## Audit
+
+**Decision.** Would the test detect both a missing effect and an extra one?
+
+**Inspect.** For one operation, compare a permitted case with a prohibited one. Find what the tests observe after each call.
+
+**Gap.** Checkout reports success while the test would accept zero or two charges. A confirmation screen alone cannot establish the count.
+
+**Accept.** The assertions count charges for approved and declined payments and still work after a private helper changes.

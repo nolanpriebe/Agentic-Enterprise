@@ -1,15 +1,5 @@
 # 8. Direct the work
 
-## Audit
-
-**Decision.** Did the task stop when it should have?
-
-**Inspect.** Follow one failed check across attempts and handoffs. Match the task’s stopping rule to the check outputs and the next action.
-
-**Gap.** A new worker resets the count and keeps trying after the agreed stop, without direction to continue.
-
-**Accept.** The coordinator counts failures across workers and returns the failed assumption and evidence at the agreed limit.
-
 > A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
 
 ## What should the prompt say?
@@ -138,9 +128,33 @@ For bulk edits, migrations and repeated checks, use the simplest command that le
 
 ### Does the extra worker or tool still help?
 
-Start with the simplest setup that can finish and verify the task within its permissions. When a model or tool changes, replay representative cases with one component removed. Include a past failure and a case where the agent must stop. Compare correctness, completion time, cost per accepted result and human review minutes. Remove the component if it adds no measurable benefit and all required safeguards still hold.
+Write down the failure the extra step prevents. Suppose five workers prepare, implement, test, review and release a fix. A new tool can perform the first three steps in one session. The test is whether it catches the same bad change, lets a good change through and stops when it lacks permission. A team that requires independent approval still needs a different approver. Changing roles inside one session does not create independence.
 
-One agent may investigate, plan and implement in sequence. If a change needs independent approval, the author cannot provide it by switching roles. Keep the approval boundary even if a new model can perform every other step. Changing models never resets the failure count.
+**Benchmark every change to how work is delegated.** Use the same starting revision and task with the current process, the proposed one and the simplest viable alternative. Include a past failure, a valid alternative and a case that must stop. Define unacceptable failures first. Count missed defects, unnecessary interventions and accepted results. Record elapsed time, cost per accepted result and human review minutes when available. Mark missing measurements unknown.
+
+Recheck after a model, tool or permission change. Remove an extra step when the simpler process preserves the required outcomes across representative cases and costs less to run or maintain. Keep the test that would reveal a regression.
+
+### What if new evidence contradicts a rule?
+
+First check whether both teams faced the same risk and had the same authority. A small team that can release its own documentation and a team that needs independent approval for customer data can use different procedures under the same principle.
+
+| What the evidence shows | What to change |
+| --- | --- |
+| The current advice already leads to the right decision | Leave it alone. |
+| A counterexample disproves an absolute claim | Narrow the rule to the conditions that justify it. |
+| A simpler procedure passes the same checks at lower cost | Replace the old default and its dependent instructions together. |
+| Removing the instruction changes no outcome across representative trials | Retire it. Keep its regression case and history. |
+| A demonstration leaves material questions open | Keep it in research. Name the smallest comparison that could settle it. |
+
+Apply this to the handbook itself. Compare the same task with local instructions alone, with the relevant audit checks and with detailed guidance. State which decision changed and what evidence supports it. A tie on one project is a reason to test a second project. It cannot establish that a rule is useless everywhere.
+
+### How do you turn an audit into changes?
+
+Separate **coverage** from **priority**. Complete the requested checks before selecting the most important findings to show. Ten readers can divide chapters, or one can follow the same list. Reuse observations across chapters. Resolve conflicting verdicts by checking the disputed behavior against the same revision.
+
+An audit grants read access only. When implementation is authorized, group findings with the same cause and split changes that need different owners or rollback plans. Follow local branch and review policy. Give each change a failing example, a valid case to preserve and a test of the result. Rerun the affected checks on the proposed revision. Leave unverified findings as questions until the missing evidence arrives.
+
+For the delivery example, one change can move eligibility into its own folder, update both callers and test the 100-point boundary. An unrelated change to deployment permissions belongs with its owner. Use the [change instructions](../../.agents/skills/apply-engineering/SKILL.md) to prepare a patch or review request.
 
 ### Choose a model for a recurring task
 
@@ -245,3 +259,13 @@ Choose one metric, which direction means better, and a stopping condition that r
 For each attempt, name the mechanism you expect to affect, change one thing, measure it and decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 10). Revert gains that break behavior. Keep simplifications that leave the metric unchanged or improve it.
 
 Keep the original stopping condition and pursue remaining cheap hypotheses. At a plateau, try a different category of change, test a combination of near misses or reread the source. See *Metric improvement loop* in Reference C.
+
+## Audit
+
+**Decision.** Which steps earned their place, and did the task stop when it should have?
+
+**Inspect.** Compare a past failure and a valid change with one step removed. Trace the stopping rule across attempts and handoffs.
+
+**Gap.** A new worker resets the count and keeps trying after the agreed stop, without direction to continue.
+
+**Accept.** One worker replaces several without missing defects or overrunning the stop. Independent approval remains where required.

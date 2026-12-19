@@ -1,15 +1,5 @@
 # 6. Review and merge
 
-## Audit
-
-**Decision.** Did the verdict cover what actually landed?
-
-**Inspect.** Match the merge event’s source revision to the reviewed patch, independent verdict and merge authority. Check what changed while the merge waited.
-
-**Gap.** A behavior change landed on an earlier pass, or an actor merged outside its grant.
-
-**Accept.** The host pinned the reviewed head or held the replacement for fresh verification. A squash commit can differ from its recorded source head.
-
 ## What makes a change ready for review?
 
 Run the tests, build and linter on the committed head. **Mark the change ready and request formal review or a merge verdict only after all three pass.** You can open the change earlier as a draft so CI and automated reviewers can run while you work.
@@ -228,3 +218,13 @@ Before changing a review skill, checklist or guidance, test the proposed version
 Credit only findings that identify the exact fault. Run each case several times, compare averages and vet the scores with Chapter 5’s benchmark checklist. **Merge only if recall holds steady or improves and false alarms on clean controls stay level or fall.** Stop tuning when further gains would come from fitting the test set.
 
 See M40 in Reference A and *Reviewer evaluation method* in Reference C.
+
+## Audit
+
+**Decision.** Did the verdict cover what actually landed?
+
+**Inspect.** Match the merge event’s source revision to the reviewed patch, independent verdict and merge authority. Check what changed while the merge waited.
+
+**Gap.** A behavior change landed on an earlier pass, or an actor merged outside its grant.
+
+**Accept.** The host pinned the reviewed head or held the replacement for fresh verification. A squash commit can differ from its recorded source head.

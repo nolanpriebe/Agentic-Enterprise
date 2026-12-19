@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="728" viewBox="0 0 1344 728"
+     role="img" aria-labelledby="title description">
+  <title id="title">Only the first three levels fail a build every time</title>
+  <desc id="description">From cheapest to costliest, structure, types and static checks can block violations automatically. Tests and verification cover only the cases they run. Skills, written rules and human review provide no automatic block.</desc>
+  <rect width="1344" height="728" fill="#0d1117"/>
+  <g fill="none" stroke="#8b949e" stroke-width="2">
+    <path d="M78 134V634"/>
+    <path d="M72 632H84L78 645Z" fill="#8b949e" stroke="none"/>
+    <path d="M283 389L442 665H725L884 389M336 481H831M389 573H778"/>
+    <path d="M884 389H1068M831 481H1068" stroke="#484f58"/>
+    <path d="M1068 396H1082V474H1068M1068 488H1082V658H1068"/>
+    <path d="M1068 120H1082V382H1068" stroke="#58a6ff"/>
+    <path d="M124 113H1043L884 389H283ZM177 205H990M230 297H937"
+          fill="#132b46" stroke="#58a6ff" stroke-width="3.5"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#c9d1d9">
+    <text x="43" y="60" fill="#f0f6fc" font-weight="bold" font-size="28">Only the first three levels fail a build every time</text>
+    <text x="43" y="103">cheapest</text>
+    <text x="43" y="683">costliest</text>
+    <g text-anchor="middle">
+      <g fill="#f0f6fc" font-weight="bold" font-size="23">
+        <text x="584" y="152">L1 Structure</text>
+        <text x="584" y="244">L2 Types</text>
+        <text x="584" y="336">L3 Static checks</text>
+        <text x="584" y="428">L4 Tests and verification</text>
+        <text x="584" y="520">L5 Skills and written rules</text>
+        <text x="584" y="612">L6 Human review</text>
+      </g>
+      <text x="584" y="182">API design, boundaries, one owner per piece of state</text>
+      <text x="584" y="274">types and the compiler</text>
+      <text x="584" y="366">lint rules, CI checks, blocking hooks</text>
+      <text x="584" y="458">tests, formal checks, running the product</text>
+      <text x="584" y="550">skills, the instruction file</text>
+      <text x="584" y="642">evidence and design</text>
+    </g>
+    <g fill="#f0f6fc" font-weight="bold">
+      <text x="1100" y="244">fail a build</text>
+      <text x="1100" y="428">fails only for</text>
+      <text x="1100" y="566">fail nothing</text>
+    </g>
+    <text x="1100" y="272">every time</text>
+    <text x="1100" y="456">cases a run covers</text>
+    <text x="1100" y="594">can be skipped</text>
+  </g>
+</svg>

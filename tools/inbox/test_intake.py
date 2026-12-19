@@ -7,7 +7,8 @@ from threading import Barrier
 import unittest
 from unittest.mock import Mock, patch
 
-from tools import adoption, arena, handbook, intake, video
+from tools import inbox as intake, publication as handbook
+from tools.inbox import adoption, arena, video
 
 EXAMPLE = {"kind": "new", "difference": "A scheduled caller bypassed the check.",
            "target": "ENG-M11", "operation": "after", "current": "Folder boundaries",
@@ -86,6 +87,33 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(set(prompts), {"astra", "neon", "fable"})
         self.assertEqual(len(set(prompts.values())), 1)
 
+    def test_committed_changes_survive_a_lost_acknowledgment(self):
+        url = "https://example.org/accepted"
+        with TemporaryDirectory() as folder:
+            state = Path(folder)
+            vote = Mock(return_value=dict(MAJORITY))
+            with patch.object(intake.recovery, "recover", side_effect=KeyboardInterrupt()), self.assertRaises(KeyboardInterrupt):
+                intake.process(url, state, lambda _: self.changed_rule(), vote)
+            after = self.spot.path.read_bytes()
+            self.assertEqual(intake.process(url, state, lambda _: self.changed_rule(), vote), "duplicate")
+            self.assertEqual(self.spot.path.read_bytes(), after)
+            self.assertFalse((state / "pending").exists())
+            self.assertEqual(json.loads(next(state.glob("*.json")).read_bytes())["status"], "applied")
+        vote.assert_called_once()
+
+    def test_failed_adapter_cannot_cast_a_vote(self):
+        for name in arena.VOTERS:
+            with self.subTest(adapter=name):
+                def vote(who, prompt):
+                    if who == name:
+                        return {"status": "failed", "vote": "yes", "reason": "unusable"}
+                    return {"vote": "yes" if who == next(v for v in arena.VOTERS if v != name)
+                            else "no", "reason": "evaluated"}
+                self.assertEqual(arena.compare(EXAMPLE, vote)["status"], "incomplete")
+        for raw in ("[]", "null", '{"step_update":"bad"}'):
+            with self.assertRaises(ValueError):
+                arena.stream_answer("neon", raw, self.spot.path.parent)
+
     def test_invalid_vote_and_missing_model_do_not_grant_permission(self):
         def run(name, brief):
             if name == "neon":
@@ -122,8 +150,8 @@ class IntakeTests(unittest.TestCase):
             prepare.assert_called_once()
             vote.assert_not_called()
 
-    @patch("tools.intake.urlopen")
-    @patch("tools.arena.ask")
+    @patch("tools.inbox.urlopen")
+    @patch("tools.inbox.arena.ask")
     def test_post_reader_includes_quoted_source(self, ask, fetch):
         tweet = {"id": "123", "text": "Comment", "quote": {
             "id": "456", "text": "Original evidence"}}
@@ -151,7 +179,7 @@ class IntakeTests(unittest.TestCase):
         self.assertNotIn("s=tracking", prompt)
         self.assertFalse(ask.call_args.kwargs["search"])
 
-    @patch("tools.intake.urlopen")
+    @patch("tools.inbox.urlopen")
     def test_post_reader_rejects_wrong_id_and_handles_outages(self, fetch):
         url = "https://twitter.com/user/status/123"
         fetch.return_value.__enter__.return_value.read.return_value = '{"tweet":{"id":"124","text":"wrong"}}'
@@ -171,9 +199,9 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual(result["status"], "incomplete")
             self.assertEqual(result["votes"]["astra"]["vote"], vote)
 
-    @patch("tools.intake.urlopen")
-    @patch("tools.video.watch")
-    @patch("tools.arena.ask")
+    @patch("tools.inbox.urlopen")
+    @patch("tools.inbox.video.watch")
+    @patch("tools.inbox.arena.ask")
     def test_quoted_video_reaches_reader_and_all_voters(self, ask, watch, fetch):
         url = "https://x.com/user/status/123"
         clip = "https://video.twimg.com/example.mp4"
@@ -258,6 +286,89 @@ class IntakeTests(unittest.TestCase):
             path.write_text(original.replace(field, invalid), encoding="utf8")
             with self.assertRaisesRegex(ValueError, "one inspect field"):
                 handbook.check()
+
+    def changed_rule(self):
+        other = adoption.locations()["08:inspect"]
+        follow = dict(target="08:inspect", kind="supersede", operation="replace",
+                      revision=other.revision, current=other.current,
+                      change="Compare the same task with one worker and two. Retain the approval boundary.")
+        return dict(self.edit, kind="retire", operation="remove", change="", edits=[follow],
+                    comparison=dict(before="Two workers caught both faults in 15 minutes.",
+                                    after="One caught both in 10 minutes.",
+                                    controls="Both stopped at the protected action and accepted the valid case."))
+
+    @patch("tools.inbox.arena.ask")
+    def test_one_vote_round_can_retire_and_replace_across_chapters(self, ask):
+        edit = self.changed_rule()
+        ask.return_value = edit
+        # The reader cannot pick the prior text, a revision or a path.
+        ask.return_value["edits"][0]["current"] = "Invented"
+        proposal = intake.frame("https://example.org/simplify")
+        self.assertNotEqual(proposal["edits"][0]["current"], "Invented")
+        self.assertIn("# 8.", proposal["chapter"])
+        self.assertIn("# 10.", proposal["chapter"])
+        vote = Mock(return_value=dict(MAJORITY))
+        with TemporaryDirectory() as folder:
+            state = Path(folder)
+            self.assertEqual(intake.process("https://example.org/simplify", state,
+                                            lambda _: proposal, vote), "applied")
+            receipt = json.loads(next(state.glob("*.json")).read_text(encoding="utf8"))
+            self.assertEqual(receipt["proposal"]["comparison"], edit["comparison"])
+        vote.assert_called_once()
+        self.assertNotIn(self.spot.current, handbook.read(self.spot.path))
+        self.assertEqual(handbook.chapter_audits()["08"]["inspect"], edit["edits"][0]["change"])
+
+    def test_retirement_requires_a_comparison_and_cannot_remove_audit_fields(self):
+        edit = self.changed_rule()
+        invalid = [dict(edit, comparison={}), dict(edit, edits=[edit["edits"][0]] * 2)]
+        for key in ("02:gap", "ENG-M11"):
+            spot = adoption.locations()[key]
+            invalid.append(dict(edit, target=key, revision=spot.revision, current=spot.current))
+        for proposal in invalid:
+            with self.assertRaises(ValueError):
+                adoption.apply(proposal)
+
+    def test_related_changes_are_restored_on_a_failed_validation(self):
+        edit = self.changed_rule()
+        paths = [self.spot.path, adoption.locations()["08:inspect"].path]
+        original = [path.read_bytes() for path in paths]
+        with patch.object(handbook, "check", side_effect=ValueError("inconsistent")):
+            with self.assertRaisesRegex(ValueError, "inconsistent"):
+                adoption.apply(edit)
+        self.assertEqual([path.read_bytes() for path in paths], original)
+        paths[1].write_bytes(original[1] + b"New evidence.\n")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            adoption.apply(edit)
+        self.assertEqual(paths[0].read_bytes(), original[0])
+        self.assertTrue(paths[1].read_bytes().endswith(b"New evidence.\n"))
+
+    def test_interrupted_batch_recovers_without_another_vote(self):
+        edit = self.changed_rule()
+        first = self.spot.path
+        second = adoption.locations()["08:inspect"].path
+        original = first.read_bytes()
+        save = adoption.write
+
+        def interrupted(path, data):
+            if path == second:
+                raise KeyboardInterrupt()
+            save(path, data)
+
+        url = "https://example.org/interrupted"
+        vote = Mock(return_value=dict(MAJORITY))
+        with TemporaryDirectory() as folder:
+            state = Path(folder)
+            with patch.object(adoption, "write", interrupted), self.assertRaises(KeyboardInterrupt):
+                intake.process(url, state, lambda _: edit, vote)
+            self.assertNotEqual(first.read_bytes(), original)
+            self.assertTrue((state / "pending").exists())
+            second.write_bytes(second.read_bytes() + b"Later user edit")
+            self.assertEqual(intake.process(url, state, lambda _: edit, vote), "duplicate")
+            self.assertEqual(first.read_bytes(), original)
+            self.assertTrue(second.read_bytes().endswith(b"Later user edit"))
+            self.assertFalse((state / "pending").exists())
+            self.assertEqual(json.loads(next(state.glob("*.json")).read_bytes())["status"], "incomplete")
+        vote.assert_called_once()
 
     def test_private_inputs(self):
         for url in ("https://127.0.0.1/a", "https://someone:secret@example.com/",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply Engineering Findings"
+  short_description: "Turn confirmed audit gaps into tested changes"
+  default_prompt: "Use $apply-engineering to prepare tested patches for the approved findings."

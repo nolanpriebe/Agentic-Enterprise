@@ -1,15 +1,5 @@
 # 10. Automation
 
-## Audit
-
-**Decision.** Can the automation act outside its assignment?
-
-**Inspect.** Compare each workflow’s effective permissions and recorded writes with its owner’s grant. Trace one event through an interrupted write and retry.
-
-**Gap.** A run can perform a forbidden action, or redelivery produces a second effect after the first acknowledgment is lost.
-
-**Accept.** Allowed actions work, prohibited actions fail and recovery finds the original result. A separate process for each step is optional.
-
 “Zero old callers, all fixtures pass, old API deleted” gives an agent a way to tell when a migration is done. “Work on this for four hours” leaves it guessing. Before you leave a loop unattended, watch the agent make a change, run the checks and explain its decision.
 
 ## Can this loop run unattended?
@@ -234,3 +224,13 @@ Use M34 for nightly maintenance under the same contract, log and merge rules. Be
 4. Have an independent agent run the architecture review (M30) on each change. Close any change that reduces none of the M34 counters for clones, baseline entries, exports or unused code.
 5. Apply M34’s cap on open automation changes and pause after its specified number of consecutive nights with rejected changes.
 6. Post one nightly summary with counts of changes opened, closed and paused.
+
+## Audit
+
+**Decision.** Can the automation act outside its assignment?
+
+**Inspect.** Compare each workflow’s effective permissions and recorded writes with its owner’s grant. Trace one event through an interrupted write and retry.
+
+**Gap.** A run can perform a forbidden action, or redelivery produces a second effect after the first acknowledgment is lost.
+
+**Accept.** Allowed actions work, prohibited actions fail and recovery finds the original result. A separate process for each step is optional.

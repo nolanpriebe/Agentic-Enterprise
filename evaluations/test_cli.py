@@ -1,13 +1,11 @@
-from contextlib import redirect_stdout
-from io import StringIO
 import json
 import os
 from pathlib import Path
-import runpy
+import subprocess
+import sys
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
 from zipfile import ZipFile
 
 
@@ -17,18 +15,17 @@ class CliTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         repo = Path(temp.name) / "copy"
-        for folder in ("tools", "handbooks", ".agents", "research"):
+        for folder in ("tools", "handbooks", ".agents", ".github", "research", "evaluations"):
             shutil.copytree(root / folder, repo / folder, ignore=shutil.ignore_patterns("__pycache__", "inbox", ".intake"))
 
-        shutil.copyfile(root / "AGENTS.md", repo / "AGENTS.md")
+        for page in root.glob("*.md"):
+            shutil.copyfile(page, repo / page.name)
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(temp.name)
         script = str(repo / "tools/handbook.py")
 
         def run(action):
-            with patch("sys.argv", [script, action]), redirect_stdout(StringIO()) as output:
-                runpy.run_path(script, run_name="__main__")
-            return output.getvalue().strip()
+            return subprocess.check_output([sys.executable, script, action], text=True).strip()
 
         version_file = "handbooks/engineering/VERSION"
         version = (repo / version_file).read_text(encoding="utf-8").strip()
@@ -45,3 +42,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(Path(run("pack")), archive)
         with ZipFile(archive) as package:
             self.assertEqual(package.read(version_file), (repo / version_file).read_bytes())
+            unpacked = Path(temp.name) / "portable"
+            package.extractall(unpacked)
+        audit = [sys.executable, str(unpacked / "tools/audit.py")]
+        plan = json.loads(subprocess.check_output([*audit, "plan", "--chapter", "2"], text=True))
+        self.assertIn("ENG-M11", plan["checks"])
+        self.assertEqual(plan["version"], version)
+        rows = {key: {"status": "unverified", "evidence": "No target", "next": "Read source"}
+                for key in plan["checks"]}
+        args = [*audit, "check", "--chapter", "2", "--revision", "abc"]
+        data = dict(version=version, revision="abc", checks=rows)
+        result = subprocess.check_output(args, input=json.dumps(data), text=True)
+        self.assertEqual(json.loads(result)["unverified"], len(rows))
+        del rows["ENG-M11"]
+        failed = subprocess.run(args, input=json.dumps(data), text=True, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("Missing checks: ENG-M11", failed.stderr)

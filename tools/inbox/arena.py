@@ -9,10 +9,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-if __package__:
-    from .video import MissingEvidence
-else:
-    from video import MissingEvidence
+from .video import MissingEvidence
 
 VOTERS = ("astra", "fable", "neon")
 GUIDANCE = (
@@ -70,6 +67,8 @@ def stream_answer(name, stdout, work):
     pending = set(work.glob("*.jpg"))
     for line in stdout.splitlines():
         event = json.loads(line)
+        if not isinstance(event, dict) or not isinstance(event.get("step_update", {}), dict):
+            raise ValueError("Expected a reviewer event object")
         if name == "fable" and event.get("type") == "result" and not event.get("is_error"):
             answer = event["result"]
         step = event.get("step_update", {})
@@ -78,7 +77,7 @@ def stream_answer(name, stdout, work):
             pending.discard((work / path).resolve())
         if event.get("event") == "result" and event["result"]["status"] == "SUCCESS":
             answer = event["result"]["response"]
-    if pending or not answer:
+    if pending or not isinstance(answer, str) or not answer:
         raise MissingEvidence(f"{name} did not finish reviewing the supplied images")
     return answer
 
@@ -127,6 +126,9 @@ def compare(proposal, run=ask):
         "Inspect adjacent guidance and related checks. Name the decision or evidence that would "
         "change in a real audit. Would the old text already yield that result? Reject duplication, "
         "weaker replacements, or an addition where an existing paragraph could carry the lesson. "
+        "For retire or supersede, challenge old and new advice symmetrically. Require observed outcomes "
+        "on the same risk, a passing control and preserved mandatory limits. Reject speculative gains. "
+        "Vote on all dependent edits together. Reject missing updates or unrelated changes. "
         "Check the suggested failure and valid alternative. Leave optional choices optional. "
         "Reject a useful source if this exact edit adds no practical distinction. "
         "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
@@ -141,9 +143,11 @@ def compare(proposal, run=ask):
         for name, job in jobs.items():
             try:
                 reply = job.result()
+                if not isinstance(reply, dict):
+                    raise ValueError("Invalid ballot")
                 if reply.get("status") in ("incomplete", "unreadable"):
                     raise MissingEvidence(str(reply.get("reason", "Missing evidence"))[:350])
-                if (reply.get("vote") not in ("yes", "no") or
+                if ("status" in reply or reply.get("vote") not in ("yes", "no") or
                         not isinstance(reply.get("reason"), str) or not reply["reason"].strip()):
                     raise ValueError("Invalid ballot")
                 vote = {"vote": reply["vote"], "reason": reply["reason"]}
@@ -156,7 +160,7 @@ def compare(proposal, run=ask):
                 votes[name] = vote
             except MissingEvidence as exc:
                 votes[name] = {"vote": "incomplete", "reason": str(exc)}
-            except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError) as exc:
+            except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError, TypeError) as exc:
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 
     valid = [v for v in votes.values() if v["vote"] in ("yes", "no")]
@@ -170,9 +174,9 @@ def compare(proposal, run=ask):
                 "rationales, including their visual observations, without independently viewing "
                 "media. Name the best reasoning and any material objection in 80 words. "
                 'Return only JSON {"note":"..."}. '
-                + json.dumps([{k: shared[k] for k in ("target", "current", "change", "evidence", "test")},
+                + json.dumps([{k: shared[k] for k in ("target", "current", "change", "evidence", "test", "comparison", "edits") if k in shared},
                               valid], ensure_ascii=False)))
             critique = str(judge.get("note") or "")[:1000] or None
-        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
+        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, TypeError, KeyError):
             pass
     return {"status": status, "votes": votes, "critique": critique}

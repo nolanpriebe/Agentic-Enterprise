@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from tools import handbook as h
+from tools import publication as h
 
 
 class HandbookTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class HandbookTests(unittest.TestCase):
             self.assertEqual(first, path.read_bytes())
             with ZipFile(path) as archive:
                 names = archive.namelist()
-                self.assertTrue(all(n.startswith(("handbooks/engineering/", ".agents/", "research/"))
+                self.assertTrue(all(n.startswith(("handbooks/engineering/", ".agents/", "research/", "tools/"))
                                     for n in names))
                 self.assertIn(".agents/skills/audit-engineering/SKILL.md", names)
                 self.assertEqual(sum(n.endswith(".png") for n in names), 2)

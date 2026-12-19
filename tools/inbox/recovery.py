@@ -1,0 +1,66 @@
+"""Serialize approved edits and undo an interrupted write before the next scan."""
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+
+from .. import publication
+
+
+def write(path, data):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        stream.write(data)
+    try:
+        if path.exists():
+            temp.chmod(path.stat().st_mode & 0o777)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+@contextmanager
+def writer(state):
+    # The OS releases this lock even when the process exits abnormally.
+    with (state / "writer.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        pending = state / "pending"
+        if pending.exists():
+            recover(pending)
+        yield pending
+
+
+def journal(pending, receipt, prepared):
+    files = {path.name: [before.decode("utf8"), sha256(after).hexdigest()]
+             for path, (before, after) in prepared.items()}
+    write(pending, json.dumps({"receipt": receipt.name, "files": files}).encode())
+
+
+def recover(pending):
+    saved = json.loads(pending.read_bytes())
+    if not re.fullmatch(r"[0-9a-f]{64}\.json", saved["receipt"]):
+        raise ValueError("Invalid intake receipt name")
+    receipt = pending.parent / saved["receipt"]
+    result = json.loads(receipt.read_bytes())
+    if result.get("status") != "applied":
+        chapters = {p.name: p for p in publication.BOOK.glob("[0-9][0-9] *.md")
+                    if "01" <= p.name[:2] <= "11" and not p.is_symlink()}
+        for name, (original, applied_hash) in saved["files"].items():
+            path = chapters.get(name)
+            if path is None:
+                raise ValueError("Cannot recover missing or relocated chapter")
+            if sha256(path.read_bytes()).hexdigest() == applied_hash:
+                write(path, original.encode("utf8"))
+        result["status"] = "incomplete"
+        result.setdefault("reason", "Interrupted write. Restored unchanged destinations.")
+        write(receipt, json.dumps(result).encode())
+    pending.unlink()

@@ -1,15 +1,5 @@
 # 7. Design and plan
 
-## Audit
-
-**Decision.** Did this change move a decision to a new owner?
-
-**Inspect.** Trace the same write or retry before and after the change. Look for the reason, alternative and public interface in the change description.
-
-**Gap.** The implementation leaves two owners retrying the same work, or an adopted design gate was bypassed.
-
-**Accept.** One owner handles retries and the change explains why. A short sketch in the change description can suffice.
-
 For a local, reversible edit with an obvious approach, explain why you can proceed without a sketch. Even a one-file change can move a decision or create a public interface. Check the structural triggers below first.
 
 ## How much design does this change need?
@@ -154,3 +144,13 @@ For sweeps, migrations, repeated edits and commit stacks, begin from a known-goo
 A regression test should fail locally before the fix. Commit it with the fix once it passes. Only a planned rewrite or migration with explicit phase boundaries may allow temporary failures. Declare in advance which checks may fail and between which boundaries. This avoids adding compatibility code solely to keep intermediate steps stable.
 
 Keep reliable regression checks running for the affected areas. Require full static and runtime verification at completion (Chapter 4). For a pure refactor, the tests that pin behavior must pass at every step (Chapter 3).
+
+## Audit
+
+**Decision.** Did this change move a decision to a new owner?
+
+**Inspect.** Trace the same write or retry before and after the change. Look for the reason, alternative and public interface in the change description.
+
+**Gap.** The implementation leaves two owners retrying the same work, or an adopted design gate was bypassed.
+
+**Accept.** One owner handles retries and the change explains why. A short sketch in the change description can suffice.

@@ -1,15 +1,5 @@
 # 9. Rules and skills
 
-## Audit
-
-**Decision.** Did the instruction improve the decision?
-
-**Inspect.** Compare the same task before and after the edit. Include a nearby case where the agent should do nothing. Check what each run actually read and did.
-
-**Gap.** The skill triggers correctly but still produces the original error, or a higher total score hides an unacceptable regression.
-
-**Accept.** The revised run avoids the failure and leaves the valid case alone. If both versions succeed equally, prefer the shorter one.
-
 An agent diagnoses a bug without reading the affected code. The diagnosis sounds convincing. The tool calls show the agent guessed.
 
 When the same failure happens twice, decide whether a check could catch it. If so, add the check to the backlog. Reserve written rules for decisions that require judgment. For repeated guessing, a skill can tell the agent to delegate searches, read the affected code and base its diagnosis on what it finds.
@@ -211,3 +201,13 @@ After fixing the three faults, apply “Machine-prose patterns” in Reference C
 - Apply vocabulary, punctuation and formatting rows only where the project adopts them as house style. Never count those edits as clarity fixes.
 
 Remove padding from code in a separate pass. Send comments to a reviewer who didn't write them (see 3. Guardrails and corrections).
+
+## Audit
+
+**Decision.** Did the instruction improve the decision?
+
+**Inspect.** Compare the same task before and after the edit. Include a nearby case where the agent should do nothing. Check what each run actually read and did.
+
+**Gap.** The skill triggers correctly but still produces the original error, or a higher total score hides an unacceptable regression.
+
+**Accept.** The revised run avoids the failure and leaves the valid case alone. If both versions succeed equally, prefer the shorter one.

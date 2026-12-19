@@ -1,15 +1,5 @@
 # 2. Structure the codebase
 
-## Audit
-
-**Decision.** Can another entry point bypass the owner of a decision?
-
-**Inspect.** Follow one user action and a background job that changes the same state. Find the rule, the writer and its callers.
-
-**Gap.** The job repeats a business rule that can drift or writes around the owner’s checks.
-
-**Accept.** Both paths use one enforced boundary. A package or service can provide it without a particular folder name.
-
 An agent adding a screen should be able to copy the nearest feature’s layout, add files in one folder and pass the build without editing a shared list. Make the folder tree show where code belongs and the build reject misplaced dependencies.
 
 ## Which checks should run first?
@@ -58,7 +48,9 @@ The application consists of features. The **platform** in `platform/` supports e
 
 ## How do I add a feature?
 
-The following layout implements M11 and M12. Apply the exact file checks where the team adopted this layout. Elsewhere, trace whether a new feature can own its decisions and contribute an entry point without changing unrelated features.
+**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Checkout and email can call delivery without owning its eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
+
+For each feature, name the folder or report that it has none. A loose collection of files across layers is a layout gap even when today’s output is correct. Move one feature at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
 
 ### Create the whole folder with one command
 
@@ -230,3 +222,13 @@ Two flags allow four combinations. If some are impossible, model the valid state
 Keep clear, local code simple when the data shape is unlikely to grow. Skip abstractions that add indirection without removing branches or invalid states. For genuinely independent flags, choose names outside the paired-flag lint’s list of status-like names.
 
 *Reference A* — M9. Parse at the boundary into domain types · M17. Closed state variants
+
+## Audit
+
+**Decision.** Does each feature have one owning folder per execution zone, and do all callers use its public interface?
+
+**Inspect.** List features from routes, commands, screens and jobs. Trace each to a folder, entry point and test. Check a second caller of the same rule.
+
+**Gap.** A feature is scattered across generic files with no owning folder, or a job repeats a rule outside that folder.
+
+**Accept.** Both paths use the same delivery package. Its folder owns the decision and its tests. Renaming it would add no protection.

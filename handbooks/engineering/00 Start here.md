@@ -1,14 +1,34 @@
 # Start here
 
-Before you ask an agent to add a feature, open the nearest one like it. Would you want the agent to copy that code? Fix any misleading examples first.
+A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Two teams wrote the same rule in different places. Both teams have passing tests.
 
-## What to adopt
+An agent can fix the email in minutes. Next month the threshold changes and the two paths drift again. What would let you hand off the next change with confidence?
 
-Start with a failure you can reproduce. Ask which assumption let it happen, then choose the smallest change that would catch it next time. Try the change on a known failure and a valid case. Keep it only if the improvement justifies the cost.
+## What changes for the team
 
-The handbook offers a reference design. Its commands, filenames, team sizes and suggested thresholds are starting points. A team can adopt a specific convention as policy. Otherwise judge the outcome and accept equivalent evidence. A project’s existing permission limits and independent approvals still apply.
+**Give the decision a home.** Put eligibility in the delivery feature’s folder. Checkout and the email job both ask it the same question. A new engineer or agent can find the rule and everyone who relies on it.
 
-For a read-only assessment, use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md). Start with the Audit section at the top of the relevant chapter. It gives a decision, evidence to inspect, a failure and a valid approach. Missing evidence means unverified. Use the 40 mechanisms for more specific checks. Report a finding once even if several checks expose it.
+**Make success observable.** Ask the agent to reproduce the disagreement, then show both paths at 99, 100 and 101 points. A reviewer can tell whether the fix worked without reconstructing the conversation. Make that check part of the next change.
+
+**Delegate one more decision at a time.** Start with a draft. Let the agent run checks once you have seen them catch a wrong answer. Keep release authority with whoever owns it. When a check fails, the agent needs to know whether to repair, pause or ask.
+
+**Measure the work you got back.** Compare accepted changes, escaped errors and minutes of human review. If one tool can replace three steps, replay the old failure before removing them. Keep the smallest process that still earns the team’s trust.
+
+For a first rollout, pick one recurring task that someone still checks by hand. Read [Principles](01%20Principles.md), [Runtime verification](04%20Runtime%20verification.md) and [Direct the work](08%20Direct%20the%20work.md). Use the remaining chapters when that task exposes a problem.
+
+## Give this handbook to an agent
+
+Unpack the handbook separately from the project and point the agent at both folders. Start with this request.
+
+> Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only audit of this repository. Cover all ten chapters and every active mechanism. Include the feature folders. Show the three changes that would help most, what to leave alone and what you could not verify. Keep full coverage behind that summary.
+
+To divide the work, add “Use one independent reviewer per chapter and combine the findings.” A single agent can follow the same plan. Limit a focused review by naming a chapter or ID.
+
+When you want changes, give a separate instruction.
+
+> Implement the confirmed gaps within the agreed scope. Follow our review policy. Group fixes that share a cause, prove each fix and prepare a pull or merge request for each independently reversible change. Leave publication and merge to the authorized owner unless I grant those actions.
+
+The chapter examples teach the reasoning. Each chapter ends with its audit check. Reference A supplies detailed tests. A team can adopt stricter rules. Its permission limits and required approvals always apply.
 
 ## Choose a starting point
 

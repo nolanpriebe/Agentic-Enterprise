@@ -1,15 +1,5 @@
 # 4. Runtime verification
 
-## Audit
-
-**Decision.** Does the evidence support a pass on this build?
-
-**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point.
-
-**Gap.** A pass claims coverage of a path the run explicitly skipped, or the stored state contradicts the reported result.
-
-**Accept.** An independent read confirms the result through each affected path. A headless service can provide a trace and readback.
-
 A shopper can add an item from a product page or from search results. If the agent checks only the product page, the cart change is still **inconclusive**. Run every entry point in the feature map and capture what happens.
 
 ## What counts as proof?
@@ -232,3 +222,13 @@ Report exactly one outcome.
 | Blocked | Coverage couldn’t finish or a proven fix couldn’t ship safely. Report the exact blocker and ship nothing. |
 
 See *Run the maintenance pass* in Reference C.
+
+## Audit
+
+**Decision.** Does the evidence support a pass on this build?
+
+**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point.
+
+**Gap.** A pass claims coverage of a path the run explicitly skipped, or the stored state contradicts the reported result.
+
+**Accept.** An independent read confirms the result through each affected path. A headless service can provide a trace and readback.

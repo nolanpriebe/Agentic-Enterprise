@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 0.4.0
+
+Start here follows one change from a customer complaint to a repeatable check. Read the chapter explanations or go straight to their closing audit sections. The audit plan assigns every active mechanism to a chapter and records feature folders explicitly. A separate skill prepares authorized fixes. Chapter 8 applies removal trials to the handbook itself.
+
 ## 0.3.0
 
 Each chapter now opens with a decision, evidence to inspect, a failure and a valid alternative. The audit skill links to these checks. The JSON catalogue exports them alongside the 40 existing mechanisms. Chapter 10 now asks reviewers to compare a workflow’s effective permissions with the owner’s grant. The examples allow equivalent implementations. The separate configuration recommendation from 0.2.0 was removed.
