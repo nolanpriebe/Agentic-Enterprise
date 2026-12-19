@@ -1,4 +1,4 @@
-"""Read a static public article and its same-site figures. No scripts, cookies or redirects."""
+"""Read attached X articles or static public pages without following embedded links."""
 from html.parser import HTMLParser
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address
@@ -7,7 +7,64 @@ import socket
 import ssl
 from urllib.parse import urljoin, urlsplit
 
-from .video import MissingEvidence
+from .video import MissingEvidence, article_video
+
+
+def attached(article):
+    """Use the article body, never a headline or preview in place of the body."""
+    content = article.get("content") or {}
+    blocks = content.get("blocks")
+    if not isinstance(blocks, list) or not blocks:
+        raise MissingEvidence("Missing X article body")
+    figures, clips = [], []
+    media = article.get("media_entities", [])
+    if not isinstance(media, list):
+        raise MissingEvidence("Unreadable article attachments")
+    if article.get("cover_media") is not None:
+        media = [article["cover_media"], *media]
+    for entity in media:
+        info = entity.get("media_info", entity)
+        if "video_info" in info:
+            clips.append(article_video(info["video_info"]["variants"]))
+        elif info.get("original_img_url"):
+            figures.append(info["original_img_url"])
+        else:
+            raise MissingEvidence("Unsupported article attachment")
+
+    media_ids = {str(entry["media_id"]) for entry in media if "media_id" in entry}
+    body = block_text(blocks, content.get("entityMap", []), media_ids)
+    return "\n".join(filter(None, (article.get("title"), body))), figures, clips
+
+
+def block_text(blocks, entities, media_ids):
+    """Keep code samples in reading order and stop on unresolved embeds."""
+    if isinstance(entities, list):
+        entities = {str(entry["key"]): entry["value"] for entry in entities}
+    for entity in entities.values():
+        if entity["type"] == "MEDIA":
+            items = entity["data"]["mediaItems"]
+            if not items or any(str(item["mediaId"]) not in media_ids for item in items):
+                raise MissingEvidence("Missing article attachment")
+        elif entity["type"] == "TWEET":
+            raise MissingEvidence("Unreviewed post embedded in article")
+    paragraphs = []
+    for block in blocks:
+        paragraphs.append(block["text"])
+        ranges = block.get("entityRanges", [])
+        if block.get("type") == "atomic" and not ranges:
+            raise MissingEvidence("Missing article embed")
+        for span in ranges:
+            entity = entities[str(span["key"])]
+            if entity["type"] == "MARKDOWN":
+                paragraphs.append(entity["data"]["markdown"])
+            elif block.get("type") == "atomic" and entity["type"] != "MEDIA":
+                raise MissingEvidence("Unsupported article embed")
+    if sum(map(len, paragraphs)) > 110_000:
+        raise MissingEvidence("Oversized X article")
+    body = "\n".join(paragraphs).strip()
+    if not body:
+        raise MissingEvidence("Empty X article")
+    return body
 
 
 def fetch(url, limit):

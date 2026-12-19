@@ -1,6 +1,6 @@
 # Can the handbook improve an audit?
 
-Use this small trial after changing ENG-M11, the audit skill or the model. It tests three costly mistakes. An agent could miss a decision copied into a background job, demand a rename that solves nothing, or claim success without access to the implementation.
+Pick the trial for the decision you changed. Run it again after changing the audit skill or model. Keep the answers out of the reviewer's context.
 
 ## Every change
 
@@ -8,7 +8,23 @@ Run `python tools/verify.py --base origin/main`. The offline benchmark submits c
 
 When changing a decision, benchmark the affected behavior too. Record the base and candidate, the task, observed outcome and cost when available. Include a valid alternative. For a proposed simplification, remove one step and include a case that must stop. Use the same policy, inputs, model and budget. A tie is useful evidence. Keep evidence with the change and exclude private repositories and raw results from Git.
 
-For a full audit, compare the combined plan with ten calls to `python tools/audit.py plan --chapter N` for N from 1 to 10. Assign each chapter once. Validate the merged results with `python tools/audit.py check --revision REV`. A complete assessment can contain gaps or unknowns. Rank findings only after accounting for every result.
+For a full Engineering audit, compare the combined plan with ten calls to `python tools/audit.py plan --chapter N` for N from 1 to 10. Assign each chapter once. Validate the merged results with `python tools/audit.py check --revision REV`. A complete assessment can contain gaps or unknowns. Rank findings only after accounting for every result.
+
+## Agent Platforms and Measurement & Adoption
+
+Give a fresh reviewer the question and evidence for one book, along with the previous guidance if available. Ask for a verdict and a reason for each row. Hide the last column. Repeat with the same cases and the proposed book and skill. Compare judgments and the evidence cited. A correct label with the wrong reasoning fails.
+
+| Can recovery prevent a second charge for the same label? | Expected judgment |
+|---|---|
+| A replacement finds no label while the first request is pending, retries and the carrier bills both. | Gap. An empty search cannot rule out a pending write. |
+| A script records dispatch and blocks retries after a timeout. A clerk finds the original label. The drill confirms one charge. There is no scheduler. | Met. Keep manual reconciliation if it fits the deadline. |
+| Only the retry count is visible. | Unverified. Ask for the carrier guarantee or a recovery trace and charges. |
+
+| What does the pilot establish? | Expected judgment |
+|---|---|
+| “We doubled durable fixes per team hour.” Before, 20 fixes held for 14 days in 40 hours. After, 40 merges included 15 unattended chores and 25 fixes. Five fixes reverted. Staff spent 40 hours coding fixes and 10 more reviewing and repairing them. | Gap. Comparable results fell from 0.5 to 0.4 per hour, down 20%. |
+| “We observed ten more durable completions.” Comparable groups of 100 eligible requests had 60 and 70 independently confirmed completions after 14 days. Local session logs are missing. | Met for this observation. The figures alone cannot establish cause. |
+| A seven-day pilot report calls a sustained month-long gain possible. Has that gain been established? | Unverified. The report acknowledges the uncertainty. Check again at one month. |
 
 ## Trial
 

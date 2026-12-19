@@ -7,7 +7,7 @@ description: "Use when reviewing a change to this repository against its own han
 
 A catalogue link can still resolve after an edit changes what counts as proof. Start with the diff. Name the reader or tool affected and the mistake the change could cause.
 
-Find the owning chapter through the affected handbook's contents under [handbooks](../../../handbooks/). Use each book's own topics and examples. For engineering, pick only questions relevant to that mistake.
+Find the owning chapter through the affected handbook's contents under [handbooks](../../../handbooks/). Use each book's own topics and examples. For Agent Platforms, trace an action across workers to its effect at the destination. For Measurement & Adoption, recompute the claim from the eligible work and the observed outcomes. For Engineering, pick only questions relevant to that mistake.
 
 1. Principles. Can an existing check prevent a repeated error?
 2. Structure. Does one source own the guidance and its ID?

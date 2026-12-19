@@ -4,11 +4,11 @@
 
 Run `git config --local core.hooksPath .githooks` once per clone if it has no custom hooks. Run `python tools/verify.py --base origin/main` to check work in progress. The pre-push hook tests the outgoing commit in a temporary directory, so an uncommitted repair cannot hide a broken push. CI runs the same checks on pull requests and pushes to main. The prior revision supplies the ID, layout, coverage and portable CLI checks. The proposed revision also runs its own suite. Live model and video calls are disabled during verification. GitHub branch protection is a separate repository setting.
 
-Use [review-handbook](.agents/skills/review-handbook/SKILL.md) for the judgment calls a script cannot make. When adding another handbook, give it a directory under `handbooks/`, its own VERSION, change notes and an entry point. Verification discovers its local links and version. Add a domain check only when a real failure warrants it.
+Use [review-handbook](.agents/skills/review-handbook/SKILL.md) for the judgment calls a script cannot make. Before adding a handbook, show a decision the existing books cannot answer. Give it a directory under `handbooks/`, its own VERSION, change notes, entry point and audit skill. Register the book and its ID prefix in `tools/publication/`. Check its routing, permanent IDs and standalone ZIP with an example that should pass and one that should fail.
 
 ## Benchmark the change
 
-Every verification runs the [offline coverage benchmark](evaluations/benchmark.py). A missed fault or rejected valid example fails the build. Keep the cases independent of model access. For a change to engineering advice, also compare the old and new guidance on the affected task using the [evaluation instructions](evaluations/README.md). Include a failure and a valid alternative. Report any tie, regression or untested claim with the change.
+Every verification runs the [offline coverage benchmark](evaluations/benchmark.py). A missed fault or rejected valid example fails the build. Keep the cases independent of model access. For a change to any handbook decision, also compare the old and new guidance on the affected task using the [evaluation instructions](evaluations/README.md). Include a failure and a valid alternative. Report any tie, regression or untested claim with the change.
 
 ## Bring in a source
 
@@ -16,7 +16,9 @@ Submit a public link with `python tools/intake.py "URL"` or run `python tools/in
 
 ## Change a handbook
 
-Each handbook owns its [version](handbooks/engineering/VERSION) and [change notes](handbooks/engineering/CHANGES.md). The Markdown is authoritative. The JSON and ZIP are generated on demand.
+Each handbook owns its own `VERSION` and `CHANGES.md`. The Markdown is authoritative. The JSON and ZIP are generated on demand. Run `python tools/handbook.py check` for all books. To test a single book, run `python tools/handbook.py pack --book agent-platforms` and then `python tools/audit.py plan --book agent-platforms` in the unpacked ZIP.
+
+Choose one home for each decision. Engineering owns the change and its verification. Agent Platforms owns the conditions under which runs can act. Measurement & Adoption owns the claim someone can make from the results. Record each source once in [research](research/README.md), with all the decisions it informs. Keep each handbook usable without its siblings.
 
 - **Patch** for a clarification that leaves the assessment unchanged. **Minor** for a new audit capability. Group edits into releases. **Major** when an existing assessment would need a different interpretation.
 - Use an independent tag such as `engineering/v0.1.0` for a published release. Cite the version and revision in each assessment. A new commit to research alone does not release a handbook.

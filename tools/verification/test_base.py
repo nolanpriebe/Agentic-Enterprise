@@ -6,8 +6,31 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from tools.verification import check_base
+
 
 class BaseTests(unittest.TestCase):
+    def test_prior_chapter_owners_survive_a_rewrite_but_not_a_swap(self):
+        for slug, prefix in (("agent-platforms", "plt"), ("measurement-adoption", "mea")):
+            with self.subTest(book=slug), TemporaryDirectory() as tmp:
+                book = Path(tmp) / "handbooks" / slug
+                book.mkdir(parents=True)
+                first, second = book / "01 First.md", book / "02 Second.md"
+                one = f'# 1. First\n<a id="{prefix}-01"></a>\n**Decision.** Which task?\n'
+                two = f'# 2. Second\n<a id="{prefix}-02"></a>\n**Decision.** Which result?\n'
+                prior = [(first, one), (second, two)]
+
+                first.write_text(one.replace("First", "Reworded").replace("task", "request"))
+                second.write_text(two)
+                check_base.check_owners(book, prior)
+                first.write_text(one.replace("task", "result"))
+                second.write_text(two.replace("result", "task"))
+                with self.assertRaisesRegex(ValueError, "Never reassign"):
+                    check_base.check_owners(book, prior)
+                first.unlink()
+                with self.assertRaisesRegex(ValueError, "restore " + prefix.upper() + "-01"):
+                    check_base.check_owners(book, prior)
+
     def test_removed_or_weakened_expectations_still_run(self):
         source = Path(__file__).resolve().parents[2]
         # Pre-push can supply the real repository's Git paths. Isolate the fixture.

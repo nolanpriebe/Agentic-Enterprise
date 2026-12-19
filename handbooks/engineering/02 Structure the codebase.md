@@ -6,7 +6,7 @@ An agent adding a screen should be able to copy the nearest feature’s layout, 
 
 Write one boundary map listing execution zones, their folders, the layers in each zone and the references each layer allows (M14, M5). Check for references between zones first.
 
-- **New codebase.** Create the map, `platform/` and the feature scaffold before the first feature. Enforce every check with an empty baseline.
+- **New codebase.** Create the map, `platform/` and the feature scaffold before the first feature. Enforce the [day-one checks](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines.
 - **Existing codebase.** Build the dependency graph. Run each check in observe mode first. When switching it to enforce mode, record existing violations as its baseline and fail only on new ones (M31, chapter 3).
 
 Next, enforce one folder per feature (M11) and one entry point per module (M1). Register durable values and their owners, beginning with values involved in past incidents (M16). Parse outside data into domain types (M9). Register the first API agents misused twice and name its replacement (M20).

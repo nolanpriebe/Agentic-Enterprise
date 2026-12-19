@@ -4,6 +4,8 @@ A customer earns exactly 100 points. Checkout gives them free delivery. The week
 
 An agent can fix the email in minutes. Next month the threshold changes and the two paths drift again. What would let you hand off the next change with confidence?
 
+Use **Engineering** to trace the disagreement through the code and verify the fix. If an agent authorized only to open drafts can also merge them, use **Agent Platforms** to find out why. To test a claim that agents helped teams deliver fixes sooner, use **Measurement & Adoption**.
+
 ## What changes for the team
 
 **Give the decision a home.** Put eligibility in the delivery feature’s folder. Checkout and the email job both ask it the same question. A new engineer or agent can find the rule and everyone who relies on it.
@@ -15,6 +17,8 @@ An agent can fix the email in minutes. Next month the threshold changes and the 
 **Measure the work you got back.** Compare accepted changes, escaped errors and minutes of human review. If one tool can replace three steps, replay the old failure before removing them. Keep the smallest process that still earns the team’s trust.
 
 For a first rollout, pick one recurring task that someone still checks by hand. Read [Principles](01%20Principles.md), [Runtime verification](04%20Runtime%20verification.md) and [Direct the work](08%20Direct%20the%20work.md). Use the remaining chapters when that task exposes a problem.
+
+[Start a new codebase](#start-a-new-codebase) · [Clean up an existing codebase](#clean-up-an-existing-codebase)
 
 ## Give this handbook to an agent
 
@@ -37,12 +41,12 @@ The chapter examples teach the reasoning. Each chapter ends with its audit check
 ### Start a new codebase
 
 1. Before the first feature, define module boundaries, feature folders and ownership (chapters 1–2).
-2. Enforce the checks listed under “A new codebase” in Reference A. Start with empty baselines. Run checks from the base branch so agents cannot change how CI judges their work (chapter 3).
+2. Enforce the [day-one checks in Reference A](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines. Run checks from the base branch so agents cannot change how CI judges their work (chapter 3).
 3. As soon as the product runs, have the agent demonstrate each change in it (chapter 4). Read chapter 7 before the first large feature.
 
 ### Clean up an existing codebase
 
-1. Record current violations and block new ones before moving code. Start with “The first five on an existing codebase” in Reference A.
+1. Keep effective checks in place. Where safeguards are weak, start with [the first five checks in Reference A](11%20Reference%20A%20-%20Mechanism%20catalogue.md#the-first-five-on-an-existing-codebase). Observe each new check, correct false alarms, then record existing violations and block new ones before moving code.
 2. Have the agent run the product and capture current behavior in tests at the interfaces (chapters 4–5).
 3. Restructure one change at a time. Verify that each preserves behavior (chapter 2).
 
@@ -82,7 +86,7 @@ See chapter 1 for the four stages of supervision. Reference A explains the numbe
 ## Five terms used throughout
 
 - **Change** means one reviewable unit of work, such as a pull request.
-- **Platform** means the layer that features build on.
+- **Platform** in this book means the layer that features build on. You can build and test it without the application (chapter 2).
 - **Level** identifies where a rule takes effect, from L1 (structure) through L6 (human review).
 - **Verdict** records a reviewer’s decision on one commit. The values are pass, fail and inconclusive. Any verdict can carry the “Needs a person” flag.
 - **Guard files** include checks, rule data, CI configuration for those checks, baselines, exceptions, review guidance, the agent instruction file and skills. A baseline update made by the check’s own tool that only removes entries or lowers counts follows normal merge rules (M31, M35).

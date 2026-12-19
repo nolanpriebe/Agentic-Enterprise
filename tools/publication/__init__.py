@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / "handbooks" / "engineering"
 SKILL = ROOT / ".agents" / "skills" / "audit-engineering" / "SKILL.md"
 RESEARCH = ROOT / "research" / "README.md"
+PREFIXES = {"agent-platforms": "PLT", "measurement-adoption": "MEA"}
+BOOKS = ("engineering", *PREFIXES)
+
+
+def book_path(slug="engineering"):
+    if slug not in BOOKS:
+        raise ValueError(f"Unknown handbook: {slug}")
+    return BOOK if slug == "engineering" else BOOK.parent / slug
 
 
 def read(path):
@@ -91,14 +99,18 @@ def lookup(url, index):
             if source_key(linked) == key]
 
 
-def bundle():
+def bundle(slug="engineering"):
     # The same read-only coverage tool runs in the checkout and in the portable copy.
+    book = book_path(slug)
     scripts = [ROOT / "tools" / name for name in (
         "__init__.py", "audit.py", "assessment/__init__.py", "publication/__init__.py")]
-    apply = ROOT / ".agents/skills/apply-engineering"
-    scripts.extend([apply / "SKILL.md", apply / "agents/openai.yaml"])
-    return sorted([p for p in BOOK.rglob("*") if p.is_file() and
-                   (p.suffix in {".md", ".png"} or p.name == "VERSION")] + [SKILL, RESEARCH] + scripts)
+    if slug == "engineering":
+        apply = ROOT / ".agents/skills/apply-engineering"
+        scripts.extend([SKILL, apply / "SKILL.md", apply / "agents/openai.yaml"])
+    else:
+        scripts.append(ROOT / ".agents/skills" / f"audit-{slug}" / "SKILL.md")
+    return sorted([p for p in book.rglob("*") if p.is_file() and
+                   (p.suffix in {".md", ".png"} or p.name == "VERSION")] + [RESEARCH] + scripts)
 
 
 AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
@@ -106,11 +118,31 @@ AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
 
 def chapter_audits():
     """Read the same four fields a person sees, keyed by chapter number."""
+    return book_audits()
+
+
+def book_audits(slug="engineering"):
+    """Read the chapter checks directly from their owning handbook."""
+    book = book_path(slug)
+    id_prefix = PREFIXES.get(slug)
+    chapters = sorted(book.glob("[0-9][0-9]*.md"))
+    # Engineering has four numbered appendices. In the other books every chapter owns a check.
+    if id_prefix and len(chapters) < 2:
+        raise ValueError(f"{slug}: expected Start here and at least one audit chapter")
+    last = len(chapters) - 1 if id_prefix else 14
+    chapter_count = last if id_prefix else 10
+    if [p.name[:3] for p in chapters] != [f"{n:02} " for n in range(last + 1)]:
+        raise ValueError(f"{slug}: expected one numbered file each from 00 to {last:02}")
+    if id_prefix and chapters[0].name != "00 Start here.md":
+        raise ValueError(f"{slug}: expected 00 Start here.md")
     result = {}
-    for n in range(1, 11):
-        chapter = f"{n:02}"
-        path, = BOOK.glob(chapter + " *.md")
+    for path in chapters[1:chapter_count + 1]:
+        chapter = path.name[:2]
         text = read(path)
+        if id_prefix:
+            chapter = f"{id_prefix}-{chapter}"
+            if re.findall(r'<a id="([^"]+)"></a>', text) != [chapter.lower()]:
+                raise ValueError(f'{path.name}: expected one <a id="{chapter.lower()}"></a>')
         if text.count("\n## Audit\n") != 1:
             raise ValueError(f"{path.name}: expected one Audit section")
         block = text.split("\n## Audit\n")[1].split("\n## ")[0]
@@ -121,20 +153,28 @@ def chapter_audits():
             if len(matches) != 1 or not matches[0]:
                 raise ValueError(f"{path.name}: expected one {key} field")
             fields[key] = matches[0]
+        if id_prefix and len([line for line in block.splitlines() if line.strip()]) != len(fields):
+            raise ValueError(f"{path.name}: keep each Audit field on one line")
         result[chapter] = fields
     return result
 
 
-def _check_engineering():
-    version()
-    chapters = sorted(BOOK.glob("[0-9][0-9] *.md"))
-    if [p.name[:2] for p in chapters] != [f"{i:02}" for i in range(15)]:
-        raise ValueError("Expected one file for each chapter or reference from 00 to 14")
-    chapter_audits()
-    items = mechanisms()
-    files = set(bundle())
+def _checked_catalog(slug):
+    book = book_path(slug)
+    data = {"version": version(book)}
+    if slug == "engineering":
+        data["mechanisms"] = mechanisms()
+    else:
+        data["book"] = slug
+        if not (book / "CHANGES.md").is_file():
+            raise ValueError(f"{slug}: missing CHANGES.md")
+    data["chapters"] = book_audits(slug)
+    files = set(bundle(slug))
+    for path in files:
+        if not path.is_file():
+            raise ValueError(f"{slug}: missing {path}")
     _check_links(files, files)
-    return items
+    return data
 
 
 def _check_links(paths, portable=None):
@@ -165,20 +205,27 @@ def _check_links(paths, portable=None):
                 raise ValueError(f"Missing text table for {image}")
 
 
-def check():
-    items = _check_engineering()
+def _check_all():
+    checked = {slug: _checked_catalog(slug) for slug in BOOKS if book_path(slug).is_dir()}
     for book in sorted(BOOK.parent.iterdir()):
-        if book.is_dir() and book != BOOK:
+        if book.is_dir() and book != BOOK and book.name not in PREFIXES:
             version(book)
             _check_links(book.rglob("*.md"))
     _check_links(ROOT.glob("*.md"))
     _check_links((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
-    return items
+    return checked
 
 
-def pack(path):
-    _check_engineering()
-    files = bundle()
+def check(slug=None):
+    if slug is None:
+        return _check_all().get("engineering", {}).get("mechanisms", {})
+    data = _checked_catalog(slug)
+    return data.get("mechanisms", data["chapters"])
+
+
+def pack(path, slug="engineering"):
+    check(slug)
+    files = bundle(slug)
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(path, "w") as z:
         for src in files:
@@ -192,9 +239,12 @@ def pack(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("check", help="Check handbooks, IDs and local links")
-    actions.add_parser("catalog", help="Print JSON for an audit agent")
-    actions.add_parser("pack", help="Build a portable ZIP in dist/")
+    verify = actions.add_parser("check", help="Check handbooks, IDs and local links")
+    verify.add_argument("--book", choices=BOOKS, help="Limit checks to one portable handbook")
+    export = actions.add_parser("catalog", help="Print JSON for an audit agent")
+    release = actions.add_parser("pack", help="Build a portable ZIP in dist/")
+    for command in (export, release):
+        command.add_argument("--book", choices=BOOKS, default="engineering")
     actions.add_parser("source", help="Look for a known URL offline").add_argument("url")
     args = parser.parse_args()
     if args.action == "source":
@@ -204,13 +254,19 @@ def main():
         else:
             print("No URL match. Check for reuploads and review the evidence before adoption.")
     elif args.action == "pack":
-        path = ROOT / "dist" / f"engineering-{version()}.zip"
-        pack(path)
+        path = ROOT / "dist" / f"{args.book}-{version(book_path(args.book))}.zip"
+        pack(path, args.book)
         print(path)
     elif args.action == "catalog":
-        print(json.dumps({"version": version(), "mechanisms": _check_engineering(), "chapters": chapter_audits()}, indent=2))
+        print(json.dumps(_checked_catalog(args.book), indent=2))
     else:
-        print(f"Engineering {version()}: {len(check())} IDs checked. Portable links resolve.")
+        checked = {args.book: _checked_catalog(args.book)} if args.book else _check_all()
+        if not args.book and (missing := set(BOOKS) - checked.keys()):
+            parser.error(f"Missing handbooks: {', '.join(sorted(missing))}")
+        for slug, data in checked.items():
+            name = "Engineering" if slug == "engineering" else slug
+            count = len(data.get("mechanisms", data["chapters"]))
+            print(f"{name} {data['version']}: {count} IDs checked. Portable links resolve.")
 
 
 if __name__ == "__main__":

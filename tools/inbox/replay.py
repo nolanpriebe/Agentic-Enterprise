@@ -4,11 +4,12 @@ from hashlib import sha256
 import json
 import re
 
+from .routing import books, revision
 from . import adoption, arena, handbook, identity, recovery, report, review, save
 
 
 def indexed(requested=None):
-    index = handbook.read(handbook.RESEARCH).partition("## Engineering sources")[2]
+    index = handbook.read(handbook.RESEARCH)
     urls = {}
     for url in re.findall(r"^\|\s*\[.*?\]\((https://[^)\s]+)\)", index, re.MULTILINE):
         urls.setdefault(identity(url), url)
@@ -20,14 +21,6 @@ def indexed(requested=None):
             raise ValueError("Replay needs an indexed source. Submit new links without --replay.")
         return [urls[key]]
     return list(urls.values())
-
-
-def revision():
-    digest = sha256()
-    for path in handbook.bundle():
-        digest.update(path.relative_to(handbook.ROOT).as_posix().encode() + b"\0")
-        digest.update(sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
 
 
 def compatible(items):
@@ -54,7 +47,8 @@ def compatible(items):
 def run(urls, state, prepare, vote, *, fresh=False):
     """Never reuse votes across a change of models, source set or handbook contents."""
     state.mkdir(parents=True, exist_ok=True)
-    key = json.dumps(["replay", urls, arena.MODELS, handbook.version()], sort_keys=True)
+    versions = {book.name: handbook.version(book) for book in books()}
+    key = json.dumps(["replay", urls, arena.MODELS, versions], sort_keys=True)
     receipt = state / (sha256(key.encode()).hexdigest() + ".json")
     with recovery.exclusive(state / "replay.lock"):
         with recovery.writer(state):
@@ -66,7 +60,7 @@ def run(urls, state, prepare, vote, *, fresh=False):
             done = {item["url"]: item for item in previous.get("items", [])
                     if item["status"] != "incomplete"}
             items = list(done.values())
-            batch = dict(kind="replay", models=arena.MODELS, version=handbook.version(),
+            batch = dict(kind="replay", models=arena.MODELS, versions=versions,
                          before=before, status="running", items=items)
             save(receipt, batch)
 

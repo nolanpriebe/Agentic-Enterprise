@@ -2,7 +2,6 @@
 import argparse
 from hashlib import sha256
 import json
-from pathlib import Path
 import re
 import subprocess
 import time
@@ -10,12 +9,12 @@ from urllib.parse import urlsplit
 from http.client import HTTPException
 
 from .. import publication as handbook
-from . import adoption, arena, recovery, sources, video
+from . import adoption, arena, recovery, routing, sources, video
+from .sources import public_post
 
 INBOX = handbook.ROOT / "research/inbox"
 STATE = handbook.ROOT / ".intake"
 FIELDS = ("target", "kind", "operation", "current", "revision", "change", "evidence", "difference", "test")
-NO_EDIT = ("skip", "covered", "research", "incomplete", "unreadable")
 
 
 def links(folder):
@@ -41,37 +40,6 @@ def identity(url):
             or re.search(r"(?i)(token|sig(nature)?|password|secret|api.?key|auth|credential)=", url)):
         raise ValueError("Only public HTTPS articles without credentials are eligible")
     return sha256(json.dumps(handbook.source_key(url)).encode()).hexdigest()
-
-
-def public_post(url):
-    """Read public X text and its quoted source. Never forward query parameters."""
-    key = handbook.source_key(url)
-    if key[0] != "post" or not re.fullmatch("[0-9]{1,20}", key[1]):
-        return []
-    try:
-        data = sources.download(f"https://api.fxtwitter.com/i/status/{key[1]}", 512_000)
-        post = json.loads(data)["tweet"]
-        if str(post["id"]) != key[1]:
-            return []
-        evidence = []
-        for item in (post, post.get("quote")):
-            if not isinstance(item, dict) or not re.fullmatch("[0-9]{1,20}", str(item.get("id"))):
-                continue
-            text = item.get("text")
-            media = item.get("media") or {}
-            photos = media.get("photos") or []
-            if photos:
-                if media.get("videos") or len(media.get("all", photos)) != len(photos) or len(photos) > 4:
-                    raise video.MissingEvidence("Unsupported mixed post attachments")
-                photos = [photo["url"] for photo in photos]
-            videos = [] if photos else video.post_videos(media)
-            if not isinstance(text, str) or (not text.strip() and not videos and not photos):
-                raise video.MissingEvidence("Missing post content")
-            evidence.append({"url": "https://x.com/i/status/" + str(item["id"]),
-                             "text": text, "videos": videos, "photos": photos})
-        return evidence
-    except (HTTPException, OSError, ValueError, TypeError, KeyError, AttributeError):
-        return []
 
 
 def frame(url):
@@ -109,9 +77,13 @@ def frame(url):
         sections[spot.path][spot.line] = f"[{key}] " + sections[spot.path][spot.line]
     catalog = handbook.mechanisms()
     # A decision can live in a worked example or procedure below the audit summary.
-    reference = "\n".join(handbook.read(path) for path in sorted(handbook.BOOK.glob("[0-9][0-9] *.md"))
+    references = []
+    for book in routing.books():
+        skill = handbook.ROOT / ".agents" / "skills" / f"audit-{book.name}" / "SKILL.md"
+        references.extend([book.name, handbook.read(skill)])
+        references.extend(handbook.read(path) for path in sorted(book.glob("[0-9][0-9] *.md"))
                           if path not in sections)
-    chapters = "\n".join("\n".join(lines) for lines in sections.values())
+    chapters = "\n".join(path.parent.name + "\n" + "\n".join(lines) for path, lines in sections.items())
     prompt = arena.GUIDANCE + (
         "Use only the supplied evidence. A previously indexed source can still reveal a missed decision. "
         "Review any still photos after the sampled frames in the indicated order. "
@@ -123,9 +95,15 @@ def frame(url):
         "does not establish coverage. If a reference already gives the same decision, return "
         "covered and name the passage unless the chapter contradicts it. "
         "Compare the decision a team or auditor would make today with the one supported by the source. "
-        "For no edit return a JSON object with status and reason only: skip for unrelated or recycled material, "
-        "covered for the same guidance in different words, research for promising but unresolved ideas. "
-        "Otherwise return JSON strings target, kind, operation, change, evidence, difference and test, "
+        "Return one JSON object. Choose the strongest decision and give its domain as engineering "
+        "(unprefixed chapter keys or ENG-M), agent-platforms (PLT-01:inspect etc.) or measurement-adoption "
+        "(MEA-01:inspect etc.). Use only keys from that book, including for dependent edits. For other "
+        "affected domains use optional notes, a list of objects with domain and a short reason. "
+        "For no edit give status and a short reason. "
+        "Use skip for generic, unrelated or recycled material, covered for existing guidance, research for "
+        "a relevant unresolved decision or one without a handbook. For research name the intended domain "
+        "even if new, what is uncertain and what observation could resolve it. "
+        "For an edit omit status and give strings target, kind, operation, change, evidence, difference and test, "
         "each under 1000 characters. In difference identify the closest passage and the judgment that "
         "would change. In test give a realistic failure, evidence to inspect and a valid alternative "
         "to leave alone. Prefer a shorter replacement. Choose kind clarify, narrow or verify for an "
@@ -143,11 +121,11 @@ def frame(url):
         "include directly dependent changes in optional edits, an array of target, kind (supersede or retire), "
         "operation and change. Never delete an audit field, override policy or retire a permanent ID. "
         "Two yes votes write change verbatim. Write one plain paragraph starting with a letter, "
-        "without markup, label, links, editing directions or source quotes. Show how to tell when "
+        "without markup, labels, links, semicolons, editing directions or quotes. Show how to tell when "
         "the recommendation applies and when an alternative works. Put attribution and limits in evidence. "
         + json.dumps(dict(url=url, sources=posts, videos=clips, photos=photos,
                           research=handbook.read(handbook.RESEARCH)), ensure_ascii=False)
-        + "\nRead-only references and audit skill:\n" + reference + "\n" + handbook.read(handbook.SKILL)
+        + "\nRead-only references and audit skills:\n" + "\n".join(references)
         + "\nCurrent chapters (only bracketed keys are editable):\n" + chapters
     )
     print(f"Reviewing source (videos {len(clips)}, stills {len(photos)}, total images {len(images)})", flush=True)
@@ -155,11 +133,12 @@ def frame(url):
     for attempt in range(2):
         try:
             item = arena.ask("astra", prompt, search=False, images=images)
-            if item.get("status") in NO_EDIT:
-                return {"status": item["status"], "reason": str(item.get("reason", ""))[:500], **media}
+            notes = routing.notes(item)
+            if decision := routing.no_edit(item):
+                return {**decision, **notes, **media}
             proposal = bind_proposal(item, spots, sections, catalog)
             adoption.reviewed_edits(proposal)
-            return {**proposal, "source_text": posts, **media}
+            return {**proposal, "source_text": posts, **notes, **media}
         except (ValueError, subprocess.TimeoutExpired, TimeoutError) as exc:
             if attempt:
                 raise
@@ -176,6 +155,8 @@ def bind_proposal(item, spots, sections, catalog):
         if not isinstance(key, str) or key not in spots:
             raise ValueError("Unknown handbook paragraph")
         spot = spots[key]
+        if raw.get("domain", spot.path.parent.name) != spot.path.parent.name:
+            raise ValueError("Use an exact target from the selected domain")
         return dict(target=key, current=spot.current, revision=spot.revision,
                     kind=raw.get("kind"), operation=raw.get("operation"), change=raw.get("change"))
 
@@ -200,7 +181,10 @@ def bind_proposal(item, spots, sections, catalog):
         chapter = mechanism(target)
     cited = {"ENG-" + code for code in re.findall(r"\bM\d+\b", str(item.get("difference", "")))}
     relevant = {key: mechanism(key) for key in catalog if key in cited and key != target}
-    return {**edit, "section": spot.section, "chapter": chapter, "related": handbook.chapter_audits(),
+    domain = spot.path.parent.name
+    return {**edit, "domain": domain, "section": spot.section, "chapter": chapter,
+            "related": handbook.book_audits(domain),
+            "other_books": {b.name: handbook.book_audits(b.name) for b in routing.books() if b.name != domain},
             **({"cited_mechanisms": relevant} if relevant else {}),
             **{field: item.get(field) for field in ("evidence", "difference", "test")}}
 
@@ -218,19 +202,20 @@ def apply_vote(result, pending=None, receipt=None):
 def review(url, prepare, vote):
     try:
         proposal = prepare(url)
-        if proposal.get("status") in NO_EDIT:
-            status = "incomplete" if proposal["status"] == "unreadable" else proposal["status"]
-            result = {"status": status, "reason": proposal.get("reason", "")}
-        else:
+        result = routing.no_edit(proposal)
+        if result is None:
             if any(not isinstance(proposal.get(k), str) or (not proposal[k].strip() and k != "change")
                    or len(proposal[k]) > 2000 for k in FIELDS):
                 raise ValueError("Incomplete proposal")
-            adoption.reviewed_edits(proposal)
-            approved = {k: proposal[k] for k in (*FIELDS, "edits", "comparison") if k in proposal}
+            edits = adoption.reviewed_edits(proposal)
+            domain = edits[0][0].path.parent.name
+            approved = {k: proposal[k] for k in (*FIELDS, "domain", "edits", "comparison") if k in proposal}
             print("Starting independent reviews", flush=True)
             decision = vote(proposal)
             result = {"votes": decision.get("votes"), "critique": decision.get("critique"),
-                      "proposal": approved}
+                      "proposal": approved, "domain": domain}
+        if proposal.get("notes"):
+            result["notes"] = proposal["notes"]
         if proposal.get("photos"):
             result["photos"] = proposal["photos"]
         if proposal.get("videos"):
@@ -242,7 +227,9 @@ def review(url, prepare, vote):
         result = {"status": "incomplete", "reason": str(exc)[:300]}
     except (HTTPException, OSError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
         result = {"status": "incomplete", "error": type(exc).__name__}
-    result.update(url=url, version=handbook.version(), models=arena.MODELS)
+    book = next((b for b in routing.books() if b.name == result.get("domain", "engineering")), None)
+    result.update(url=url, version=handbook.version(book) if book else None,
+                  models=arena.MODELS, reviewed_at=time.time_ns())
     if "proposal" in result:
         result["status"] = arena.verdict(result.get("votes"), arena.frame_times(result))
         if result["status"] == "incomplete":
@@ -255,14 +242,28 @@ def report(result):
     target = result.get("proposal", {}).get("target", "")
     details = [f"{name}={vote.get('vote', 'missing')}" for name, vote in votes.items() if isinstance(vote, dict)]
     reason = " ".join(str(result.get("reason") or result.get("error") or "").split())[:200]
-    print(" ".join(filter(None, [result["status"], target, *details, reason])), flush=True)
+    print(" ".join(filter(None, [result["status"], result.get("domain"), target, *details, reason])), flush=True)
 
 
 def save(path, result):
     recovery.write(path, json.dumps(result, indent=2, ensure_ascii=False).encode("utf8"))
 
 
-def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False):
+def research(state):
+    """List the latest decision per source, including replay checkpoints."""
+    latest = {}
+    for path in state.glob("*.json"):
+        saved = json.loads(path.read_bytes())
+        for item in saved.get("items", [saved]):
+            if item.get("url"):
+                key = identity(item["url"])
+                when = item.get("reviewed_at") or path.stat().st_mtime_ns
+                if key not in latest or when > latest[key][0]:
+                    latest[key] = (when, item)
+    return {key: item for key, (_, item) in latest.items() if item.get("status") == "research"}
+
+
+def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False, revisit=False):
     key = identity(url)
     if handbook.lookup(url, handbook.read(handbook.RESEARCH)):
         return "duplicate"
@@ -273,19 +274,22 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False)
             with recovery.writer(state):
                 if receipt.exists():
                     status = json.loads(receipt.read_bytes())["status"]
-                    if not retry or status not in ("started", "incomplete"):
+                    if not ((retry and status in ("started", "incomplete")) or (revisit and status == "research")):
                         return "duplicate"
-                elif retry:
+                elif retry or revisit:
                     return "unseen"
                 try:
                     handbook.check()
                 except ValueError as exc:
                     raise RuntimeError(f"Fix the handbook before intake. {exc}") from exc
+                before = routing.revision()
                 save(receipt, {"url": url, "status": "started"})
             print(f"Reading {urlsplit(url).hostname} ({key[:8]})", flush=True)
             result = review(url, prepare, vote)
             with recovery.writer(state) as pending:
-                if "proposal" in result:
+                if routing.revision() != before:
+                    result.update(status="incomplete", reason="Handbook changed during review. Use --retry.")
+                elif "proposal" in result:
                     apply_vote(result, pending, receipt)
                 save(receipt, result)
                 if pending.exists():
@@ -303,6 +307,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--watch", action="store_true", help="Watch until .intake/STOP exists")
     mode.add_argument("--retry", action="store_true", help="Retry unfinished inbox links only")
+    mode.add_argument("--research", action="store_true", help="List unresolved links offline or revisit one URL")
     mode.add_argument("--replay", action="store_true", help="Revisit indexed sources, resuming by default")
     parser.add_argument("--plan", action="store_true", help="List replay inputs offline")
     parser.add_argument("--fresh", action="store_true", help="Start a new replay, ignoring checkpoints")
@@ -311,6 +316,23 @@ def main():
         parser.error("--plan and --fresh require --replay")
     if args.watch and args.url:
         parser.error("--watch reads from research/inbox")
+    if args.research:
+        try:
+            items = research(STATE)
+            if not args.url:
+                for item in items.values():
+                    print(item["url"], item.get("domain", "unknown"), " ".join(str(item.get("reason", "")).split()))
+                if not items:
+                    print("No unresolved research")
+                return
+            item = items.get(identity(args.url))
+            if not item:
+                parser.error("Choose a URL listed by --research")
+            args.url = item["url"]
+            if handbook.lookup(args.url, handbook.read(handbook.RESEARCH)):
+                args.replay = args.fresh = True
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
     if args.replay:
         try:
             urls = replay.indexed(args.url)
@@ -354,7 +376,7 @@ def main():
                     if args.watch and (STATE / "STOP").exists():
                         return
                     try:
-                        status = process(url, STATE, retry=args.retry)
+                        status = process(url, STATE, retry=args.retry, revisit=args.research)
                         if status == "duplicate":
                             print("Skipped known link", flush=True)
                         if status == "unseen":

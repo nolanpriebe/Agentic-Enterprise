@@ -1,15 +1,18 @@
 """Prepare shared evidence from public links without executing downloaded code."""
+from http.client import HTTPException
 import io
 import json
 import os
 from pathlib import PurePosixPath
 import re
+import subprocess
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
+from .. import publication as handbook
 from . import arena, article
-from .video import MissingEvidence
+from .video import MissingEvidence, post_videos
 
 
 class DirectOnly(HTTPRedirectHandler):
@@ -33,13 +36,73 @@ def download(url, limit):
     return data
 
 
-def photo(link):
-    if not re.fullmatch(r"https://pbs\.twimg\.com/media/[\w-]+\.jpe?g(?:\?name=\w+)?", link, re.I):
+def photo_url(link):
+    if not isinstance(link, str) or not re.fullmatch(
+            r"https://pbs\.twimg\.com/media/[\w-]+(?:\.|\?format=)(?:jpe?g|png)(?:[?&]name=\w+)?",
+            link, re.I | re.ASCII):
         raise MissingEvidence("Unsupported post image")
-    data = download(link, 8_000_000)
-    if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
+    return link
+
+
+def photo(link):
+    """The reviewers all expect JPEG. Only decode bounded PNG input from memory."""
+    data = download(photo_url(link), 8_000_000)
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(b"IEND\xaeB\x60\x82"):
+        try:
+            data = subprocess.run(
+                ["ffmpeg", "-v", "error", "-xerror", "-protocol_whitelist", "pipe",
+                 "-f", "png_pipe", "-max_pixels", "16777216", "-i", "pipe:0",
+                 "-frames:v", "1", "-q:v", "2", "-f", "mjpeg", "pipe:1"],
+                input=data, capture_output=True, check=True, timeout=15,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise MissingEvidence("Cannot convert the PNG. Check ffmpeg and the source image.") from exc
+    if len(data) > 8_000_000 or not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
         raise MissingEvidence("Expected a complete JPEG")
     return data
+
+
+def post_evidence(item):
+    if item.get("type") == "tombstone" or not re.fullmatch("[0-9]{1,20}", str(item.get("id"))):
+        raise MissingEvidence("Unavailable post or quote")
+    text = item.get("text", "")
+    media = item.get("media") or {}
+    photos = [photo_url(photo["url"]) for photo in media.get("photos") or []]
+    if photos and (media.get("videos") or len(media.get("all", photos)) != len(photos)):
+        raise MissingEvidence("Unsupported mixed post attachments")
+    videos = [] if photos else post_videos(media)
+    if item.get("article") is not None:
+        body, figures, clips = article.attached(item["article"])
+        text = (text + "\n\n" + body).strip()
+        photos.extend(photo_url(link) for link in figures)
+        videos.extend(clips)
+    elif re.search(r"https://(?:x|twitter)\.com/i/article/[0-9]+", text):
+        raise MissingEvidence("Missing linked X article")
+    photos = list(dict.fromkeys(photos))
+    videos = list(dict.fromkeys(videos))
+    if len(photos) > 4 or len(videos) > 4:
+        raise MissingEvidence("Too many post attachments")
+    if not isinstance(text, str) or (not text.strip() and not videos and not photos):
+        raise MissingEvidence("Missing post content")
+    return {"url": "https://x.com/i/status/" + str(item["id"]),
+            "text": text, "videos": videos, "photos": photos}
+
+
+def public_post(url):
+    """Read the public post and quote, sending only the numeric ID to FxTwitter."""
+    key = handbook.source_key(url)
+    if key[0] != "post" or not re.fullmatch("[0-9]{1,20}", key[1]):
+        return []
+    try:
+        post = json.loads(download(f"https://api.fxtwitter.com/i/status/{key[1]}", 512_000))["tweet"]
+        if str(post["id"]) != key[1]:
+            return []
+    except (HTTPException, OSError, ValueError, TypeError, KeyError):
+        return []
+    try:
+        return [post_evidence(item) for item in (post, post.get("quote")) if item is not None]
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+        raise MissingEvidence("Unreadable post, quote or attachment") from exc
 
 
 def tree(url, prefix):

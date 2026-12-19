@@ -18,7 +18,10 @@ MODELS = {
 }
 VOTERS = tuple(MODELS)
 GUIDANCE = (
-    "This handbook helps teams delegate engineering work safely as agents improve. "
+    "Choose one decision changed by agents. Use engineering for software behavior and the codebase, "
+    "agent-platforms for shared execution and authority, and measurement-adoption for credible claims "
+    "about organizational results. Draw on other fields only when agents change that decision. "
+    "Reject misplaced advice, generic operations, economics or statistics lessons, model lists and setup tutorials. "
     "Extract a decision a reader could use, why it helps, when to skip it and how to check it. "
     "A credible first-hand example can justify an optional practice or small experiment without "
     "benchmarks. Separate what happened from a proposed test or predicted benefit. Require "

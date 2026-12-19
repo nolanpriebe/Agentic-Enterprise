@@ -12,6 +12,23 @@ class MissingEvidence(RuntimeError):
     """Safe explanation for a local receipt."""
 
 
+def public_mp4(url):
+    if not isinstance(url, str) or re.search(r"[\s\\\x00-\x1f]", url):
+        return False
+    parts = urlsplit(url)
+    return (parts.scheme == "https" and parts.netloc == "video.twimg.com"
+            and parts.path.endswith(".mp4") and not parts.fragment)
+
+
+def article_video(variants):
+    """Use one direct MP4 for each embedded clip. Ignore playlists and other hosts."""
+    options = [v for v in variants if v.get("content_type", "video/mp4") == "video/mp4"
+               and public_mp4(v.get("url"))]
+    if not options:
+        raise MissingEvidence("No supported MP4 for article video")
+    return max(options, key=lambda v: int(v.get("bitrate") or 0))["url"]
+
+
 def post_videos(media):
     if not media:
         return []
@@ -23,8 +40,7 @@ def post_videos(media):
     urls = []
     for item in videos:
         url = item.get("url", "") if isinstance(item, dict) else ""
-        parts = urlsplit(url)
-        if parts.scheme != "https" or parts.netloc != "video.twimg.com" or not parts.path.endswith(".mp4"):
+        if not public_mp4(url):
             raise MissingEvidence("Unsupported video source")
         urls.append(url)
     return urls

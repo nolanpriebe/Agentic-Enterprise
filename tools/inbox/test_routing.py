@@ -1,0 +1,166 @@
+"""Route synthetic evidence through real book checks in a disposable checkout."""
+from hashlib import sha256
+import json
+from unittest.mock import Mock, patch
+
+from tools import inbox, publication
+from . import adoption, arena, recovery, replay, sources, video
+from .test_intake import BookFixture, MAJORITY
+
+URL = "https://example.org/trial"
+PLATFORM = "agent-platforms"
+MEASUREMENT = "measurement-adoption"
+
+
+class RoutingTests(BookFixture):
+    def setUp(self):
+        super().setUp()
+        self.state = publication.ROOT / ".intake"
+        self.vote = Mock(return_value=MAJORITY)
+        for slug, prefix in [(PLATFORM, "plt"), (MEASUREMENT, "mea")]:
+            book = publication.book_path(slug)
+            book.mkdir()
+            (book / "VERSION").write_text("0.1.0")
+            (book / "CHANGES.md").touch()
+            (book / "00 Start here.md").write_text("Read " + slug)
+            skill = publication.SKILL.parent.parent / ("audit-" + slug)
+            skill.mkdir()
+            (skill / "SKILL.md").write_text("Check " + slug)
+            for n in range(1, 5):
+                (book / f"0{n} Case.md").write_text(
+                    f'<a id="{prefix}-0{n}"></a>\n\nOne run moved hosts.\n\n## Audit\n\n'
+                    '**Decision.** Can it move?\n\n**Inspect.** Read the log.\n\n'
+                    '**Gap.** Two results.\n\n**Accept.** One result.\n')
+
+    def test_extending_one_handbook_keeps_intake_and_audits_in_sync(self):
+        book = publication.book_path(PLATFORM)
+        text = publication.read(book / "04 Case.md").replace("plt-04", "plt-05")
+        (book / "05 Case.md").write_text(text, encoding="utf-8")
+        self.assertIn("PLT-05", publication.book_audits(PLATFORM))
+        self.assertIn("PLT-05:inspect", adoption.locations())
+        self.assertEqual(len(publication.book_audits(MEASUREMENT)), 4)
+
+    def edit_for(self, key, change):
+        spot = adoption.locations()[key]
+        return dict(self.edit, target=key, current=spot.current, revision=spot.revision,
+                    kind="verify", operation="replace", change=change)
+
+    @patch.object(sources, "read", return_value=("A handoff counted twice.", []))
+    def test_one_vote_per_decision_and_exact_destination(self, read):
+        notes = [{"domain": PLATFORM, "reason": "A retry can move hosts."}]
+        edit = dict(self.edit, target="MEA-01:inspect", kind="verify", operation="replace",
+                    change="Follow a request across both hosts.", domain=MEASUREMENT, notes=notes)
+        with patch.object(arena, "ask", return_value=edit) as ask:
+            self.assertEqual(inbox.process(URL, self.state, vote=self.vote), "applied")
+        ask.assert_called_once()
+        self.assertIn("[PLT-01:inspect]", ask.call_args.args[1])
+        self.assertIn("Check measurement-adoption", ask.call_args.args[1])
+        self.vote.assert_called_once()
+        proposal = self.vote.call_args.args[0]
+        self.assertIn("PLT-01", proposal["other_books"][PLATFORM])
+        self.assertIn("10", proposal["other_books"]["engineering"])
+        self.assertEqual(publication.book_audits(MEASUREMENT)["MEA-01"]["inspect"], edit["change"])
+        self.assertEqual(publication.book_audits(PLATFORM)["PLT-01"]["inspect"], "Read the log.")
+        receipt = json.loads(next(self.state.glob("*.json")).read_bytes())
+        self.assertEqual((receipt["domain"], receipt["version"], receipt["notes"]), (MEASUREMENT, "0.1.0", notes))
+
+    def test_reject_cross_book_dependency_and_mismatched_domain_before_vote(self):
+        edit = self.edit_for("PLT-01:inspect", "Check the acting account.")
+        other = self.edit_for("MEA-01:inspect", "Count one request.")
+        mixed = dict(edit, kind="supersede", edits=[dict(other, kind="supersede")],
+                     comparison=dict(before="Two", after="One", controls="Same request"))
+        for bad in [mixed, dict(edit, domain=MEASUREMENT), dict(edit, change=edit["current"]),
+                    dict(edit, target="../01 Case.md")]:
+            self.assertEqual(inbox.review(URL, lambda _: bad, self.vote)["status"], "incomplete")
+        self.vote.assert_not_called()
+
+    def test_replay_recovers_same_filenames_and_reuses_votes(self):
+        edits = [self.edit_for("PLT-01:inspect", "Check the acting account."),
+                 self.edit_for("MEA-01:inspect", "Count one request.")]
+        reader = Mock(side_effect=edits)
+        urls = replay.indexed()[:2]
+        paths = [adoption.locations()[edit["target"]].path for edit in edits]
+        before = [path.read_bytes() for path in paths]
+        def crash(path, data):
+            recovery.write(path, data)
+            if path == paths[1]:
+                raise KeyboardInterrupt
+        with patch.object(adoption, "write", side_effect=crash):
+            with self.assertRaises(KeyboardInterrupt):
+                replay.run(urls, self.state, reader, self.vote)
+        with recovery.writer(self.state):
+            self.assertEqual([path.read_bytes() for path in paths], before)
+        self.assertEqual(replay.run(urls, self.state, reader, self.vote), {"applied": 2})
+        self.assertEqual(self.vote.call_count, 2)
+        for path, edit in zip(paths, edits):
+            self.assertIn(edit["change"], publication.read(path))
+
+    def test_legacy_journal_restores_only_engineering(self):
+        self.state.mkdir()
+        receipt = self.state / (inbox.identity(URL) + ".json")
+        inbox.save(receipt, dict(status="started", url=URL))
+        path = next(publication.BOOK.glob("01 *.md"))
+        other = (publication.book_path(PLATFORM) / "01 Case.md").rename(publication.book_path(PLATFORM) / path.name)
+        original = path.read_bytes()
+        for dest in (path, other):
+            dest.write_bytes(b"Interrupted")
+        files = {path.name: [original.decode(), sha256(b"Interrupted").hexdigest()]}
+        inbox.save(self.state / "pending", dict(receipt=receipt.name, files=files))
+        with recovery.writer(self.state):
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(other.read_bytes(), b"Interrupted")
+
+    def test_another_book_changes_during_review_or_after_replay(self):
+        path = publication.book_path(PLATFORM) / "01 Case.md"
+        def changed(_):
+            path.write_bytes(b"An inherited grant.\n\n" + path.read_bytes())
+            return MAJORITY
+        self.assertEqual(inbox.process(URL, self.state, lambda _: self.edit, changed), "incomplete")
+        self.assertNotIn(self.edit["change"], publication.read(self.spot.path))
+        reader = Mock(return_value={"status": "covered"})
+        urls = replay.indexed()[:1]
+        replay.run(urls, self.state, reader, self.vote)
+        changed(None)
+        replay.run(urls, self.state, reader, self.vote)
+        self.assertEqual(reader.call_count, 2)
+
+    @patch.object(sources, "read", return_value=("Agent appeal trial.", []))
+    def test_research_is_discoverable_and_only_revisited_explicitly(self, read):
+        answer = dict(self.edit, domain="appeals", reason="Who can reverse an agent decision?")
+        with patch.object(arena, "ask", return_value=answer) as ask:
+            self.assertEqual(inbox.process(URL, self.state, vote=self.vote), "research")
+        ask.assert_called_once()
+        self.assertEqual(inbox.process(URL, self.state, retry=True), "duplicate")
+        with patch.object(inbox, "STATE", self.state), patch("sys.argv", ["intake", "--research"]), \
+                patch("builtins.print") as output:
+            inbox.main()
+            self.assertIn("appeals", str(output.call_args))
+            self.assertIn(answer["reason"], str(output.call_args))
+        with patch.object(inbox, "STATE", self.state), patch("sys.argv", ["intake", "--research", URL]), \
+                patch.object(inbox, "INBOX", publication.ROOT / "drops"), \
+                patch.object(arena, "ask", return_value={"status": "covered"}) as ask:
+            inbox.main()
+            ask.assert_called_once()
+        self.assertFalse(inbox.research(self.state))
+        self.vote.assert_not_called()
+
+    def test_revisit_one_indexed_research_item_leaves_other_sources_alone(self):
+        urls = replay.indexed()[:2]
+        reader = Mock(return_value={"status": "research", "domain": PLATFORM, "reason": "Missing control."})
+        replay.run(urls, self.state, reader, self.vote)
+        with patch.object(inbox, "STATE", self.state), patch("sys.argv", ["intake", "--research", urls[0]]), \
+                patch.object(inbox, "frame", return_value={"status": "skip"}) as frame:
+            inbox.main()
+            frame.assert_called_once_with(urls[0])
+        self.assertEqual(list(inbox.research(self.state)), [inbox.identity(urls[1])])
+        self.vote.assert_not_called()
+
+    def test_mixed_article_media_reaches_the_review_together(self):
+        post = dict(url="https://x.com/i/status/1", text="Observed a failed handoff.", videos=["v"], photos=["p"])
+        with patch.object(inbox, "public_post", return_value=[post]), \
+                patch.object(video, "watch", return_value=({"times": ["00:01"]}, [b"frame"])), \
+                patch.object(sources, "photo", return_value=b"figure"), patch.object(arena, "ask", return_value=self.edit):
+            proposal = inbox.frame(post["url"])
+        self.assertEqual(proposal["_images"], [b"frame", b"figure"])
+        self.assertEqual(proposal["source_text"][0]["text"], post["text"])
+        self.assertEqual(arena.frame_times(proposal), {"00:01", "photo 1"})

@@ -125,6 +125,8 @@ Choose one kind of work and define its endpoints before counting. For small cust
 
 Change one thing where work waits longest. Compare similar batches before and after. Keep the change if fixes reach users sooner or more fixes ship, without an increase in defects. See **10. Automation** for limits on new work.
 
+If the team also switched from weekly to daily releases, you can report how much sooner users got their fixes. The comparison alone can’t tell you whether the agent saved time.
+
 ## What does it cost to automate verification?
 
 Count the up-front work of restructuring the codebase and adding checks. Estimate it on your own codebase.

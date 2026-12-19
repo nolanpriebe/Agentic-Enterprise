@@ -1,6 +1,6 @@
 # Agentic Enterprise
 
-An engineering handbook for teams that hand work to agents.
+Three handbooks for teams deciding what to delegate to agents and how to tell whether it worked.
 
 Start with a task that went wrong. What would catch the same mistake next time?
 
@@ -11,7 +11,17 @@ Start with a task that went wrong. What would catch the same mistake next time?
   </picture>
 </a>
 
-[Read the engineering handbook](handbooks/engineering/00%20Start%20here.md) · [Browse 40 mechanisms](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#index) · [Trace the research](research/README.md)
+[Engineering](handbooks/engineering/00%20Start%20here.md) · [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) · [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) · [Research](research/README.md)
+
+## Which handbook do I need?
+
+An agent issues a refund, gets no reply and tries again. The dashboard shows two successes.
+
+| Question | Handbook | Read-only audit |
+|---|---|---|
+| Do the website and the nightly job apply the same refund rule? | [Engineering](handbooks/engineering/00%20Start%20here.md) | [Audit the codebase](.agents/skills/audit-engineering/SKILL.md) |
+| Could the retry repeat a side effect or inherit another run’s permissions? | [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) | [Audit execution](.agents/skills/audit-agent-platforms/SKILL.md) |
+| Did customers get refunds sooner? What did both attempts cost? | [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) | [Audit the claim](.agents/skills/audit-measurement-adoption/SKILL.md) |
 
 ## How many places would you edit to change one rule?
 
@@ -19,7 +29,7 @@ Follow a route or command to the code that makes the decision ([ENG-M11](handboo
 
 [![One repository splits the rule across features, web and jobs. In the other, the orders package owns it.](.github/eng-m11.svg)](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11)
 
-## Ask an agent
+## Ask an agent to check feature ownership
 
 Replace `<handbook>` and `<target>` with absolute paths to the handbook root and the repository under review. To audit this checkout, use its root for both.
 
@@ -33,12 +43,12 @@ Report what works, any gaps and what you couldn't verify.
 
 For a full review, ask the [audit skill](.agents/skills/audit-engineering/SKILL.md) to cover all ten chapters and every [catalogue entry](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#index). Authorize fixes separately with [apply-engineering](.agents/skills/apply-engineering/SKILL.md).
 
-## Use the handbook offline
+## Use one handbook offline
 
-Run from the handbook root with Python 3.10 or newer. No third-party packages are required.
+Run from the repository root with Python 3.10 or newer. These commands default to Engineering. Append `--book agent-platforms` or `--book measurement-adoption` to select another handbook.
 
 | Command | Result |
 |---|---|
 | `python tools/audit.py plan` | List audit questions. Add `--chapter 2` for structure. |
-| `python tools/handbook.py catalog` | Export chapter audits and mechanisms as JSON. |
+| `python tools/handbook.py catalog` | Export the selected guidance as JSON. |
 | `python tools/handbook.py pack` | Build a ZIP in `dist/`. Unpack it separately from the target. |

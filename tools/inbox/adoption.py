@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import re
+from . import routing
 from .recovery import journal, write
 
 from .. import publication as handbook
@@ -21,10 +22,10 @@ class Spot:
 def locations():
     """Offer only standalone prose in chapters and additions after catalogue proofs."""
     spots = {}
-    for path in sorted(handbook.BOOK.glob("[0-9][0-9] *.md")):
+    for path in routing.chapters():
         chapter = path.name[:2]
-        if not "01" <= chapter <= "11" or path.resolve().parent != handbook.BOOK.resolve() or path.is_symlink():
-            continue
+        if path.parent != handbook.BOOK:
+            chapter = f"{handbook.PREFIXES[path.parent.name]}-{chapter}"
         raw = path.read_bytes()
         revision = sha256(raw).hexdigest()
         lines = raw.decode("utf8").splitlines()
@@ -70,13 +71,15 @@ def validate(spot, edit):
                 or spot.prefix or edit["target"].startswith("ENG-M")):
             raise ValueError("Only standalone chapter prose can be retired")
         return
+    if change == spot.current:
+        raise ValueError("Paragraph already present")
     if operation == "after" and (spot.prefix or kind != "new"):
         raise ValueError("Only a distinct decision can add a paragraph outside the chapter audit")
     if operation not in ("after", "replace") or (
             operation == "replace" and edit["target"].startswith("ENG-M")):
         raise ValueError("Invalid paragraph operation")
     if (not isinstance(change, str) or not change or not change[0].isalpha()
-            or not change.isprintable() or len(change) > 1000 or re.search(r"[<>\[\]|]|```|://", change)):
+            or not change.isprintable() or len(change) > 1000 or re.search(r"[<>\[\]|;]|```|://", change)):
         raise ValueError("Expected one plain prose paragraph")
 
 
@@ -95,6 +98,7 @@ def reviewed_edits(proposal):
         raise ValueError("Only supersession or retirement can include dependent edits")
     spots = locations()
     selected = {}
+    domain = proposal.get("domain")
     for item in [proposal, *related]:
         if not isinstance(item, dict) or not isinstance(item.get("target"), str):
             raise ValueError("Unknown handbook paragraph")
@@ -103,6 +107,10 @@ def reviewed_edits(proposal):
             raise ValueError("Repeated or unrelated edit")
         spot = spots.get(key)
         validate(spot, item)
+        if domain is None:
+            domain = spot.path.parent.name
+        if domain != spot.path.parent.name or item.get("domain", domain) != domain:
+            raise ValueError("All related edits must belong to one handbook")
         selected[key] = (spot, item)
     return list(selected.values())
 
@@ -117,7 +125,7 @@ def render(original, edits):
             del lines[spot.line:end]
             continue
         change = edit["change"]
-        if change == spot.current or change in (line.rstrip("\r\n") for line in lines):
+        if change in (line.rstrip("\r\n") for line in lines):
             raise ValueError("Paragraph already present")
         end = lines[spot.line][len(spot.prefix + spot.current):]
         prefix = spot.current + (end or "\n") * 2 if edit["operation"] == "after" else spot.prefix
@@ -165,4 +173,4 @@ def apply_all(proposals, pending, receipt):
             if path.read_bytes() == updated:
                 write(path, original)
         raise
-    return ", ".join(path.name for path in written)
+    return ", ".join(routing.name(path) for path in written)

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from .. import publication
+from . import routing
 
 
 def write(path, data):
@@ -56,7 +56,7 @@ def writer(state):
 
 
 def journal(pending, receipt, prepared):
-    files = {path.name: [before.decode("utf8"), sha256(after).hexdigest()]
+    files = {routing.name(path): [before.decode("utf8"), sha256(after).hexdigest()]
              for path, (before, after) in prepared.items()}
     write(pending, json.dumps({"receipt": receipt.name, "files": files}).encode())
 
@@ -68,10 +68,10 @@ def recover(pending):
     receipt = pending.parent / saved["receipt"]
     result = json.loads(receipt.read_bytes())
     if result.get("status") != "applied":
-        chapters = {p.name: p for p in publication.BOOK.glob("[0-9][0-9] *.md")
-                    if "01" <= p.name[:2] <= "11" and not p.is_symlink()}
+        chapters = {routing.name(p): p for p in routing.chapters()}
         for name, (original, applied_hash) in saved["files"].items():
-            path = chapters.get(name)
+            # Legacy journals stored just the engineering basename.
+            path = chapters.get(name if "/" in name else "engineering/" + name)
             if path is None:
                 raise ValueError("Cannot recover missing or relocated chapter")
             if sha256(path.read_bytes()).hexdigest() == applied_hash:
