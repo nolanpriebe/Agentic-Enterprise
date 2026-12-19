@@ -162,6 +162,24 @@ class IntakeTests(unittest.TestCase):
             prepare.assert_called_once()
             vote.assert_not_called()
 
+    @patch("tools.inbox.arena.ask")
+    def test_reader_sees_detail_below_the_summary_and_voters_get_cited_rules(self, ask):
+        # The summary omits this step. Reviewers must see changes inside the procedure.
+        catalogue = next(handbook.BOOK.glob("11 *.md"))
+        detail = "Compare findings before and after the reporting filter."
+        marker = '<a id="eng-m40"></a>'
+        catalogue.write_text(handbook.read(catalogue).replace(marker, marker + "\n" + detail), encoding="utf8")
+        ask.return_value = dict(EXAMPLE, target=self.target, difference="Closest checks are ENG-M40 and M40.")
+        proposal = intake.frame("https://example.org/reviewer-evaluation")
+        prompt = ask.call_args.args[1]
+        for n in ("00", "12", "13", "14"):
+            self.assertIn(handbook.read(next(handbook.BOOK.glob(n + " *.md"))), prompt)
+        self.assertIn(handbook.read(handbook.SKILL), prompt)
+        self.assertEqual(list(proposal["cited_mechanisms"]), ["ENG-M40"])
+        self.assertIn(detail, prompt)
+        self.assertIn(detail, proposal["cited_mechanisms"]["ENG-M40"])
+        self.assertNotIn("### M39.", proposal["cited_mechanisms"]["ENG-M40"])
+
     @patch("tools.inbox.urlopen")
     @patch("tools.inbox.arena.ask")
     def test_post_reader_includes_quoted_source(self, ask, fetch):
