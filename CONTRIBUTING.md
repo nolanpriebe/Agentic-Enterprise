@@ -31,7 +31,7 @@ Use a figure when a reader needs to follow a handoff or compare paths that lead 
 
 Intake can illustrate a short sequence or a branching decision. The paragraph should point out what changes the result. For example, a late write from the original worker can overwrite a newer release after a handoff. Check that the figure shows who sent each write, in what order and which one the service refused.
 
-Follow the [enforcement example](handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most). Separate these blocks with blank lines.
+Follow the [enforcement example](handbooks/engineering/01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most). Separate these blocks with blank lines.
 
 1. A self-contained SVG from `figures/` with short alt text stating the main point.
 2. `<sub>Source · linked source name · scope</sub>` linking the exact section or original evidence.

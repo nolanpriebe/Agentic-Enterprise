@@ -2,16 +2,16 @@
 
 Three handbooks for teams deciding what to delegate to agents and how to tell whether it worked.
 
-Start with a task that went wrong. What would catch the same mistake next time?
+Follow one library migration from a single service to a planned rollout across 100. Engineering covers the change and its verification. Agent Platforms covers execution and control. Measurement & Adoption shows how to decide whether to expand.
 
-<a href="handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most">
+<a href="handbooks/engineering/01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/enforcement-dark.svg">
     <img src="handbooks/engineering/figures/enforcement.png" alt="L1 structure, L2 types and L3 static checks can block violations automatically. L4 tests cover only the cases they run. L5 instructions and L6 human review rely on judgment.">
   </picture>
 </a>
 
-<sub>Source · [Engineering 1, enforcement levels](handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most) · Original handbook synthesis. L1–L3 block violations only on paths they cover.</sub>
+<sub>Source · [Engineering 1, enforcement levels](handbooks/engineering/01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most) · Original handbook synthesis. L1–L3 block violations only on paths they cover.</sub>
 
 [Engineering](handbooks/engineering/00%20Start%20here.md) · [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) · [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) · [Research](research/README.md)
 

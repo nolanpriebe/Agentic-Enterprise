@@ -106,11 +106,11 @@ Only a human owner can merge a guard change (M35). CI runs checks from the base 
 
 Normal merge conditions apply when the check’s own tool **only removes baseline entries or lowers counts**. Adding an entry or raising a count always requires a human owner.
 
-For layout decisions see Chapters 2 and 3. Chapters 4 and 5 cover runtime evidence, tests and formal checks. Chapters 6 and 7 cover review and design records.
+For layout decisions see Chapters 2 and 5. Chapter 4 covers runtime evidence, tests and formal checks. Chapters 8 and 3 cover review and design records.
 
 ### How should you group skills?
 
-Give each team area its own folder, keep repository-wide skills together and give each person a folder for personal preferences. Check which folders your agents search (Chapter 9).
+Give each team area its own folder, keep repository-wide skills together and give each person a folder for personal preferences. Check which folders your agents search (Chapter 6).
 
 | Kind | Scope and task |
 |---|---|
@@ -151,7 +151,7 @@ A module’s interface includes everything callers must know. A deeper module gi
 1. Check interface tests for the behavior you’ll move. Write missing tests first and commit them alone. These tests pin the behavior.
 2. Delete dead exports and one-caller wrappers first.
 3. For a non-trivial reshape, run `design-it-twice` before changing code. Commit reshapes separately from feature work. Run the refactor pin after each step and keep it passing.
-4. Move callers and delete the old entry point together. For staged migrations or outside contracts, follow chapter 3.
+4. Move callers and delete the old entry point together. For staged migrations or outside contracts, follow chapter 5.
 5. Move tests to the new interface. Delete tests for removed modules.
 6. Regenerate `surface.lock`.
 
@@ -388,21 +388,21 @@ Choose a check by the question you need to answer. Numbers in the last column re
 
 | Kind | Question | Where to check | See |
 |---|---|---|---|
-| Unit | Does one module meet its interface guarantees? | Beside the module, through its entry point | 5, M23 |
-| Functional | Does the feature do what users were promised? | Interface tests in the feature folder | 5 |
-| Component | Do modules work together behind one interface? | Beside the owner, with local stand-ins | 5, M24, M25 |
-| Fuzz | Can malformed or random input break the code? | Scheduled generated inputs in `tests/` | 5, 8 |
-| Property-based | Does the rule hold for every generated input? | Beside the stated rule in `tests/` | 5 |
-| Formal verification | Does a property hold for every event order or input size? | `formal/`, rerun by a verification skill | 5 |
+| Unit | Does one module meet its interface guarantees? | Beside the module, through its entry point | 4, M23 |
+| Functional | Does the feature do what users were promised? | Interface tests in the feature folder | 4 |
+| Component | Do modules work together behind one interface? | Beside the owner, with local stand-ins | 4, M24, M25 |
+| Fuzz | Can malformed or random input break the code? | Scheduled generated inputs in `tests/` | 4, 7 |
+| Property-based | Does the rule hold for every generated input? | Beside the stated rule in `tests/` | 4 |
+| Formal verification | Does a property hold for every event order or input size? | `formal/`, rerun by a verification skill | 4 |
 | Static analysis | Can we detect the mistake without running code? | Compiler, type system and `tools/arch/checks/` | 2, Reference A |
-| Lint | Does the code follow a named rule? | One folder per rule in `lint/rules/` with passing and failing fixtures | 3, M36 |
-| Mutation | Would tests catch a deliberate fault? | Scheduled code mutations and interface test reruns | 5 |
-| Coverage | Which code do tests miss? | CI report to locate gaps. Keep coverage out of merge gates. | 5 |
-| Benchmark | How fast is one operation against its baseline? | Performance suite and baselines in `tests/` | 5 |
-| Performance | How long does the user wait? | Control tool runs with saved profiles | 5, 8, 6 |
-| Contract | Does every adapter honor the port? | `tests/contract/<port>/` | 5, M24 |
-| Acceptance | Does the change meet its finish condition? | Verification skill running feature-map journeys | 4, 6 |
-| Regression | Does the bug stay fixed? | Reproduce the failure at the affected interface before the fix | 5 |
+| Lint | Does the code follow a named rule? | One folder per rule in `lint/rules/` with passing and failing fixtures | 5, M36 |
+| Mutation | Would tests catch a deliberate fault? | Scheduled code mutations and interface test reruns | 4 |
+| Coverage | Which code do tests miss? | CI report to locate gaps. Keep coverage out of merge gates. | 4 |
+| Benchmark | How fast is one operation against its baseline? | Performance suite and baselines in `tests/` | 10 |
+| Performance | How long does the user wait? | Control tool runs with saved profiles | 10, 7, 8 |
+| Contract | Does every adapter honor the port? | `tests/contract/<port>/` | 4, M24 |
+| Acceptance | Does the change meet its finish condition? | Verification skill running feature-map journeys | 4, 8 |
+| Regression | Does the bug stay fixed? | Reproduce the failure at the affected interface before the fix | 4 |
 | Smoke | Can testing proceed on this build? | Verification skill’s health check and one journey | 4 |
 | UI and UX | Does the interface look and behave as designed? | Screenshots and recordings in `artifacts/`. Add an image diff for exact matches. | 4 |
 | Usability | Can a person finish unaided? | Requires human review | |
@@ -415,38 +415,38 @@ Check the build on real infrastructure before moving users to it.
 
 | Kind | Question | Where to check | See |
 |---|---|---|---|
-| Integration | Do components work with real dependencies? | CI stage with real dependencies or local stand-ins | 5, M24, M25 |
-| Tap compare | Do both versions answer identical traffic the same way? | Comparison job using the old version as reference | 5 |
+| Integration | Do components work with real dependencies? | CI stage with real dependencies or local stand-ins | 4, M24, M25 |
+| Tap compare | Do both versions answer identical traffic the same way? | Comparison job using the old version as reference | 4 |
 | Load | Can the system handle expected peak traffic? | Scheduled performance job | |
 | Soak | Does sustained load expose leaks or failures? | Scheduled long-running job | |
 | Shadowing | How does the new version handle copied live traffic without serving users? | Deployment tooling | |
-| Config | Is the configuration valid before deployment? | Typed settings module and schema check | 3, M18 |
+| Config | Is the configuration valid before deployment? | Typed settings module and schema check | 5, M18 |
 
 ### At release
 
 | Kind | Question | Where to check | See |
 |---|---|---|---|
 | Canarying | Do problems appear among the first small group of users? | Release tooling | |
-| Monitoring | Is the system healthy now? | Dashboards and alerts | 10 (trigger) |
+| Monitoring | Is the system healthy now? | Dashboards and alerts | 9 (trigger) |
 | Traffic shaping | What share of traffic reaches each version? | Release tooling | |
-| Feature flagging | Can we disable the change without deploying? | Flags with owners and expiry dates | 3, M32 (removal) |
-| Exception tracking | What fails for real users? | Error reporting | 10 (trigger) |
+| Feature flagging | Can we disable the change without deploying? | Flags with owners and expiry dates | 5, M32 (removal) |
+| Exception tracking | What fails for real users? | Error reporting | 9 (trigger) |
 
 ### After release
 
 | Kind | Question | Where to check | See |
 |---|---|---|---|
 | Teeing | Does a second version return the same answers to duplicated live requests? | Deployment tooling | |
-| Profiling | Where does production code spend time and memory? | Profiler output agents can read | 8 (Performance) |
-| Logs and events | What happened? | Structured logs agents can query | 8 (Debug) |
+| Profiling | Where does production code spend time and memory? | Profiler output agents can read | 7 (Performance) |
+| Logs and events | What happened? | Structured logs agents can query | 7 (Debug) |
 | Chaos testing | Can the system survive injected failures? | Scheduled fault injection | |
-| Monitoring | Does the system stay healthy over time? | Dashboards and alerts | 10 (trigger) |
+| Monitoring | Does the system stay healthy over time? | Dashboards and alerts | 9 (trigger) |
 | A/B tests | Which variant serves users better? | Experiment tooling | |
-| Tracing | Where did one request spend time across services? | Traces agents can read | 8 (Debug, Performance) |
+| Tracing | Where did one request spend time across services? | Traces agents can read | 7 (Debug, Performance) |
 | Dynamic exploration | Can we answer a new production question without shipping code? | Query tools for production data | |
 | Real-user monitoring | How fast is the product for actual users? | Client measurements | |
-| Auditing | Who or what made the change? How was it verified? | Commit history with a stamp on every commit | 3, 4 |
-| On-call experience | Which past incidents apply to this change? | Diff-triggered incident checklist | 6, M30 |
+| Auditing | Who or what made the change? How was it verified? | Commit history with a stamp on every commit | 5, 4 |
+| On-call experience | Which past incidents apply to this change? | Diff-triggered incident checklist | 8, M30 |
 
 ## Glossary
 
@@ -454,7 +454,7 @@ Check the build on real infrastructure before moving users to it.
 - **Agent harness** — Runs the agent and loads skills. Qualify other harnesses by purpose, such as test, measurement or comparison.
 - **Agent instruction file** — The root guard file every agent reads (`AGENTS.md`). It contains judgment calls and the rule table.
 - **Application** — The features built on the platform.
-- **Automated line (staged line)** — A sequence of stages that an event starts. Each stage can stop the run or pass evidence onward. Unattended runs open drafts by default. Chapter 6 sets the conditions for merge.
+- **Automated line (staged line)** — A sequence of stages that an event starts. Each stage can stop the run or pass evidence onward. Unattended runs open drafts by default. Chapter 8 sets the conditions for merge.
 - **Baseline** — Known violations of one rule, stored for the ratchet to compare against each change.
 - **Blocking hook** — An L3 command the agent harness runs at a fixed point, such as task completion. A deterministic check blocks progress on failure.
 - **Boundary** — A folder or import rule limiting which code may reference other code. A seam determines where behavior can vary.
@@ -463,13 +463,13 @@ Check the build on real infrastructure before moving users to it.
 - **Continuous integration (CI)** — The service that builds and checks each change before merge.
 - **Contract suite** — The tests every adapter for a given port must pass.
 - **Control tool** — A command-line tool that drives the running app as a user would and captures snapshots and screenshots. Code and tests live in `tools/control-<app>/`.
-- **Correction ladder** — Try enforcement levels from L1 through L6. Stop at the first that works (Chapter 3).
+- **Correction ladder** — Try enforcement levels from L1 through L6. Stop at the first that works (Chapter 5).
 - **Decision log** — One table per body of work, such as an unattended run. Give each decision one row and cite evidence by pointer only.
 - **Deep module** — Hides substantial behavior behind a small interface. A **shallow module** exposes nearly as much complexity as it hides.
 - **Dependency category** — Determines how to test the consuming module. Choose in-process, local stand-in, remote but owned or true external.
 - **Depth** — How much behavior callers or tests get for each interface detail they must learn.
 - **Design record** — Documents the designs considered for a structural change, the choice and the reasons. Include it in the change description and save it under `artifacts/design-records/`.
-- **Diff-triggered checklist** — Each question runs only when the diff matches its trigger. Examples include architecture review (M30) and incident review (Chapter 6).
+- **Diff-triggered checklist** — Each question runs only when the diff matches its trigger. Examples include architecture review (M30) and incident review (Chapter 8).
 - **Draft** — An open change marked unready. CI and automated checks can run. Never merge a draft. Unattended runs open drafts. Request formal review only after tests, build and lint pass on the committed head.
 - **Enforce mode** — A new violation fails the build.
 - **Entry point** — The only module file other modules may reference.
@@ -486,7 +486,7 @@ Check the build on real infrastructure before moving users to it.
 - **Leverage** — One deep implementation benefits every caller and test.
 - **Local stand-in** — A substitute such as an embedded database that runs inside the test suite. Needs no port.
 - **Locality** — Depth concentrates changes, faults, knowledge and verification in one place for maintainers.
-- **Merge condition** — A requirement for agent or automated merge (Chapter 6). All must hold, including a pass from a non-author agent. Otherwise only a person may merge.
+- **Merge condition** — A requirement for agent or automated merge (Chapter 8). All must hold, including a pass from a non-author agent. Otherwise only a person may merge.
 - **Module** — Any unit with an interface and implementation, from a function, class or package to a slice across tiers.
 - **Observe mode** — Log violations to `artifacts/observe/<rule>/` without failing the build.
 - **Order of enforcement** — Use the strongest effective level (Chapter 1). L1 Structure, L2 Types and L3 Static checks (lint, CI and blocking hooks) always block violations. L4 Tests and verification fails only for covered cases. L5 Skills and written rules and L6 Human review never fail builds.
@@ -504,8 +504,8 @@ Check the build on real infrastructure before moving users to it.
 - **Structural change** — Adds a module, port, exports, zone or layer edge, state owner or exception, or edits rule data. Requires a design record (M27). Regeneration or baseline shrinkage alone doesn’t qualify.
 - **Surface lock** — Committed list of module exports, one per line with name, kind and parameter count. CI regenerates it to expose growth in the diff (M2).
 - **Triage marker** — Machine-readable last line of a triage reply. The next stage checks who posted it before acting.
-- **Triage reply** — The automated line’s single reply in a report thread. It classifies the report as bug, performance, feature request, question or feedback, or reroute. Classification carries no verdict (Chapter 10).
+- **Triage reply** — The automated line’s single reply in a report thread. It classifies the report as bug, performance, feature request, question or feedback, or reroute. Classification carries no verdict (Chapter 9).
 - **True external dependency** — A third-party service outside your control. Inject a port and use a mock adapter in tests.
-- **Verdict** — Verification or review names one commit and returns `pass` (possibly with nonblocking notes), `fail` (list required changes) or `inconclusive` (never a pass). “Needs a person” routes the verdict. A new commit voids the verdict unless it qualifies under Chapter 6’s rules for retaining an earlier verdict.
+- **Verdict** — Verification or review names one commit and returns `pass` (possibly with nonblocking notes), `fail` (list required changes) or `inconclusive` (never a pass). “Needs a person” routes the verdict. A new commit voids the verdict unless it qualifies under Chapter 8’s rules for retaining an earlier verdict.
 - **Verification skill** — Launches the app, checks health, drives mapped features through the control tool, captures evidence and cleans up. Lives in `.agents/skills/verify-<app>/`.
 - **Zone** — Code running in one execution environment.

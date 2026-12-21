@@ -6,17 +6,17 @@ Use the index to jump to a procedure. Each row corresponds to a chapter.
 
 | Chapter | Procedures |
 |---|---|
-| 2. Structure the codebase | Feature folder layout; Domain type rules |
-| 3. Guardrails and corrections | Worked example: settings read from the environment; Pattern extraction and replay; Corrections lifted to the right level; Comment kinds that may stay; Comment pass with two roles; Migration close-out checklist; Refactoring steps against a behavior pin |
-| 4. Runtime verification | Generate the verification skill; Feature-map index contents; Feature file template and worked example; Control tool capability contract; Run the maintenance pass |
-| 5. Tests, formal checks and measurement | Formal verification maintenance pass; Statechart review; The benchmark checklist |
-| 6. Review and merge | Change description template; Blast-radius check; Adversarial review; Dismissal patterns for automated review comments; Landing a stack; Merge queue run; Reviewer evaluation method |
-| 7. Design and plan | Design an interface several ways; Plan template for work spanning several changes; Design an auditable procedure; Design record fields |
-| 8. Direct the work | Prompt by kind of task; Pitfalls in directing agents; Teach an explanation; Rebuild working context; Catch-up report; Parallel fan-out; Pause for a resume; Take over prior work; Checkout and cache cleanup; Diagnosis of a live symptom or an artifact; Bug fix from reproduction to proof; Metric improvement loop |
-| 9. Rules and skills | Draft a person's working rules; Skill metadata fields; Script conventions for agents; Run the trigger test; Run a blind benefit test; Technical writing standard; Machine-prose patterns |
-| 10. Automation | Decision log format; Triage one report; Reproduce a reported symptom; Fix and verify a confirmed case; Verify a fix that already exists; Test a release build; Budgets, status words and follow-up rules; Install and safety-test a line |
+| 2. Designing for change | Feature folder layout; Domain type rules |
+| 3. Making an existing codebase agent-ready | Design an interface several ways; Plan template for work spanning several changes; Design an auditable procedure; Design record fields |
+| 4. Making correctness observable | Generate the verification skill; Feature-map index contents; Feature file template and worked example; Control tool capability contract; Run the maintenance pass; Formal verification maintenance pass; Statechart review |
+| 5. Engineering constraints | Worked example: settings read from the environment; Pattern extraction and replay; Corrections lifted to the right level; Comment kinds that may stay; Comment pass with two roles; Migration close-out checklist; Refactoring steps against a behavior pin |
+| 6. Giving agents organizational knowledge | Draft a person's working rules; Skill metadata fields; Script conventions for agents; Run the trigger test; Run a blind benefit test; Technical writing standard; Machine-prose patterns |
+| 7. Delegating engineering work | Prompt by kind of task; Pitfalls in directing agents; Teach an explanation; Rebuild working context; Catch-up report; Parallel fan-out; Pause for a resume; Take over prior work; Checkout and cache cleanup; Diagnosis of a live symptom or an artifact; Bug fix from reproduction to proof; Metric improvement loop |
+| 8. Review, integration and release | Change description template; Blast-radius check; Adversarial review; Dismissal patterns for automated review comments; Landing a stack; Merge queue run; Reviewer evaluation method |
+| 9. Progressing toward autonomous engineering | Decision log format; Triage one report; Reproduce a reported symptom; Fix and verify a confirmed case; Verify a fix that already exists; Test a release build; Budgets, status words and follow-up rules; Install and safety-test a line |
+| 10. Improving the engineering system | The benchmark checklist |
 
-## From 2. Structure the codebase
+## From 2. Designing for change
 
 ### Feature folder layout
 
@@ -53,89 +53,86 @@ Could a caller pass a user ID where an order ID belongs? Check new or loosened t
 - Check values before asserting their types. Verify that validators actually inspect the value.
 - Use named arguments to prevent swaps. Hot paths may use positional arguments.
 
-## From 3. Guardrails and corrections
+## From 3. Making an existing codebase agent-ready
 
-### Worked example: settings read from the environment
+### Design an interface several ways
+*Used in 3. Making an existing codebase agent-ready.*
 
-Feature code keeps reading settings directly from the environment. Apply the correction ladder.
+Compare designs before adding a module, a port or more than two exports. Also compare them when the codebase lacks a precedent or a deepening pass calls for substantial restructuring.
 
-1. **L1 Structure.** Give one module exclusive access to the environment. Pass loaded settings to all other code.
-2. **L2 Types.** Declare the settings type so missing or misspelled fields fail compilation.
-3. **L3 Static checks.** Reject access elsewhere with this lint message. "Environment access is not allowed outside the settings module. Read the value from the loaded settings, and add the field to the settings type if it is missing."
-4. **L4 Tests and verification.** Test that the check rejects the last real commit that made this mistake.
-5. **L5 Skills and written rules.** Add none. Lint enforces the rule.
-6. **L6 Human review.** Reviewers can stop checking for this mistake.
+1. **Brief the decision maker.** Show the shared constraints, a rough code sketch labeled “illustration” and each dependency's category (in-process, local stand-in, remote but owned or true external). Choose sequential or parallel attempts based on the available time and budget.
+2. **Separate the attempts.** Use the same technical brief covering file paths, current coupling, dependency categories, what the interface will hide, architecture vocabulary and project domain terms. Use a different constraint per attempt and require each design to depart from the obvious choice.
+3. **Compare the proposals in prose.** Require three distinct proposals before choosing. Score depth, locality and boundary placement using a rubric withheld from designers. If proposals converge, sharpen the constraints and rerun. If they solve different problems, tighten the brief and rerun.
+4. **Present one design at a time.** Recommend one and explain why. Choose a base and incorporate at most two ideas from other designs, or combine compatible parts of two designs. Integrate each borrowed idea by hand so callers learn one model. Record rejected ideas and reasons.
+5. Write the caller-view example before implementing the chosen design.
 
-### Pattern extraction and replay
+See Reference B (M28) for the skill draft.
 
-**Pattern extraction**
+### Plan template for work spanning several changes
+*Used in 3. Making an existing codebase agent-ready.*
 
-1. Search review comments and reverts for faults that occurred in at least two changes and are visible in a diff.
-2. Try to disprove each proposed rule. Replay the original fault and a valid near miss. Reject a rule that misses the fault or flags valid code.
-3. Submit each surviving rule for human approval in its own change. Only a human owner merges guard changes.
+Use this plan when an owner agent lands changes in sequence and a person audits the evidence. For small work, such as an obvious edit in one or two files, say why you're skipping the plan and stop.
 
-**Replay**
+Resolve open questions with prototypes. Open the plan with the intended outcome, landing order and dependency graph. Show which changes branch independently from main, which must wait and which files each may touch.
 
-Run three independent bug finders on the change that caused the incident.
+Give each behavior change its own section and evidence.
 
-- If at least two find the fault, fix the review process. The fault was detectable.
-- If fewer than two find it and the diff is small, add the missing item to the diff-triggered incident checklist (see 6. Review and merge).
+| Box | Content |
+| --- | --- |
+| Depends on | Changes that must land first |
+| Files | Files this change edits |
+| Change | One behavior to implement |
+| Result | What an observer will see |
+| Verification | Applicable checks and reasons for omissions |
 
-### Corrections lifted to the right level
+Mark a change verified when the required checks pass on the intended revision. For each row, specify the evidence or explain why the risk does not apply. Honor stricter project policy.
 
-| Recurring problem | General rule | Level |
-|---|---|---|
-| Product code misuses a difficult API | Confine APIs that require judgment for safe use to the platform. Give product code a safer API (see 2. Structure the codebase) | L1 enforced by L3 |
-| Imports cross runtimes | Give each process or trust boundary a top-level folder. Fail the build on crossings (M14) | L1 enforced by L3 |
-| A timing workaround spreads | Fix the mismatch between the two designs that caused the workaround | L1 |
-| Readers miss a special runtime constraint | Name the constraint in the filename | L5 until a check exists |
-| Comments explain surprises and constraints | Change the code to remove surprises. Enforce constraints with checks | L3 |
+| Verification box | What to specify |
+| --- | --- |
+| Unit | Tests to run |
+| Live | Scenario on the real surface and a pass/fail condition |
+| Performance | Metric, probe, main-branch baseline measured first and numeric failure threshold |
 
-### Comment kinds that may stay
+**Interaction changes require human review before merge.** Return the plan's location, changes and dependencies, which changes require review and what remains unproven.
 
-Apply M22 to application source first. Keep legal and generated headers and approved M38 exception lines there. The broader list below applies elsewhere.
+### Design an auditable procedure
+*Used in 3. Making an existing codebase agent-ready.*
 
-- Legal or license headers
-- Explanations of behavior imposed by a dependency, platform or protocol you cannot change
-- Formatter directives and suppressions of faulty or style-only checks
-- Doc comments defining public interface contracts
-- Links to issues or standards that explain constraints
+Design a procedure when none fits a large migration, ambitious multi-part change, large unattended run or work someone will review on return.
 
-Never treat a correctness or safety suppression as an ordinary comment. Restore the check and flag the code it hid, or file the suppression as an exception.
+**Before starting**, define a runnable check that can disprove completion. Estimate units and effort, list blockers found during exploration and choose review gates and evidence. Require more gates and evidence for irreversible or wide-reaching steps and less for reversible low-stakes work. When unsure, increase rigor.
 
-### Comment pass with two roles
+Present scope, checks and tradeoffs before a long run. Proceed with reversible work without asking. Hold one human checkpoint for a run lasting several hours. Keep a decision log from the first step (see 9. Progressing toward autonomous engineering).
 
-1. **Independent reviewer agent.** Delete comments and flag symbols within scope. Never edit application code.
-2. **Main agent.** Audit the report against "Comment kinds that may stay". Reject the deletion of any comment whose kind is permitted for that file and restore the comment. Reject reports that change application code, exceed scope or misstate a reason. For a "do not remove" comment with little or no explanation, trace the symbol or its history before deciding. If still unclear, remove the comment or leave it deleted. Preserve required notices and confirmed exceptions.
-3. On rejection, name the failure and rerun the reviewer once. A second rejection fails the pass.
-4. As the main agent, fix trivial findings directly. Delete dead paths, drop unused parameters and call the real interface. For other findings, make the smallest in-scope fix at the cause. Remove every workaround the report names.
-5. Propose a check for each constraint comment. Build only approved checks. Delete the comment even if approval is missing and report the constraint as open.
-6. Report deletions, restorations, fixes and unenforced constraints.
+**Write the phases for review.**
 
-### Migration close-out checklist
+1. Split work into independently reviewable changes. Address the riskiest unknown first. Compare designs for hard-to-reverse decisions and every M28 trigger. Skip the comparison for mechanical changes with a fixed solution.
+2. Build the comparison harness and capture the unchanged baseline before editing. Show old and new values together for each check.
+3. Remove dead code first, then build shared support such as CI, tests and shared types. Put verification in place before features.
+4. Parallelize only across distinct boundaries. Avoid unnecessary splits and give each worker a separate checkout or branch.
 
-- Script bulk edits so reviewers can rerun them (see 8. Direct the work, "Script work that others need to repeat or verify").
-- After renames, search files for strings, prose and back-references the rename missed.
-- Update tests and rewrite rules for the new contract. Preserve the rules' intent.
-- Revert cleanup that fails to improve readability. Look for fewer layers and less hidden state.
+**Test each unit.** State a hypothesis, make the smallest change and measure progress against the finish condition on the real artifact. Revert unless the result improves.
 
-Close only after removing the old implementation, its dependency, the forked path, tests covering only the old path, the feature flag and every rule reference to the old pattern. Search documentation for remaining mentions. Keep the reference-count check at zero (M32).
+Assign a judge to each delegated unit. If a worker games a gate, reset its work and tighten its instructions. Fix a faulty gate in a separate change. Never bypass it.
 
-### Refactoring steps against a behavior pin
+**Check completion on the real product** even if the harness passes. Turn recurring corrections into checks (see 5. Engineering constraints). Report the procedure, level of rigor and rationale, log location, verified results and open issues.
 
-For refactors beyond local cleanup, keep behavior fixed throughout.
+### Design record fields
+*Used in 3. Making an existing codebase agent-ready.*
 
-1. Pin current behavior. If coverage is missing, write the pin before changing structure (see 5. Tests, formal checks and measurement).
-2. Identify the missing structure. Describe the module layout, types and call graph you would build today. The design must eliminate branches or invalid states without adding indirection.
-3. Remove dead code, one-caller wrappers, redundant validators and orphan references first.
-4. Reshape in small steps. Run the pin after each step and keep it passing. Migrate callers and remove the old interface together unless chapter 3’s staged migration or outside contract applies.
-5. Run the real artifact to prove equivalence. For larger changes, compare outputs, replay a recorded baseline or smoke-test the real surface (see 5. Tests, formal checks and measurement, and 4. Runtime verification).
-6. Revert unless readers have fewer layers to trace or less hidden state to remember.
-7. Commit removal first, then the reshape, then follow-on cleanup. Open the change.
+Put the structural change's design record (M27) in the change description. Do not add a repository document.
 
-Report the structural change, pin, equivalence evidence, changes in layers and hidden state, and what shipped or was reverted.
+A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, compare the chosen shape with a viable alternative. The current interface can be that alternative if appropriate. Use M28 if no alternative is apparent.
 
-## From 4. Runtime verification
+**Design record checklist**
+
+- Change kind and affected state owners
+- At least two shapes considered, the choice and why, except for a verified mechanical rename (M27)
+- Interface sketch matching actual exports
+- Dependency category for each new port
+- Approved behavior changes, if any
+
+## From 4. Making correctness observable
 
 ### Generate the verification skill
 
@@ -151,7 +148,7 @@ Answer these questions from the repository. Ask a person only about gaps.
 | What evidence can it capture? | Screenshots, terminal transcripts, response bodies, logs, exit codes and stored state |
 | Can two instances run side by side? | State any restriction in the skill |
 
-1. Write launch, health check, drive, evidence, cleanup and helpers (see "Build the skill from six parts" in 4. Runtime verification).
+1. Write launch, health check, drive, evidence, cleanup and helpers (see "Build the skill from six parts" in 4. Making correctness observable).
 2. Map the top three to five features.
 3. Register the product, surface and trigger conditions in metadata so the skill loads.
 4. Run the skill end to end repeatedly and under stress until intermittent failures stop (see “When can agents rely on the skill and tool?” in chapter 4).
@@ -236,7 +233,7 @@ Add these details wherever they apply.
 
 ### Control tool capability contract
 
-Keep the tool and tests in `tools/control-<app>/`. Declare capabilities before running. Use real interactions only, fail closed and give both builds identical inputs. Keep secrets out of evidence. Never change production (see "What must the control tool do?" in 4. Runtime verification).
+Keep the tool and tests in `tools/control-<app>/`. Declare capabilities before running. Use real interactions only, fail closed and give both builds identical inputs. Keep secrets out of evidence. Never change production (see "What must the control tool do?" in 4. Making correctness observable).
 
 | Capability | Required behavior |
 |---|---|
@@ -285,8 +282,6 @@ Call a feature unreachable only after reporting the exact prerequisite and route
 | Clean | Every feature reviewed in source and driven live, no worthwhile changes | No branch or change |
 | Changed | Completed coverage and proved corrections to the skill, tool or map | One draft for a human owner to merge |
 | Blocked | Incomplete coverage or no safe way to ship a proven fix | Ship nothing. Report the exact blocker |
-
-## From 5. Tests, formal checks and measurement
 
 ### Formal verification maintenance pass
 
@@ -384,23 +379,456 @@ The shortest path has 3 steps:
 
 **Hand-off.** Give the decision maker the chart and text. For each bug, include the rule, a plain-language description and the numbered path on one line. List model omissions and the command to regenerate the files.
 
-### The benchmark checklist
+## From 5. Engineering constraints
 
-Before trusting or reporting a performance comparison, regression, harness result or choice of libraries or settings, answer these questions with run evidence. Even a requested ballpark estimate requires checks 4 and 7.
+### Worked example: settings read from the environment
 
-| # | Question | How to check | How to interpret the result |
-| --- | --- | --- | --- |
-| 1 | What prevents twice the throughput? | Check CPU use, I/O waits and system-call counts. Profile separately from reported runs. Monitor the load generator too | If the generator saturates first, you measured its limit. The bottleneck can explain why a change had no effect |
-| 2 | Did both sides run as in production? | Match versions and data. Use optimized builds, production settings, batching, pools and realistic cache warmth | Unintended defaults turn this into a configuration comparison. A setting that limits performance needs tuning |
-| 3 | Is the gain physically possible? | Calculate limits from disk and network bandwidth, core count and time spent in the changed code | Impossible gains suggest caching, skipped work or a bug |
-| 4 | Did requests succeed? | Count failures, adding a counter if necessary. Verify output correctness | Fast rejections inflate throughput. Timeouts and retries add delay |
-| 5 | Does the gap repeat? | Alternate sides for at least five runs each. Report median and range | A gap smaller than run-to-run spread shows no measurable difference |
-| 6 | How much time can users save? | Pair each microbenchmark with the full user path at realistic sizes and concurrency. Report the component's share | Removing a 10% component yields at most about 11% speedup. A helper taking 1% of request time can save at most 1% |
-| 7 | Did the timed work run? | Confirm execution inside the timed region and use of the result | Lazy evaluation, discarded results or timeouts can leave work undone |
+Feature code keeps reading settings directly from the environment. Apply the correction ladder.
 
-A frozen harness that prints error and work counts supplies evidence for checks 4 and 7 on every run.
+1. **L1 Structure.** Give one module exclusive access to the environment. Pass loaded settings to all other code.
+2. **L2 Types.** Declare the settings type so missing or misspelled fields fail compilation.
+3. **L3 Static checks.** Reject access elsewhere with this lint message. "Environment access is not allowed outside the settings module. Read the value from the loaded settings, and add the field to the settings type if it is missing."
+4. **L4 Tests and verification.** Test that the check rejects the last real commit that made this mistake.
+5. **L5 Skills and written rules.** Add none. Lint enforces the rule.
+6. **L6 Human review.** Reviewers can stop checking for this mistake.
 
-## From 6. Review and merge
+### Pattern extraction and replay
+
+**Pattern extraction**
+
+1. Search review comments and reverts for faults that occurred in at least two changes and are visible in a diff.
+2. Try to disprove each proposed rule. Replay the original fault and a valid near miss. Reject a rule that misses the fault or flags valid code.
+3. Submit each surviving rule for human approval in its own change. Only a human owner merges guard changes.
+
+**Replay**
+
+Run three independent bug finders on the change that caused the incident.
+
+- If at least two find the fault, fix the review process. The fault was detectable.
+- If fewer than two find it and the diff is small, add the missing item to the diff-triggered incident checklist (see 8. Review, integration and release).
+
+### Corrections lifted to the right level
+
+| Recurring problem | General rule | Level |
+|---|---|---|
+| Product code misuses a difficult API | Confine APIs that require judgment for safe use to the platform. Give product code a safer API (see 2. Designing for change) | L1 enforced by L3 |
+| Imports cross runtimes | Give each process or trust boundary a top-level folder. Fail the build on crossings (M14) | L1 enforced by L3 |
+| A timing workaround spreads | Fix the mismatch between the two designs that caused the workaround | L1 |
+| Readers miss a special runtime constraint | Name the constraint in the filename | L5 until a check exists |
+| Comments explain surprises and constraints | Change the code to remove surprises. Enforce constraints with checks | L3 |
+
+### Comment kinds that may stay
+
+Apply M22 to application source first. Keep legal and generated headers and approved M38 exception lines there. The broader list below applies elsewhere.
+
+- Legal or license headers
+- Explanations of behavior imposed by a dependency, platform or protocol you cannot change
+- Formatter directives and suppressions of faulty or style-only checks
+- Doc comments defining public interface contracts
+- Links to issues or standards that explain constraints
+
+Never treat a correctness or safety suppression as an ordinary comment. Restore the check and flag the code it hid, or file the suppression as an exception.
+
+### Comment pass with two roles
+
+1. **Independent reviewer agent.** Delete comments and flag symbols within scope. Never edit application code.
+2. **Main agent.** Audit the report against "Comment kinds that may stay". Reject the deletion of any comment whose kind is permitted for that file and restore the comment. Reject reports that change application code, exceed scope or misstate a reason. For a "do not remove" comment with little or no explanation, trace the symbol or its history before deciding. If still unclear, remove the comment or leave it deleted. Preserve required notices and confirmed exceptions.
+3. On rejection, name the failure and rerun the reviewer once. A second rejection fails the pass.
+4. As the main agent, fix trivial findings directly. Delete dead paths, drop unused parameters and call the real interface. For other findings, make the smallest in-scope fix at the cause. Remove every workaround the report names.
+5. Propose a check for each constraint comment. Build only approved checks. Delete the comment even if approval is missing and report the constraint as open.
+6. Report deletions, restorations, fixes and unenforced constraints.
+
+### Migration close-out checklist
+
+- Script bulk edits so reviewers can rerun them (see 7. Delegating engineering work, "Script work that others need to repeat or verify").
+- After renames, search files for strings, prose and back-references the rename missed.
+- Update tests and rewrite rules for the new contract. Preserve the rules' intent.
+- Revert cleanup that fails to improve readability. Look for fewer layers and less hidden state.
+
+Close only after removing the old implementation, its dependency, the forked path, tests covering only the old path, the feature flag and every rule reference to the old pattern. Search documentation for remaining mentions. Keep the reference-count check at zero (M32).
+
+### Refactoring steps against a behavior pin
+
+For refactors beyond local cleanup, keep behavior fixed throughout.
+
+1. Pin current behavior. If coverage is missing, write the pin before changing structure (see 4. Making correctness observable).
+2. Identify the missing structure. Describe the module layout, types and call graph you would build today. The design must eliminate branches or invalid states without adding indirection.
+3. Remove dead code, one-caller wrappers, redundant validators and orphan references first.
+4. Reshape in small steps. Run the pin after each step and keep it passing. Migrate callers and remove the old interface together unless chapter 5’s staged migration or outside contract applies.
+5. Run the real artifact to prove equivalence. For larger changes, compare outputs, replay a recorded baseline or smoke-test the real surface (see 10. Improving the engineering system, and 4. Making correctness observable).
+6. Revert unless readers have fewer layers to trace or less hidden state to remember.
+7. Commit removal first, then the reshape, then follow-on cleanup. Open the change.
+
+Report the structural change, pin, equivalence evidence, changes in layers and hidden state, and what shipped or was reverted.
+
+## From 6. Giving agents organizational knowledge
+
+### Draft a person's working rules
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Draft or update the rules when the current file is missing or fails to capture how the user works.
+
+1. **Check the current rules.** If a file exists, review only history since its last edit. Keep every section the new evidence leaves unchallenged.
+2. **Review recent transcripts in this workspace only.** Divide them into periods and review the periods in parallel. Try three periods covering the last two to four weeks.
+3. **Compare periods.** Treat patterns in at least two periods as high confidence. Drop single-period patterns unless the user confirms them. Omit one-off preferences contradicted elsewhere.
+4. **Ask the user.** Begin broadly, then follow up on selected topics. Try one or two questions per round with four to six choices each. Finish with one open question.
+5. **Draft and revise with the user.** Group specific departures from agent defaults by topic. Write brief commands that refer to "the user" instead of naming them. Skip empty sections and generic advice like "Communicate clearly".
+6. **Submit the file as a separate guard change.** Never push it directly. A human owner must merge it.
+
+| Topic | Evidence to look for |
+| --- | --- |
+| Responses | Length, tone, format, requests to simplify |
+| Delegation | Agent assignments, model choice, parallel work |
+| Verification | What counts as done, unit tests versus live reproduction |
+| Code and prose | Style, named rules, linters and formatters |
+| Workflow | Checkouts, commits, changes, review tools |
+| Rule maintenance | Mid-task corrections, proposals for new rules |
+
+### Skill metadata fields
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Check the metadata block at the top of `SKILL.md`.
+
+| Field | Required | Constraints |
+| --- | --- | --- |
+| `name` | Yes | Match the folder name exactly. Use 1 to 64 lowercase letters, digits or hyphens. No leading, trailing or consecutive hyphens |
+| `description` | Yes | In 1 to 1,024 characters, say what the skill does and when to use it. Quote the value (see "Validate every skill in CI") |
+| `license` | No | License name or bundled license filename |
+| `compatibility` | No | Up to 500 characters. Omit unless the skill requires a specific environment |
+| `metadata` | No | Text keys and values for details outside the defined fields |
+| `allowed-tools` | No | List of pre-approved tools. Experimental. Harness support varies |
+
+If the skill must load only when a person or another skill calls it, enable explicit invocation wherever the harness supports it. The setting sits outside these fields.
+
+### Script conventions for agents
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Apply these conventions to every script a skill calls and to the control tool in 4. Making correctness observable.
+
+| Operation | What the script must do |
+| --- | --- |
+| Change state | Offer a dry-run flag for every stateful or destructive operation. Require an explicit flag to perform any destructive action |
+| Retry | Make operations safe to repeat. For example, prefer "create if absent" to "create or fail" |
+| Read input | Accept flags, environment variables or standard input. Never prompt. A prompt hangs a non-interactive shell |
+| Validate input | Limit inputs to a closed set of values. Reject ambiguous input with a clear error. Never guess |
+| Explain usage | Keep help short. The agent reads it into context |
+| Return results | Write structured data to standard output and diagnostics to standard error |
+| Limit output | Default to a summary. Offer paging or file output to avoid truncation by the harness |
+| Report errors | State what failed, what the script expected and what to try next. Document distinct exit codes for failures such as missing files and bad arguments |
+
+### Run the trigger test
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Run this test after writing or changing a skill description or when a rule fails to load as expected. All numbers are suggested starting values.
+
+1. **Write about 20 realistic requests.** Half should trigger the skill. Vary tone, length and how directly they ask. Include standalone tasks and steps buried in larger requests. For the other half, use the same vocabulary for tasks that need something else.
+2. **Reserve 40% of requests.** Use only failures in the other 60% to revise the description. Use the reserved set to check whether revisions generalize.
+3. **Run each request three times per version.** Record how often the skill loads. A positive passes above 50%. A negative passes below 50%.
+4. **Adjust the scope and rerun.** Broaden the description for missed positives. Narrow it for false triggers. Avoid copying keywords from failed requests. About five rounds usually suffice. If scores stall, check the requests first.
+5. **Choose the highest-scoring version on the reserved set.** Confirm with 5 to 10 fresh requests.
+
+### Run a blind benefit test
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Does the new or revised skill or rule improve results enough to justify its cost? Choose the level of testing from the table under "Choose the tests the change needs".
+
+**Prepare the cases and rubric**
+
+1. Name the version and define success. Write two or three cases and store them in the skill's folder. Include a realistic request, a plain description of success and any input files for each case.
+2. Freeze checks, exclusions and the threshold for adopting the change. For judgment calls, give the judge three to six criteria. Hide the rubric and scoring checks from candidates. Include one unrelated task if the skill might activate too often.
+3. Write one ordinary prompt per case. State only the user's goal.
+
+**Keep each candidate unaware of the test**
+
+Give each agent run a separate folder and clean context. Include the project skeleton and rules the agent would normally read. Exclude context from skill development and other runs.
+
+- Choose folder names and labels a user might pick. Exclude evaluation terms from everything visible, including filenames and prompts. Examples include "eval", "test", "judge", "experiment", "rubric", "score", "compare", "benchmark" and "candidate".
+- Never mention other candidates. Asking which files or rules the agent used changes its behavior. Ask only for general design notes.
+
+**Run and score each case**
+
+1. For each eligible model, compare the same task with and without the change. Use the previous version as the control for a revision. Record time and tokens. Respect the project’s model and spending limits. Record any coverage gaps.
+2. Use pilot outputs to refine assertions, then run fresh scored cases. If chance could change the decision, repeat each task and configuration independently. Apply chapter 10’s minimum of five runs per option for measured comparisons.
+3. Score each check pass or fail and quote the evidence. Automate mechanical checks. Inspect each trace. Did the agent open the right version? Did it see other candidates or grading data? Report all assigned runs, including dropouts, before any filtered result. Repeat contaminated comparisons.
+4. For subjective criteria, use an independent judge. Prefer a different model family where available. Use neutral labels. Score paired outputs in both orders. Count a reversed preference as a tie and check whether the judge simply favors longer answers.
+5. Read each output. Compare any coordinator scores with the judge’s scores. For disagreements, check the rubric for ambiguity, then examine both graders for bias. Have a person record specific feedback per case, even when both versions pass every assertion.
+
+**Decide whether to promote the change**
+
+Compare pass rates, time and tokens by model and configuration. Check individual results for patterns that averages hide.
+
+| Result | Action |
+| --- | --- |
+| Both configurations pass an assertion | Keep it if it guards against regressions. It cannot establish that the new version helped. |
+| Both fail an assertion | Check the task and grader. If both are valid, record a shared failure. Change a faulty test only between comparisons and rerun both versions. |
+| Only the candidate passes | Identify the instruction responsible |
+| Only the control passes | Record a regression and check the rejection criteria before adopting the change. |
+| The same case sometimes fails | Clarify ambiguous instructions or add an example |
+| One case takes much longer | Check its trace for the delay |
+
+Use failed checks, feedback and traces to revise the instructions. When several edits ship together, remove one at a time to find which helped. Confirm the result on held-out cases. If neither version wins reliably, keep the simpler one.
+
+Report the version, rubric, notes per candidate and judge's scores. Summarize the findings and recommend whether to promote the change.
+
+### Technical writing standard
+
+*Used in 6. Giving agents organizational knowledge.*
+
+Apply this standard when writing or reviewing documents. For change descriptions and commit messages, skip only Part 1. Interface strings follow the product's copy rules.
+
+**Words**
+
+- Shorten "in order to" to "to". Replace "utilize" and "leverage" with "use", "serves as" with "is" and "boasts" with "has".
+- Give exact symbol, file, flag and command names. Explain named patterns on first use.
+- Replace "schema changes can cause issues" with "a column rename fails the build". Give the number. Cut adverbs or strengthen the verb.
+- If a rule makes the sentence worse, rewrite it another way or leave it alone.
+
+**Part 1. Pick the mode first.**
+
+Choose one mode per document. If readers need two modes, write two linked documents.
+
+| Mode | What does the reader need? | What to include |
+| --- | --- | --- |
+| Tutorial | Learn by doing | Name what the learner will build. Give each step a visible result and describe what to expect. Limit explanations to one clause and a link |
+| How-to | Complete a task | Name the guide after the task. Assume competence. Give only actions, with branches as needed |
+| Reference | Look up facts | Mirror the subject's structure. Give complete, precise, neutral descriptions |
+| Explanation | Understand a decision or topic | Cover one topic's history, decisions, constraints and alternatives. Only this mode allows opinions |
+
+**Part 2. Write sentences to the reader.**
+
+- Address the reader as "you" in the present tense. Give direct commands. Cover the common case first.
+- Use sentence case headings that state the point. Use one top-level heading and skip no levels. Name link destinations in the link text.
+- Introduce lists with complete sentences. Number sequences and use bullets elsewhere. Keep items parallel.
+- Cut announcements of what comes next. Vary consecutive sentence openings.
+- Avoid buzzwords, idioms, colloquialisms, Latin abbreviations and figurative language. Never use "simply", "easy" or "quickly" in a procedure.
+
+**Part 3. Make statements load one at a time.**
+
+- Give one instruction or thought per sentence. Put conditions and warnings before the action.
+- Vary sentence length. Split instructions over about 20 words and other sentences over about 25. Keep a longer sentence if it conveys one idea more clearly.
+- Use one name per thing and one verb per action. Repeat them consistently. Give each word one meaning.
+
+**Part 4. Leave no sentence open to two readings.**
+
+- Put "only" and "not" beside the words they modify. Give "this" and "which" a specific noun to refer to.
+- Keep verbs, articles and connecting words like "that". Repeat articles where needed to clarify which items "and" or "or" joins.
+- Spell out arrows and abbreviations. Avoid slashes. Use full stops in place of semicolons and long dashes. Put only complete grammatical units in brackets. Reserve colons for lists and examples.
+
+**In the repository**
+
+Verify counts and file trees against the commit that lands the text. Include the command that regenerates each count or tree.
+
+### Machine-prose patterns
+
+*Used in 6. Giving agents organizational knowledge.*
+
+First name the actor, replace vague wording and put the main point up front. Then check claims and structure in documents, change descriptions, commit messages, log rows and agent replies.
+
+| Check | Edit |
+| --- | --- |
+| Claims | Name the source or delete the claim. Describe what happens and give the mechanism or number. Allow at most one hedge per claim |
+| Specificity | Cut sentences that fit another project's documents unchanged. Replace generic conclusions with specific facts or plans |
+| Structure | Drop trailing "-ing" phrases that add no fact. State the point directly in place of "not just this, but that". Avoid forced groups of three. Use "from this to that" only for endpoints on a real scale |
+
+Apply house style only where the project adopts it. Never count these edits as clarity fixes.
+
+| House style | Edit |
+| --- | --- |
+| Words | Cut stock language such as "crucial", "delve", "landscape", "pivotal" and "showcase". Replace abstract metaphor nouns, aphorisms and personified code wherever literal wording exists |
+| Punctuation | Use straight quotation marks. Avoid dashes as sentence punctuation. Do not substitute brackets |
+| Formatting | Avoid blanket bolding of proper nouns and acronyms. Bold a lead-in only if it adds detail. Omit decorative emoji |
+| Conversation | Answer directly. Cut chat phrases, offers of further help and opening praise or agreement |
+
+## From 7. Delegating engineering work
+
+### Prompt by kind of task
+*Used in 7. Delegating engineering work.*
+
+| Task | Put in the prompt | What the procedure requires |
+| --- | --- | --- |
+| Bug | Symptom and "reproduce first" | Reproduce before fixing |
+| Feature | Desired behavior and what must stay unchanged | Name the data shape before implementing |
+| Refactor | "Zero behavior change" and "record the current output first" | Test existing behavior before restructuring |
+| Performance | Measurement on a named fixture | Profile before optimizing |
+| Metric push | Metric, target and minimum attempts | Test one hypothesis at a time on a frozen measurement harness |
+| Diagnosis only | Capture or live symptom and "no fix yet" | Map the diagnosis to source lines |
+
+### Pitfalls in directing agents
+*Used in 7. Delegating engineering work.*
+
+See 7. Delegating engineering work if you listed rules or steps to apply, left the finish condition vague, led with a theory of the cause, claimed success from a green build, ran parallel agents in one checkout or used competing attempts for coverage.
+
+| Pitfall | What goes wrong | How to correct it |
+| --- | --- | --- |
+| Taking the first design | One attempt locks in one approach | Request prototypes or an interface sketch (3. Making an existing codebase agent-ready) |
+| Polishing an abstract plan | Reviewers speculate about risks | Prototype open questions, then review working code (3. Making an existing codebase agent-ready) |
+| Automating before verification works | Unchecked changes accumulate | Get the verification skill working first (4. Making correctness observable) |
+| Trusting an unvetted number | Warm caches or skipped paths mimic speedups | Apply the benchmark checklist (10. Improving the engineering system) |
+| Repeating manual corrections | Chat fixes last one run | Prevent recurrence in the repository (5. Engineering constraints) |
+| Accepting every review comment | Unsupported findings slip through | Rerun each finding's command. Keep confirmed findings and record what you dropped and why (8. Review, integration and release) |
+| Writing rules or skills freehand | Authors skip validation and review | Follow all four authoring steps (6. Giving agents organizational knowledge) |
+| Editing a faulty rule mid-task | Reviewers cannot evaluate the edit separately | Keep working and fix the rule in its own change (6. Giving agents organizational knowledge) |
+
+### Teach an explanation
+*Used in 7. Delegating engineering work.*
+
+1. Infer the person's goal and prior knowledge from the conversation. Pick a few points to teach. Never quiz them.
+2. Read the code and support each claim with evidence. Reuse explanations of mechanics and history. Preserve historical caveats exactly as written.
+3. Define the concept plainly. Use the person's case to show the problem it solves, how it works, why the design fits and where edge cases arise.
+4. For three or more moving parts, draw a sequence of diagrams. Redraw the previous diagram with one part added each time.
+5. Offer to go deeper or move on. Skip announcements about difficulty or importance.
+
+Explain the mechanism directly. Omit work reports, previews, metaphors and inventories of functions and constants. Use one name per concept. Aim to explain a technique such as list virtualization in two sentences.
+
+### Rebuild working context
+*Used in 7. Delegating engineering work.*
+
+1. State the time window, topic and workspace before searching. Cover “all” in full. For “recent,” consider seven days.
+2. Sort candidate chats by actual modification time. Have low-cost parallel readers search by topic and read only the relevant passages in matching chats. Each reader returns the topic, user's goal, decisions, open threads, difficulties, corrections and artifacts. Keep raw transcripts with the readers, out of the main thread.
+3. If the request or history names a feature, file, subsystem or bug, assign one investigator per source across source control, issue tracker, team channels and error tracking. Ask what stands today, what failed to hold and what users still report. Record empty results too.
+4. Check the live state of every change, branch and ticket found. Remove private context before publishing anything.
+
+| Brief section | Content |
+| --- | --- |
+| Capsule | Up to five bullets on the work and current state |
+| Threads | One line each with exactly one status — merged, open change, in flight on a branch, verified but uncommitted, reverted, or planned and not started |
+| Problems | Up to five recurring problems, including repeated user reports and fixes that shipped and were reverted |
+| Next move | The single most useful next action |
+
+### Catch-up report
+*Used in 7. Delegating engineering work.*
+
+**Change nothing while reporting.** Check every change, build run and agent mentioned in the conversation. Verify each number against its source.
+
+Open with one sentence saying what needs the person's attention or that nothing does. Give each request a self-contained bullet with its outcome and status (done, running, failed or unchecked). Describe the effect in plain language, such as "the tests pass". Omit internal labels, identifiers, paths and counts unless needed to act. Never mark work done while it awaits the person.
+
+List only decisions the person must make, riskiest first. Include all five fields for each.
+
+| Field | Content |
+| --- | --- |
+| The call | What to merge, approve or choose |
+| Your pick | Recommendation, prerequisites and irreversible effects |
+| What it changes | Effect on users |
+| Evidence | Facts supporting the recommendation. Mark missing facts "unknown" |
+| Risk | State even low risks. Give each option's gain and cost |
+
+Aim for under 100 words on outcomes and about 30 per decision. Keep every decision and enough detail to act without following links, even if you exceed those targets.
+
+Draw only when a visual explains more clearly than sentences. Aim for at most six boxes of eight words each. Never turn a status list into a picture, invent numbers or draw or generate a screen nobody captured.
+
+### Parallel fan-out
+*Used in 7. Delegating engineering work.*
+
+Split the work into slices for coverage, run a race on one brief for independent attempts, or do both. Before launching a race, declare how you'll choose (first to pass, rank all or best of the set).
+
+1. Define the finish condition and final report. Give each worker a self-contained brief with goal, scope, exact slice or race assignment, verification steps and reporting requirements.
+2. Launch everyone together, each on a separate machine or checkout. Give each writer a separate output location.
+3. Require evidence and a verdict of pass, fail or inconclusive. Unfinished work counts as inconclusive and needs a reason. Require a report of every provable defect, even after the first failure.
+
+| Assignment | Include in both brief and result |
+| --- | --- |
+| Verify or measure commits | Exact commits |
+| Measure | Method, including sample count, definition of one sample and order |
+
+Discard results missing required commits or method. Respawn that worker once. Record a gap on a second miss. Continue after dropouts and note them. Never count a gap as a pass.
+
+Coverage requires a result for every required slice. Apply the declared rule to races. Return one report with a result table, one line per issue, gaps, dropouts and any race rule. Omit raw worker output.
+
+### Pause for a resume
+*Used in 7. Delegating engineering work.*
+
+**Pause only when told.** Leave enough on disk for an agent with no memory to resume.
+
+1. Finish or back out the current atomic step. Start nothing new. Cancel running delegates.
+2. Take no irreversible action to pause. Open no change. Push nothing unless a change was already open.
+3. Commit pending edits in one clearly marked work-in-progress commit. If the tree is broken, say so in one line of the commit body.
+4. Write a resume note outside the conversation covering intent, work in progress, verified results, current state, next steps, key files and traps. Link any decision log without copying it.
+5. Send a pause update covering where the loop stopped, what's on disk, what remains only in context, commits made, whether the tree is clean and the first action on resume. Save the final report for completion.
+
+### Take over prior work
+*Used in 7. Delegating engineering work.*
+
+1. Stay within this workspace. Never search transcripts from other projects. Find the local transcript, remote agent's record or pushed branch. Read the overview and last messages, then scan backward for decisions.
+2. Identify the branch, checkout, landed work, open tasks and decisions. Name the first unfinished step. Skip completed work and do not rerun the prior reproduction.
+3. Decide whether to continue, deliver a finished recommendation, ratify or override a conclusion, or document a failed run.
+4. Verify each inherited claim against the original goal on the real artifact, even when the prior agent reported "passing".
+5. Report where the agent stopped, what you inherited or redid, where you resumed and the outcome.
+
+### Checkout and cache cleanup
+*Used in 7. Delegating engineering work.*
+
+**Remove a clean, merged, unused checkout without asking. Pause cleanup for any checkout in use or with uncommitted work.**
+
+1. Record free space. Script the audit using paths from version control. Never type checkout paths by hand. Record size, age, merge state, uncommitted work, change state and newest conversation touching each checkout.
+2. Check every proposed removal against pinned and active conversations. Those records override the script. Background agents may use sibling checkouts with no visible mention.
+3. If use is uncertain, have delegates read the transcripts and identify ongoing conversations and every checkout they touch. Confirm that nobody uses the checkout before deleting it.
+4. Pause before irreversible loss. Show the diff for tracked uncommitted edits and get a decision. You may remove untracked scratch files after naming them. A branch can restore a clean checkout, but cannot restore uncommitted work.
+5. Remove only confirmed checkouts. Measure free space again and relist checkouts. Clear only caches the user hasn't asked to keep.
+6. Report space before and after, removals and one reason per item retained.
+
+### Diagnosis of a live symptom or an artifact
+*Used in 7. Delegating engineering work.*
+
+Return a cited diagnosis **without a fix**. Have a separate agent parse large artifacts and return only the reduced finding.
+
+**If the symptom is live**
+
+1. Capture evidence where the symptom appears in the running product. Take a processor profile for a busy process, a memory snapshot for a leak or a trace for a visual glitch.
+2. Isolate the hot-path function, reference chain retaining the leaked object or loop firing without input.
+3. Test the mechanism cheaply by injecting instrumentation into the running process or patching live code without reloading.
+4. Cite the file, symbol and line that allocates or schedules the work.
+
+**If you already have a capture**
+
+1. Keep the dataset fixed. Never repeat the capture. Load it into a small database with one row per sample, frame or node.
+2. For slowness, query frames by time spent and follow the hot path. For a leak, trace references to a root. For a hang, identify the stuck thread and its wait reason.
+3. Resolve frames to source using the artifact's symbols. If symbols are missing, say so. An unmapped frame cannot establish a diagnosis.
+4. Confirm against paired before-and-after captures when available. Otherwise label the finding as the strongest hypothesis the artifact supports.
+
+### Bug fix from reproduction to proof
+*Used in 7. Delegating engineering work.*
+
+**Reproduce every reported bug before fixing it.** After two failed fixes sharing a premise, test that premise. **If the same check fails unexpectedly three times on one task, stop and involve a person.**
+
+1. Drive the real product through its control tool on the reported surface (see 4. Making correctness observable). If needed, synthesize the trigger, narrow the conditions or instrument the code until the bug fires. Save the failing output. Ask a person to reproduce only after exhausting the tool and explaining why it cannot reach the target.
+2. List possible causes from a subsystem trace and change history. Each time, choose the check that eliminates the most remaining candidates. Log unclear state and read the output as the code runs.
+3. Confirm the cause at runtime. Sketch a design if the fix crosses a function boundary. If a test is cheap, write it and confirm it fails. Apply the smallest fix the evidence supports.
+4. Run the original reproduction on the same surface. It must pass. Flag inconclusive results and checks on another surface. Neither counts as a pass. Unit tests establish only branch behavior.
+5. Run the regression test and all required checks. Submit the test and fix together once they pass.
+6. Report the bug, root cause, fix and verification. Paste both reproduction outputs verbatim, failure first.
+
+### Metric improvement loop
+*Used in 7. Delegating engineering work.*
+
+**Choose a workload that reproduces the complaint.** Identify factors such as data size, history, state and concurrency. If no case reproduces it, fix the reproduction before choosing a metric.
+
+1. Define one metric, the desired direction and a stop predicate requiring both a target and a minimum attempt count. Suggested thresholds are at least 50% improvement over baseline and at least 10 iterations.
+2. Build one repeatable command that prints the error count, the work count and the median across enough runs to distinguish signal from noise. Compare contrasting workloads. The target must show the symptom and easier cases must differ as expected. Otherwise change the workload or metric.
+3. Vet and freeze the harness. Record the baseline and a passing regression gate (tests that must keep passing) before editing.
+
+**Test one hypothesis per attempt.** Read the decision log before each attempt and add one row per attempt (see 9. Progressing toward autonomous engineering for format and location).
+
+| Field | Record |
+| --- | --- |
+| Phase | Attempt ID |
+| Decision | Hypothesis and change |
+| Evidence | Link or path to the measurement artifact |
+| Result | Before and after values, difference and decision to keep or revert |
+
+Name the mechanism. "Defer this off the startup path because it blocks first paint" qualifies. "Try caching something" does not. For several independent hypotheses, assign each to a parallel worker in its own checkout.
+
+Measure before and after with the frozen harness and run the gate. Keep improvements beyond noise only if the gate passes and behavior stays correct. Also keep a simplification if it preserves correctness and leaves the metric no worse. Revert everything else in full. Commit each accepted fix separately, staging only changed files.
+
+**After several consecutive rejections**, switch categories, combine near-misses, reread the source or try a more radical change. Stop when the predicate holds or remaining ideas cost more than they're worth. Never relax the predicate or quit early with cheap hypotheses untried. Say if you're stuck.
+
+Report the metric, target, baseline, final value, percentage change, counts kept and reverted, one line per accepted fix, log path and best untried idea.
+
+## From 8. Review, integration and release
 
 ### Change description template
 
@@ -465,7 +893,7 @@ Report intent and each verified finding with its title, command, actual and expe
 
 ### Dismissal patterns for automated review comments
 
-Never auto-dismiss classes protected by 6. Review and merge. Otherwise, dismiss only when every skip condition holds and no exception applies.
+Never auto-dismiss classes protected by 8. Review, integration and release. Otherwise, dismiss only when every skip condition holds and no exception applies.
 
 | Pattern | Skip when | Do not skip when |
 | --- | --- | --- |
@@ -498,7 +926,7 @@ Land one change at a time from the bottom of the stack.
 
 1. Assign each change one verifier other than its author. Each verifier runs the change as a user would and posts pass, fail or inconclusive.
 2. From the lowest unmerged change, count consecutive passes. The run ends before the first missing, failed or inconclusive verdict.
-3. Compare each passing patch at its verified commit with the current head. Follow "Decide whether an old verdict survives a new patch" in 6. Review and merge.
+3. Compare each passing patch at its verified commit with the current head. Follow "Decide whether an old verdict survives a new patch" in 8. Review, integration and release.
 4. Merge the lowest unmerged change only if its verdict still holds. Read the merge back to confirm it reached the main branch.
 5. Retarget the next change to the main branch and move its patch onto the merge result. Merge only once checks pass and the verdict survives comparison. Confirm each merge.
 6. Stop at the first unverified change. Extending the run requires new verdicts and a new pass.
@@ -509,12 +937,12 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 
 ### Merge queue run
 
-**Before starting.** For a merge run, obtain a person's permission to merge. That permission covers only the listed items. Apply every merge condition in 6. Review and merge to each change. A verify-only queue stops at verified and green.
+**Before starting.** For a merge run, obtain a person's permission to merge. That permission covers only the listed items. Apply every merge condition in 8. Review, integration and release to each change. A verify-only queue stops at verified and green.
 
 **Owner steps.** Assign one owner agent per change from build through merge.
 
 1. Open the change early as not ready so CI and automated reviewers can run. Request neither review nor verdict yet.
-2. Finish diff cleanup before full verification. Follow step 3 of "Assemble the change in a fixed order" in 6. Review and merge.
+2. Finish diff cleanup before full verification. Follow step 3 of "Assemble the change in a fixed order" in 8. Review, integration and release.
 3. Rebase onto the current main branch. Report the code-ready head to the coordinator.
 4. Run repository checks for touched paths on the committed head before pushing it. Repeat before each later push that needs a verifier.
 5. Verify the real artifact, get all checks green and report merge-ready with evidence for each check.
@@ -524,7 +952,7 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 
 **Assume the machine dies.**
 
-- Push early and open a decision log in the coordinator's store using the format in 10. Automation. Push each finished unit before starting another.
+- Push early and open a decision log in the coordinator's store using the format in 9. Progressing toward autonomous engineering. Push each finished unit before starting another.
 - Whoever starts an agent records its ID, state and "stuck after" runtime based on past runs of similar agents.
 - Force-push only your own branch, and only while it still points to the commit you last pushed or took over. If you discover someone else's push, stop and report.
 
@@ -539,7 +967,7 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 | A caller or dependency of the patch | Run the patch's checks on the merge result. Merge on a pass |
 | Nothing affecting the patch | Merge |
 
-**Flaky failures.** Only in a merge queue, a failure unrelated to the change may get one fresh build to unblock that merge. Report the failure immediately. Restore reliable coverage under 5. Tests, formal checks and measurement. Never retry a test elsewhere to get a pass.
+**Flaky failures.** Only in a merge queue, a failure unrelated to the change may get one fresh build to unblock that merge. Report the failure immediately. Restore reliable coverage under 4. Making correctness observable. Never retry a test elsewhere to get a pass.
 
 **Coordinator duties.**
 
@@ -547,14 +975,14 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 - Each time, reread this procedure on the main branch. Correct deviations such as unreported heads or unrecorded agents. Judge progress by observable actions, ignoring status claims.
 - Answer agents waiting on you or the person. Replace any other agent immediately if it errors, cannot start a turn, makes no progress past its "stuck after" runtime or has neither pushed nor logged by the first audit.
 - Update the person only when an audit changes something for them.
-- On stop, follow 10. Automation. Every owner stops writing, reports its position and keeps its brief until the person releases it.
+- On stop, follow 9. Progressing toward autonomous engineering. Every owner stops writing, reports its position and keeps its brief until the person releases it.
 
 **Verify-only variant.** Follow the queue procedure with these changes.
 
 1. Include the no-merge rule in every recurring prompt.
 2. Branch from the main branch unless a change builds on another.
 3. Rebase the bottom of a stack onto the main branch and each higher change onto its parent branch. Restack everything above any new head.
-4. Keep earlier verdicts as history. Apply chapter 6 after each restack. A rebase requires fresh verification at the new head even when the patch text is unchanged.
+4. Keep earlier verdicts as history. Apply chapter 8 after each restack. A rebase requires fresh verification at the new head even when the patch text is unchanged.
 5. Stop when each current head is verified and green. Hand the person each change and its verdict. Nobody pushes after handoff without that person's go-ahead.
 
 ### Reviewer evaluation method
@@ -570,457 +998,11 @@ Evaluate every change to a review skill, checklist or guidance before shipping (
 
 See M40 in Reference A for the full specification.
 
-## From 7. Design and plan
-
-### Design an interface several ways
-*Used in 7. Design and plan.*
-
-Compare designs before adding a module, a port or more than two exports. Also compare them when the codebase lacks a precedent or a deepening pass calls for substantial restructuring.
-
-1. **Brief the decision maker.** Show the shared constraints, a rough code sketch labeled “illustration” and each dependency's category (in-process, local stand-in, remote but owned or true external). Choose sequential or parallel attempts based on the available time and budget.
-2. **Separate the attempts.** Use the same technical brief covering file paths, current coupling, dependency categories, what the interface will hide, architecture vocabulary and project domain terms. Use a different constraint per attempt and require each design to depart from the obvious choice.
-3. **Compare the proposals in prose.** Require three distinct proposals before choosing. Score depth, locality and boundary placement using a rubric withheld from designers. If proposals converge, sharpen the constraints and rerun. If they solve different problems, tighten the brief and rerun.
-4. **Present one design at a time.** Recommend one and explain why. Choose a base and incorporate at most two ideas from other designs, or combine compatible parts of two designs. Integrate each borrowed idea by hand so callers learn one model. Record rejected ideas and reasons.
-5. Write the caller-view example before implementing the chosen design.
-
-See Reference B (M28) for the skill draft.
-
-### Plan template for work spanning several changes
-*Used in 7. Design and plan.*
-
-Use this plan when an owner agent lands changes in sequence and a person audits the evidence. For small work, such as an obvious edit in one or two files, say why you're skipping the plan and stop.
-
-Resolve open questions with prototypes. Open the plan with the intended outcome, landing order and dependency graph. Show which changes branch independently from main, which must wait and which files each may touch.
-
-Give each behavior change its own section and evidence.
-
-| Box | Content |
-| --- | --- |
-| Depends on | Changes that must land first |
-| Files | Files this change edits |
-| Change | One behavior to implement |
-| Result | What an observer will see |
-| Verification | Applicable checks and reasons for omissions |
-
-Mark a change verified when the required checks pass on the intended revision. For each row, specify the evidence or explain why the risk does not apply. Honor stricter project policy.
-
-| Verification box | What to specify |
-| --- | --- |
-| Unit | Tests to run |
-| Live | Scenario on the real surface and a pass/fail condition |
-| Performance | Metric, probe, main-branch baseline measured first and numeric failure threshold |
-
-**Interaction changes require human review before merge.** Return the plan's location, changes and dependencies, which changes require review and what remains unproven.
-
-### Design an auditable procedure
-*Used in 7. Design and plan.*
-
-Design a procedure when none fits a large migration, ambitious multi-part change, large unattended run or work someone will review on return.
-
-**Before starting**, define a runnable check that can disprove completion. Estimate units and effort, list blockers found during exploration and choose review gates and evidence. Require more gates and evidence for irreversible or wide-reaching steps and less for reversible low-stakes work. When unsure, increase rigor.
-
-Present scope, checks and tradeoffs before a long run. Proceed with reversible work without asking. Hold one human checkpoint for a run lasting several hours. Keep a decision log from the first step (see 10. Automation).
-
-**Write the phases for review.**
-
-1. Split work into independently reviewable changes. Address the riskiest unknown first. Compare designs for hard-to-reverse decisions and every M28 trigger. Skip the comparison for mechanical changes with a fixed solution.
-2. Build the comparison harness and capture the unchanged baseline before editing. Show old and new values together for each check.
-3. Remove dead code first, then build shared support such as CI, tests and shared types. Put verification in place before features.
-4. Parallelize only across distinct boundaries. Avoid unnecessary splits and give each worker a separate checkout or branch.
-
-**Test each unit.** State a hypothesis, make the smallest change and measure progress against the finish condition on the real artifact. Revert unless the result improves.
-
-Assign a judge to each delegated unit. If a worker games a gate, reset its work and tighten its instructions. Fix a faulty gate in a separate change. Never bypass it.
-
-**Check completion on the real product** even if the harness passes. Turn recurring corrections into checks (see 3. Guardrails and corrections). Report the procedure, level of rigor and rationale, log location, verified results and open issues.
-
-### Design record fields
-*Used in 7. Design and plan.*
-
-Put the structural change's design record (M27) in the change description. Do not add a repository document.
-
-A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, compare the chosen shape with a viable alternative. The current interface can be that alternative if appropriate. Use M28 if no alternative is apparent.
-
-**Design record checklist**
-
-- Change kind and affected state owners
-- At least two shapes considered, the choice and why, except for a verified mechanical rename (M27)
-- Interface sketch matching actual exports
-- Dependency category for each new port
-- Approved behavior changes, if any
-
-## From 8. Direct the work
-
-### Prompt by kind of task
-*Used in 8. Direct the work.*
-
-| Task | Put in the prompt | What the procedure requires |
-| --- | --- | --- |
-| Bug | Symptom and "reproduce first" | Reproduce before fixing |
-| Feature | Desired behavior and what must stay unchanged | Name the data shape before implementing |
-| Refactor | "Zero behavior change" and "record the current output first" | Test existing behavior before restructuring |
-| Performance | Measurement on a named fixture | Profile before optimizing |
-| Metric push | Metric, target and minimum attempts | Test one hypothesis at a time on a frozen measurement harness |
-| Diagnosis only | Capture or live symptom and "no fix yet" | Map the diagnosis to source lines |
-
-### Pitfalls in directing agents
-*Used in 8. Direct the work.*
-
-See 8. Direct the work if you listed rules or steps to apply, left the finish condition vague, led with a theory of the cause, claimed success from a green build, ran parallel agents in one checkout or used competing attempts for coverage.
-
-| Pitfall | What goes wrong | How to correct it |
-| --- | --- | --- |
-| Taking the first design | One attempt locks in one approach | Request prototypes or an interface sketch (7. Design and plan) |
-| Polishing an abstract plan | Reviewers speculate about risks | Prototype open questions, then review working code (7. Design and plan) |
-| Automating before verification works | Unchecked changes accumulate | Get the verification skill working first (4. Runtime verification) |
-| Trusting an unvetted number | Warm caches or skipped paths mimic speedups | Apply the benchmark checklist (5. Tests, formal checks and measurement) |
-| Repeating manual corrections | Chat fixes last one run | Prevent recurrence in the repository (3. Guardrails and corrections) |
-| Accepting every review comment | Unsupported findings slip through | Rerun each finding's command. Keep confirmed findings and record what you dropped and why (6. Review and merge) |
-| Writing rules or skills freehand | Authors skip validation and review | Follow all four authoring steps (9. Rules and skills) |
-| Editing a faulty rule mid-task | Reviewers cannot evaluate the edit separately | Keep working and fix the rule in its own change (9. Rules and skills) |
-
-### Teach an explanation
-*Used in 8. Direct the work.*
-
-1. Infer the person's goal and prior knowledge from the conversation. Pick a few points to teach. Never quiz them.
-2. Read the code and support each claim with evidence. Reuse explanations of mechanics and history. Preserve historical caveats exactly as written.
-3. Define the concept plainly. Use the person's case to show the problem it solves, how it works, why the design fits and where edge cases arise.
-4. For three or more moving parts, draw a sequence of diagrams. Redraw the previous diagram with one part added each time.
-5. Offer to go deeper or move on. Skip announcements about difficulty or importance.
-
-Explain the mechanism directly. Omit work reports, previews, metaphors and inventories of functions and constants. Use one name per concept. Aim to explain a technique such as list virtualization in two sentences.
-
-### Rebuild working context
-*Used in 8. Direct the work.*
-
-1. State the time window, topic and workspace before searching. Cover “all” in full. For “recent,” consider seven days.
-2. Sort candidate chats by actual modification time. Have low-cost parallel readers search by topic and read only the relevant passages in matching chats. Each reader returns the topic, user's goal, decisions, open threads, difficulties, corrections and artifacts. Keep raw transcripts with the readers, out of the main thread.
-3. If the request or history names a feature, file, subsystem or bug, assign one investigator per source across source control, issue tracker, team channels and error tracking. Ask what stands today, what failed to hold and what users still report. Record empty results too.
-4. Check the live state of every change, branch and ticket found. Remove private context before publishing anything.
-
-| Brief section | Content |
-| --- | --- |
-| Capsule | Up to five bullets on the work and current state |
-| Threads | One line each with exactly one status — merged, open change, in flight on a branch, verified but uncommitted, reverted, or planned and not started |
-| Problems | Up to five recurring problems, including repeated user reports and fixes that shipped and were reverted |
-| Next move | The single most useful next action |
-
-### Catch-up report
-*Used in 8. Direct the work.*
-
-**Change nothing while reporting.** Check every change, build run and agent mentioned in the conversation. Verify each number against its source.
-
-Open with one sentence saying what needs the person's attention or that nothing does. Give each request a self-contained bullet with its outcome and status (done, running, failed or unchecked). Describe the effect in plain language, such as "the tests pass". Omit internal labels, identifiers, paths and counts unless needed to act. Never mark work done while it awaits the person.
-
-List only decisions the person must make, riskiest first. Include all five fields for each.
-
-| Field | Content |
-| --- | --- |
-| The call | What to merge, approve or choose |
-| Your pick | Recommendation, prerequisites and irreversible effects |
-| What it changes | Effect on users |
-| Evidence | Facts supporting the recommendation. Mark missing facts "unknown" |
-| Risk | State even low risks. Give each option's gain and cost |
-
-Aim for under 100 words on outcomes and about 30 per decision. Keep every decision and enough detail to act without following links, even if you exceed those targets.
-
-Draw only when a visual explains more clearly than sentences. Aim for at most six boxes of eight words each. Never turn a status list into a picture, invent numbers or draw or generate a screen nobody captured.
-
-### Parallel fan-out
-*Used in 8. Direct the work.*
-
-Split the work into slices for coverage, run a race on one brief for independent attempts, or do both. Before launching a race, declare how you'll choose (first to pass, rank all or best of the set).
-
-1. Define the finish condition and final report. Give each worker a self-contained brief with goal, scope, exact slice or race assignment, verification steps and reporting requirements.
-2. Launch everyone together, each on a separate machine or checkout. Give each writer a separate output location.
-3. Require evidence and a verdict of pass, fail or inconclusive. Unfinished work counts as inconclusive and needs a reason. Require a report of every provable defect, even after the first failure.
-
-| Assignment | Include in both brief and result |
-| --- | --- |
-| Verify or measure commits | Exact commits |
-| Measure | Method, including sample count, definition of one sample and order |
-
-Discard results missing required commits or method. Respawn that worker once. Record a gap on a second miss. Continue after dropouts and note them. Never count a gap as a pass.
-
-Coverage requires a result for every required slice. Apply the declared rule to races. Return one report with a result table, one line per issue, gaps, dropouts and any race rule. Omit raw worker output.
-
-### Pause for a resume
-*Used in 8. Direct the work.*
-
-**Pause only when told.** Leave enough on disk for an agent with no memory to resume.
-
-1. Finish or back out the current atomic step. Start nothing new. Cancel running delegates.
-2. Take no irreversible action to pause. Open no change. Push nothing unless a change was already open.
-3. Commit pending edits in one clearly marked work-in-progress commit. If the tree is broken, say so in one line of the commit body.
-4. Write a resume note outside the conversation covering intent, work in progress, verified results, current state, next steps, key files and traps. Link any decision log without copying it.
-5. Send a pause update covering where the loop stopped, what's on disk, what remains only in context, commits made, whether the tree is clean and the first action on resume. Save the final report for completion.
-
-### Take over prior work
-*Used in 8. Direct the work.*
-
-1. Stay within this workspace. Never search transcripts from other projects. Find the local transcript, remote agent's record or pushed branch. Read the overview and last messages, then scan backward for decisions.
-2. Identify the branch, checkout, landed work, open tasks and decisions. Name the first unfinished step. Skip completed work and do not rerun the prior reproduction.
-3. Decide whether to continue, deliver a finished recommendation, ratify or override a conclusion, or document a failed run.
-4. Verify each inherited claim against the original goal on the real artifact, even when the prior agent reported "passing".
-5. Report where the agent stopped, what you inherited or redid, where you resumed and the outcome.
-
-### Checkout and cache cleanup
-*Used in 8. Direct the work.*
-
-**Remove a clean, merged, unused checkout without asking. Pause cleanup for any checkout in use or with uncommitted work.**
-
-1. Record free space. Script the audit using paths from version control. Never type checkout paths by hand. Record size, age, merge state, uncommitted work, change state and newest conversation touching each checkout.
-2. Check every proposed removal against pinned and active conversations. Those records override the script. Background agents may use sibling checkouts with no visible mention.
-3. If use is uncertain, have delegates read the transcripts and identify ongoing conversations and every checkout they touch. Confirm that nobody uses the checkout before deleting it.
-4. Pause before irreversible loss. Show the diff for tracked uncommitted edits and get a decision. You may remove untracked scratch files after naming them. A branch can restore a clean checkout, but cannot restore uncommitted work.
-5. Remove only confirmed checkouts. Measure free space again and relist checkouts. Clear only caches the user hasn't asked to keep.
-6. Report space before and after, removals and one reason per item retained.
-
-### Diagnosis of a live symptom or an artifact
-*Used in 8. Direct the work.*
-
-Return a cited diagnosis **without a fix**. Have a separate agent parse large artifacts and return only the reduced finding.
-
-**If the symptom is live**
-
-1. Capture evidence where the symptom appears in the running product. Take a processor profile for a busy process, a memory snapshot for a leak or a trace for a visual glitch.
-2. Isolate the hot-path function, reference chain retaining the leaked object or loop firing without input.
-3. Test the mechanism cheaply by injecting instrumentation into the running process or patching live code without reloading.
-4. Cite the file, symbol and line that allocates or schedules the work.
-
-**If you already have a capture**
-
-1. Keep the dataset fixed. Never repeat the capture. Load it into a small database with one row per sample, frame or node.
-2. For slowness, query frames by time spent and follow the hot path. For a leak, trace references to a root. For a hang, identify the stuck thread and its wait reason.
-3. Resolve frames to source using the artifact's symbols. If symbols are missing, say so. An unmapped frame cannot establish a diagnosis.
-4. Confirm against paired before-and-after captures when available. Otherwise label the finding as the strongest hypothesis the artifact supports.
-
-### Bug fix from reproduction to proof
-*Used in 8. Direct the work.*
-
-**Reproduce every reported bug before fixing it.** After two failed fixes sharing a premise, test that premise. **If the same check fails unexpectedly three times on one task, stop and involve a person.**
-
-1. Drive the real product through its control tool on the reported surface (see 4. Runtime verification). If needed, synthesize the trigger, narrow the conditions or instrument the code until the bug fires. Save the failing output. Ask a person to reproduce only after exhausting the tool and explaining why it cannot reach the target.
-2. List possible causes from a subsystem trace and change history. Each time, choose the check that eliminates the most remaining candidates. Log unclear state and read the output as the code runs.
-3. Confirm the cause at runtime. Sketch a design if the fix crosses a function boundary. If a test is cheap, write it and confirm it fails. Apply the smallest fix the evidence supports.
-4. Run the original reproduction on the same surface. It must pass. Flag inconclusive results and checks on another surface. Neither counts as a pass. Unit tests establish only branch behavior.
-5. Run the regression test and all required checks. Submit the test and fix together once they pass.
-6. Report the bug, root cause, fix and verification. Paste both reproduction outputs verbatim, failure first.
-
-### Metric improvement loop
-*Used in 8. Direct the work.*
-
-**Choose a workload that reproduces the complaint.** Identify factors such as data size, history, state and concurrency. If no case reproduces it, fix the reproduction before choosing a metric.
-
-1. Define one metric, the desired direction and a stop predicate requiring both a target and a minimum attempt count. Suggested thresholds are at least 50% improvement over baseline and at least 10 iterations.
-2. Build one repeatable command that prints the error count, the work count and the median across enough runs to distinguish signal from noise. Compare contrasting workloads. The target must show the symptom and easier cases must differ as expected. Otherwise change the workload or metric.
-3. Vet and freeze the harness. Record the baseline and a passing regression gate (tests that must keep passing) before editing.
-
-**Test one hypothesis per attempt.** Read the decision log before each attempt and add one row per attempt (see 10. Automation for format and location).
-
-| Field | Record |
-| --- | --- |
-| Phase | Attempt ID |
-| Decision | Hypothesis and change |
-| Evidence | Link or path to the measurement artifact |
-| Result | Before and after values, difference and decision to keep or revert |
-
-Name the mechanism. "Defer this off the startup path because it blocks first paint" qualifies. "Try caching something" does not. For several independent hypotheses, assign each to a parallel worker in its own checkout.
-
-Measure before and after with the frozen harness and run the gate. Keep improvements beyond noise only if the gate passes and behavior stays correct. Also keep a simplification if it preserves correctness and leaves the metric no worse. Revert everything else in full. Commit each accepted fix separately, staging only changed files.
-
-**After several consecutive rejections**, switch categories, combine near-misses, reread the source or try a more radical change. Stop when the predicate holds or remaining ideas cost more than they're worth. Never relax the predicate or quit early with cheap hypotheses untried. Say if you're stuck.
-
-Report the metric, target, baseline, final value, percentage change, counts kept and reverted, one line per accepted fix, log path and best untried idea.
-
-## From 9. Rules and skills
-
-### Draft a person's working rules
-
-*Used in 9. Rules and skills.*
-
-Draft or update the rules when the current file is missing or fails to capture how the user works.
-
-1. **Check the current rules.** If a file exists, review only history since its last edit. Keep every section the new evidence leaves unchallenged.
-2. **Review recent transcripts in this workspace only.** Divide them into periods and review the periods in parallel. Try three periods covering the last two to four weeks.
-3. **Compare periods.** Treat patterns in at least two periods as high confidence. Drop single-period patterns unless the user confirms them. Omit one-off preferences contradicted elsewhere.
-4. **Ask the user.** Begin broadly, then follow up on selected topics. Try one or two questions per round with four to six choices each. Finish with one open question.
-5. **Draft and revise with the user.** Group specific departures from agent defaults by topic. Write brief commands that refer to "the user" instead of naming them. Skip empty sections and generic advice like "Communicate clearly".
-6. **Submit the file as a separate guard change.** Never push it directly. A human owner must merge it.
-
-| Topic | Evidence to look for |
-| --- | --- |
-| Responses | Length, tone, format, requests to simplify |
-| Delegation | Agent assignments, model choice, parallel work |
-| Verification | What counts as done, unit tests versus live reproduction |
-| Code and prose | Style, named rules, linters and formatters |
-| Workflow | Checkouts, commits, changes, review tools |
-| Rule maintenance | Mid-task corrections, proposals for new rules |
-
-### Skill metadata fields
-
-*Used in 9. Rules and skills.*
-
-Check the metadata block at the top of `SKILL.md`.
-
-| Field | Required | Constraints |
-| --- | --- | --- |
-| `name` | Yes | Match the folder name exactly. Use 1 to 64 lowercase letters, digits or hyphens. No leading, trailing or consecutive hyphens |
-| `description` | Yes | In 1 to 1,024 characters, say what the skill does and when to use it. Quote the value (see "Validate every skill in CI") |
-| `license` | No | License name or bundled license filename |
-| `compatibility` | No | Up to 500 characters. Omit unless the skill requires a specific environment |
-| `metadata` | No | Text keys and values for details outside the defined fields |
-| `allowed-tools` | No | List of pre-approved tools. Experimental. Harness support varies |
-
-If the skill must load only when a person or another skill calls it, enable explicit invocation wherever the harness supports it. The setting sits outside these fields.
-
-### Script conventions for agents
-
-*Used in 9. Rules and skills.*
-
-Apply these conventions to every script a skill calls and to the control tool in 4. Runtime verification.
-
-| Operation | What the script must do |
-| --- | --- |
-| Change state | Offer a dry-run flag for every stateful or destructive operation. Require an explicit flag to perform any destructive action |
-| Retry | Make operations safe to repeat. For example, prefer "create if absent" to "create or fail" |
-| Read input | Accept flags, environment variables or standard input. Never prompt. A prompt hangs a non-interactive shell |
-| Validate input | Limit inputs to a closed set of values. Reject ambiguous input with a clear error. Never guess |
-| Explain usage | Keep help short. The agent reads it into context |
-| Return results | Write structured data to standard output and diagnostics to standard error |
-| Limit output | Default to a summary. Offer paging or file output to avoid truncation by the harness |
-| Report errors | State what failed, what the script expected and what to try next. Document distinct exit codes for failures such as missing files and bad arguments |
-
-### Run the trigger test
-
-*Used in 9. Rules and skills.*
-
-Run this test after writing or changing a skill description or when a rule fails to load as expected. All numbers are suggested starting values.
-
-1. **Write about 20 realistic requests.** Half should trigger the skill. Vary tone, length and how directly they ask. Include standalone tasks and steps buried in larger requests. For the other half, use the same vocabulary for tasks that need something else.
-2. **Reserve 40% of requests.** Use only failures in the other 60% to revise the description. Use the reserved set to check whether revisions generalize.
-3. **Run each request three times per version.** Record how often the skill loads. A positive passes above 50%. A negative passes below 50%.
-4. **Adjust the scope and rerun.** Broaden the description for missed positives. Narrow it for false triggers. Avoid copying keywords from failed requests. About five rounds usually suffice. If scores stall, check the requests first.
-5. **Choose the highest-scoring version on the reserved set.** Confirm with 5 to 10 fresh requests.
-
-### Run a blind benefit test
-
-*Used in 9. Rules and skills.*
-
-Does the new or revised skill or rule improve results enough to justify its cost? Choose the level of testing from the table under "Choose the tests the change needs".
-
-**Prepare the cases and rubric**
-
-1. Name the version and define success. Write two or three cases and store them in the skill's folder. Include a realistic request, a plain description of success and any input files for each case.
-2. Freeze checks, exclusions and the threshold for adopting the change. For judgment calls, give the judge three to six criteria. Hide the rubric and scoring checks from candidates. Include one unrelated task if the skill might activate too often.
-3. Write one ordinary prompt per case. State only the user's goal.
-
-**Keep each candidate unaware of the test**
-
-Give each agent run a separate folder and clean context. Include the project skeleton and rules the agent would normally read. Exclude context from skill development and other runs.
-
-- Choose folder names and labels a user might pick. Exclude evaluation terms from everything visible, including filenames and prompts. Examples include "eval", "test", "judge", "experiment", "rubric", "score", "compare", "benchmark" and "candidate".
-- Never mention other candidates. Asking which files or rules the agent used changes its behavior. Ask only for general design notes.
-
-**Run and score each case**
-
-1. For each eligible model, compare the same task with and without the change. Use the previous version as the control for a revision. Record time and tokens. Respect the project’s model and spending limits. Record any coverage gaps.
-2. Use pilot outputs to refine assertions, then run fresh scored cases. If chance could change the decision, repeat each task and configuration independently. Apply chapter 5’s minimum of five runs per option for measured comparisons.
-3. Score each check pass or fail and quote the evidence. Automate mechanical checks. Inspect each trace. Did the agent open the right version? Did it see other candidates or grading data? Report all assigned runs, including dropouts, before any filtered result. Repeat contaminated comparisons.
-4. For subjective criteria, use an independent judge. Prefer a different model family where available. Use neutral labels. Score paired outputs in both orders. Count a reversed preference as a tie and check whether the judge simply favors longer answers.
-5. Read each output. Compare any coordinator scores with the judge’s scores. For disagreements, check the rubric for ambiguity, then examine both graders for bias. Have a person record specific feedback per case, even when both versions pass every assertion.
-
-**Decide whether to promote the change**
-
-Compare pass rates, time and tokens by model and configuration. Check individual results for patterns that averages hide.
-
-| Result | Action |
-| --- | --- |
-| Both configurations pass an assertion | Keep it if it guards against regressions. It cannot establish that the new version helped. |
-| Both fail an assertion | Check the task and grader. If both are valid, record a shared failure. Change a faulty test only between comparisons and rerun both versions. |
-| Only the candidate passes | Identify the instruction responsible |
-| Only the control passes | Record a regression and check the rejection criteria before adopting the change. |
-| The same case sometimes fails | Clarify ambiguous instructions or add an example |
-| One case takes much longer | Check its trace for the delay |
-
-Use failed checks, feedback and traces to revise the instructions. When several edits ship together, remove one at a time to find which helped. Confirm the result on held-out cases. If neither version wins reliably, keep the simpler one.
-
-Report the version, rubric, notes per candidate and judge's scores. Summarize the findings and recommend whether to promote the change.
-
-### Technical writing standard
-
-*Used in 9. Rules and skills.*
-
-Apply this standard when writing or reviewing documents. For change descriptions and commit messages, skip only Part 1. Interface strings follow the product's copy rules.
-
-**Words**
-
-- Shorten "in order to" to "to". Replace "utilize" and "leverage" with "use", "serves as" with "is" and "boasts" with "has".
-- Give exact symbol, file, flag and command names. Explain named patterns on first use.
-- Replace "schema changes can cause issues" with "a column rename fails the build". Give the number. Cut adverbs or strengthen the verb.
-- If a rule makes the sentence worse, rewrite it another way or leave it alone.
-
-**Part 1. Pick the mode first.**
-
-Choose one mode per document. If readers need two modes, write two linked documents.
-
-| Mode | What does the reader need? | What to include |
-| --- | --- | --- |
-| Tutorial | Learn by doing | Name what the learner will build. Give each step a visible result and describe what to expect. Limit explanations to one clause and a link |
-| How-to | Complete a task | Name the guide after the task. Assume competence. Give only actions, with branches as needed |
-| Reference | Look up facts | Mirror the subject's structure. Give complete, precise, neutral descriptions |
-| Explanation | Understand a decision or topic | Cover one topic's history, decisions, constraints and alternatives. Only this mode allows opinions |
-
-**Part 2. Write sentences to the reader.**
-
-- Address the reader as "you" in the present tense. Give direct commands. Cover the common case first.
-- Use sentence case headings that state the point. Use one top-level heading and skip no levels. Name link destinations in the link text.
-- Introduce lists with complete sentences. Number sequences and use bullets elsewhere. Keep items parallel.
-- Cut announcements of what comes next. Vary consecutive sentence openings.
-- Avoid buzzwords, idioms, colloquialisms, Latin abbreviations and figurative language. Never use "simply", "easy" or "quickly" in a procedure.
-
-**Part 3. Make statements load one at a time.**
-
-- Give one instruction or thought per sentence. Put conditions and warnings before the action.
-- Vary sentence length. Split instructions over about 20 words and other sentences over about 25. Keep a longer sentence if it conveys one idea more clearly.
-- Use one name per thing and one verb per action. Repeat them consistently. Give each word one meaning.
-
-**Part 4. Leave no sentence open to two readings.**
-
-- Put "only" and "not" beside the words they modify. Give "this" and "which" a specific noun to refer to.
-- Keep verbs, articles and connecting words like "that". Repeat articles where needed to clarify which items "and" or "or" joins.
-- Spell out arrows and abbreviations. Avoid slashes. Use full stops in place of semicolons and long dashes. Put only complete grammatical units in brackets. Reserve colons for lists and examples.
-
-**In the repository**
-
-Verify counts and file trees against the commit that lands the text. Include the command that regenerates each count or tree.
-
-### Machine-prose patterns
-
-*Used in 9. Rules and skills.*
-
-First name the actor, replace vague wording and put the main point up front. Then check claims and structure in documents, change descriptions, commit messages, log rows and agent replies.
-
-| Check | Edit |
-| --- | --- |
-| Claims | Name the source or delete the claim. Describe what happens and give the mechanism or number. Allow at most one hedge per claim |
-| Specificity | Cut sentences that fit another project's documents unchanged. Replace generic conclusions with specific facts or plans |
-| Structure | Drop trailing "-ing" phrases that add no fact. State the point directly in place of "not just this, but that". Avoid forced groups of three. Use "from this to that" only for endpoints on a real scale |
-
-Apply house style only where the project adopts it. Never count these edits as clarity fixes.
-
-| House style | Edit |
-| --- | --- |
-| Words | Cut stock language such as "crucial", "delve", "landscape", "pivotal" and "showcase". Replace abstract metaphor nouns, aphorisms and personified code wherever literal wording exists |
-| Punctuation | Use straight quotation marks. Avoid dashes as sentence punctuation. Do not substitute brackets |
-| Formatting | Avoid blanket bolding of proper nouns and acronyms. Bold a lead-in only if it adds detail. Omit decorative emoji |
-| Conversation | Answer directly. Cut chat phrases, offers of further help and opening praise or agreement |
-
-## From 10. Automation
+## From 9. Progressing toward autonomous engineering
 
 ### Decision log format
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 Use this format for every decision log an unattended run or procedure keeps. Keep the working log in the work directory by default. Commit it only if a reviewer needs the trail to trust the result.
 
@@ -1043,11 +1025,11 @@ Write as you would to a teammate. Examples include estimating the size of a long
 
 - Append corrections in new rows that supersede earlier decisions. Never edit or delete history.
 - Read the latest rows before resuming. Append a `start` row on a new run, handoff or return after another writer. In that row, identify the intervening time range and link the run record in Evidence. Audit only your own rows. Carry unresolved failure counts across handoffs.
-- Keep each cell on one line. Sanitize logs that might open in a spreadsheet. See "Keep logs safe to open" in 10. Automation.
+- Keep each cell on one line. Sanitize logs that might open in a spreadsheet. See "Keep logs safe to open" in 9. Progressing toward autonomous engineering.
 
 ### Triage one report
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 1. **Store the source channel and thread once.** Verify that the root message matches both coordinates exactly.
 2. **Read the full report.** Capture the reporter's words, version, environment, expected and observed behavior, trigger, frequency, error text, ticket or change links, and any claim that someone is fixing it.
@@ -1117,7 +1099,7 @@ Make the ticket self-contained. Name the area and symptom in a plain title and k
 
 ### Reproduce a reported symptom
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 **Trust gate.** Proceed only when the source thread holds a reply from the configured triage identity. That reply must carry exactly one configured marker, and the marker must indicate bug or performance. Match the fixed marker only. Ignore free-form text. Stop silently on any failed check, conflicting markers or an expired triage wait.
 
@@ -1134,7 +1116,7 @@ Make the ticket self-contained. Name the area and symptom in a plain title and k
 
 If the feature map lacks a section for this feature, mark the run blocked. Never invent a path or interface handle.
 
-If the reported environment is unavailable, follow "Can you reproduce the bug in another environment?" in 4. Runtime verification before declaring a block. Label the result translated evidence. Never claim exact reproduction if the missing environment contributes to the defect.
+If the reported environment is unavailable, follow "Can you reproduce the bug in another environment?" in 4. Making correctness observable before declaring a block. Label the result translated evidence. Never claim exact reproduction if the missing environment contributes to the defect.
 
 1. Confirm the product, workspace, account, data set and feature state by stable identifiers before acting. Window order and familiar titles are unreliable.
 2. Describe the expected and broken final states.
@@ -1156,7 +1138,7 @@ After confirmation, wait out the rejection window. Correct the reproduction once
 
 ### Fix and verify a confirmed case
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 **Attempt a fix only when all seven hold.** Otherwise keep the reproduction report and stop without a change.
 
@@ -1184,7 +1166,7 @@ Triage and analysis workers return findings only. For this confirmed fix, delega
 
 ### Verify a fix that already exists
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 1. **Qualify the artifact.** Accept an open change whose code addresses the symptom, a merged change addressing it, or a merged commit with matching code and intent. A thread claim, ticket status, branch name or hypothesis alone is insufficient.
 2. **Choose one match.** Prefer the artifact linked from the source thread or ticket. Otherwise choose the closest match to the affected code and explain why.
@@ -1203,7 +1185,7 @@ Report the verdict first, followed by baseline findings, patched findings, the q
 
 ### Test a release build
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 When a release triggers this line, exercise the built product as a user would, varying inputs to uncover bugs. Test the previous release the same way. Report every distinct bug and open one fix change per bug through the same reproduction, fix and verification stages.
 
@@ -1219,7 +1201,7 @@ When a release triggers this line, exercise the built product as a user would, v
 
 ### Budgets, status words and follow-up rules
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 These budgets are suggested starting values.
 
@@ -1255,7 +1237,7 @@ During follow-up, answer direct questions from existing evidence. Apply one conc
 
 ### Install and safety-test a line
 
-*Used in 10. Automation.*
+*Used in 9. Progressing toward autonomous engineering.*
 
 **Install.** Follow these steps for both installation and refresh before allowing live traffic.
 
@@ -1282,3 +1264,21 @@ During follow-up, answer direct questions from existing evidence. Apply one conc
 - [ ] No top-level message appears in the source channel.
 - [ ] A delegated worker cannot use any posting action.
 - [ ] Missing coordinates, a deleted parent or a failed check before posting produce no post and no ticket.
+
+## From 10. Improving the engineering system
+
+### The benchmark checklist
+
+Before trusting or reporting a performance comparison, regression, harness result or choice of libraries or settings, answer these questions with run evidence. Even a requested ballpark estimate requires checks 4 and 7.
+
+| # | Question | How to check | How to interpret the result |
+| --- | --- | --- | --- |
+| 1 | What prevents twice the throughput? | Check CPU use, I/O waits and system-call counts. Profile separately from reported runs. Monitor the load generator too | If the generator saturates first, you measured its limit. The bottleneck can explain why a change had no effect |
+| 2 | Did both sides run as in production? | Match versions and data. Use optimized builds, production settings, batching, pools and realistic cache warmth | Unintended defaults turn this into a configuration comparison. A setting that limits performance needs tuning |
+| 3 | Is the gain physically possible? | Calculate limits from disk and network bandwidth, core count and time spent in the changed code | Impossible gains suggest caching, skipped work or a bug |
+| 4 | Did requests succeed? | Count failures, adding a counter if necessary. Verify output correctness | Fast rejections inflate throughput. Timeouts and retries add delay |
+| 5 | Does the gap repeat? | Alternate sides for at least five runs each. Report median and range | A gap smaller than run-to-run spread shows no measurable difference |
+| 6 | How much time can users save? | Pair each microbenchmark with the full user path at realistic sizes and concurrency. Report the component's share | Removing a 10% component yields at most about 11% speedup. A helper taking 1% of request time can save at most 1% |
+| 7 | Did the timed work run? | Confirm execution inside the timed region and use of the result | Lazy evaluation, discarded results or timeouts can leave work undone |
+
+A frozen harness that prints error and work counts supplies evidence for checks 4 and 7 on every run.

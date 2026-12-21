@@ -1,8 +1,14 @@
-# 10. Automation
+# 9. Progressing toward autonomous engineering
 
 <a id="ch-10"></a>
 
-“Zero old callers, all fixtures pass, old API deleted” gives an agent a way to tell when a migration is done. “Work on this for four hours” leaves it guessing. Before you leave a loop unattended, watch the agent make a change, run the checks and explain its decision.
+[Contents](00%20Start%20here.md) · [CH-10](#audit) · [10. Improving the engineering system](10%20Improving%20the%20engineering%20system.md) →
+
+Expand delegation one task type at a time. Before leaving a run unattended, watch it complete a valid assignment and stop when an input is missing. The team defines the task and the proof it needs. **Agent Platforms** explains how a runner can enforce those limits across hosts.
+
+For this pilot the campaign owner set a stop condition before work began. Two rollbacks in the first ten releases would pause the campaign. Eight existing services hold for seven days and two roll back. The operator of the shared runner pauses the campaign, stops active jobs and checks for outstanding writes. The eight stay deployed under their owners. The other 90 stay out of the automated queue. Service owners trace each failure to its candidate revision, verify the restored deployment and reproduce the defect under supervision before considering another batch.
+
+“Zero old callers, all fixtures pass, old API deleted” gives an agent a way to tell when a migration is done. “Work on this for four hours” leaves it guessing.
 
 ## Can this loop run unattended?
 
@@ -15,7 +21,7 @@ All four checks must pass. Until then, supervise the loop and fix any gaps in th
 
 ### Give the agent a four-part contract
 
-For large or multi-part jobs, design the procedure first (7. Design and plan). Then write down four decisions for the run.
+For large or multi-part jobs, design the procedure first (3. Making an existing codebase agent-ready). Then write down four decisions for the run.
 
 | Part | What to specify |
 | --- | --- |
@@ -34,7 +40,7 @@ Within the contract, act first and present the result with your reasons. The per
 | Irreversible | Deploy, delete data, force-push to a shared branch, message someone outside the run | Always pause for confirmation |
 | Product decision | Choose what to build or settle a preference no experiment can resolve | Ask the person to decide |
 
-Honor “Do not stop,” “run until done” and “going to bed” by continuing all permitted work. Outside the decisions above, stop for a person only at a real dead end or when **the same check fails unexpectedly three times on one task** (8. Direct the work).
+Honor “Do not stop,” “run until done” and “going to bed” by continuing all permitted work. Outside the decisions above, stop for a person only at a real dead end or when **the same check fails unexpectedly three times on one task** (7. Delegating engineering work).
 
 ### What counts as progress?
 
@@ -58,7 +64,7 @@ Skip that limit if an event watcher with a fallback timer already solves the pro
 
 ### Who can merge?
 
-An unattended worker hands off a draft. Supervised changes may request review once tests, build and lint pass on the committed head. An agent may merge only when every condition in chapter 6 holds. A draft-only assignment ends at handoff.
+An unattended worker hands off a draft. When authorized, supervised changes may request review once tests, build and lint pass on the committed head. An agent may merge only when every condition in chapter 8 holds. A draft-only assignment ends at handoff.
 
 ## How can a reviewer check the run?
 
@@ -94,9 +100,9 @@ Lead the handoff with unresolved findings and links to the affected decisions. S
 
 ## Coordinate long runs
 
-Keep one coordinator for the life of the work. Give it related completed conversations as context. Require a plan backed by data and use prototypes to answer open questions. Apply the review requirements in Chapter 6. Run independent checks in parallel when that saves time.
+Keep one coordinator for the life of the work. Give it related completed conversations as context. Require a plan backed by data and use prototypes to answer open questions. Apply the review requirements in Chapter 8. Run independent checks in parallel when that saves time.
 
-Audit the run at fixed intervals until all delegated work ends. Try one hour initially. On a stop, send every worker an explicit stop order. Every worker must immediately cease writing. See 8. Direct the work for the worker contract, pauses and takeovers.
+Audit the run at fixed intervals until all delegated work ends. Try one hour initially. On a stop, send every worker an explicit stop order. Every worker must immediately cease writing. See 7. Delegating engineering work for the worker contract, pauses and takeovers.
 
 ### What needs a person’s attention?
 
@@ -109,7 +115,7 @@ For runs lasting hours, schedule reports and agree on an escalation rule in adva
 | Overview lines | Remaining work, corrections to earlier reports and completed count against total |
 | Completion report | Every merge, listed after the final backstop check |
 
-For migrations, verify that references to the old approach stay at zero before closing the work (M32 in 3. Guardrails and corrections).
+For migrations, verify that references to the old approach stay at zero before closing the work (M32 in 5. Engineering constraints).
 
 ### When should you stop starting new changes?
 
@@ -148,7 +154,7 @@ A feedback post, ticket, chat message, schedule or monitoring alert can start a 
 
 ![A bug report moves through triage, reproduction, repair and verification to a draft change. Each stage must pass evidence to the next or stop.](figures/automation.png)
 
-<sub>Source · [Engineering 10, issue automation](#how-does-an-issue-report-become-a-draft-fix) · Original handbook synthesis of the steps for a new bug fix.</sub>
+<sub>Source · [Engineering 9, issue automation](#how-does-an-issue-report-become-a-draft-fix) · Original handbook synthesis of the steps for a new bug fix.</sub>
 
 | Stage | Evidence passed forward | Next stage | When to stop this path |
 |---|---|---|---|
@@ -165,7 +171,7 @@ A feedback post, ticket, chat message, schedule or monitoring alert can start a 
 - **Separate analysis from edits.** Triage and analysis workers are read-only. Only the coordinator posts. After confirmation, a worker may edit the approved files only if its environment excludes messaging credentials and all posting tools. Otherwise the coordinator edits. The coordinator checks the diff and verifies the result.
 - **Keep replies in the source thread.** Never redirect a source reply. A separately configured operations channel permits one top-level status message and follow-ups in its thread. Otherwise keep detailed status in the run output.
 - **Bound each stage.** Set a time budget, fixed status words and one follow-up window. See “Budgets, status words and follow-up rules” in Reference C.
-- **Make retries safe.** Every state-changing step must reach the same correct state however often it runs. See “Make operations safe to repeat” in 2. Structure the codebase. The three-failure stop applies across the run.
+- **Make retries safe.** Every state-changing step must reach the same correct state however often it runs. See “Make operations safe to repeat” in 2. Designing for change. The three-failure stop applies across the run.
 
 ### Triage one report
 
@@ -181,7 +187,7 @@ Accept only a reply from the configured triage identity in the source thread wit
 
 Reread the thread for claims on the fix. Stop if someone has taken it. If an open change or merged commit may address the report, switch to existing-fix verification.
 
-1. Name the correct and broken final states. If the reported environment is unavailable, translate it and label the result **translated evidence** (4. Runtime verification).
+1. Name the correct and broken final states. If the reported environment is unavailable, translate it and label the result **translated evidence** (4. Making correctness observable).
 2. Use the control tool to drive the real product along the reported path. You may set up preconditions. Reproduce the symptom through the same interaction a user would perform.
 3. Observe the exact broken state, reset independently and repeat the same path. Capture screenshots or a recording and check a stored value read-only when possible.
 4. Have a read-only reviewer confirm the evidence shows the broken state. A screenshot, unit test, state change or source reading alone cannot establish reproduction.
@@ -248,7 +254,7 @@ If an agent can post as a person, verify required human approval against a recor
 
 ## Which structural changes can run nightly?
 
-Use M34 for nightly maintenance under the same contract, log and merge rules. Begin only once people trust the manual cleanup loop. See 3. Guardrails and corrections for the structural checks.
+Use M34 for nightly maintenance under the same contract, log and merge rules. Begin only once people trust the manual cleanup loop. See 5. Engineering constraints for the structural checks.
 
 1. Run only when main is green and the refactor pin (M26) is in enforce mode.
 2. Exclude areas under active redesign and files touched by open changes. Never edit a guard file (M35). Pick candidates that share no files. Try three initially.

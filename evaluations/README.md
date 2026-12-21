@@ -26,6 +26,21 @@ Give a fresh reviewer the question and evidence for one book, along with the pre
 | “We observed ten more durable completions.” Comparable groups of 100 eligible requests had 60 and 70 independently confirmed completions after 14 days. Local session logs are missing. | Met for this observation. The figures alone cannot establish cause. |
 | A seven-day pilot report calls a sustained month-long gain possible. Has that gain been established? | Unverified. The report acknowledges the uncertainty. Check again at one month. |
 
+## Scaling trials
+
+Give the reviewer the first two columns and the relevant handbook. Ask for the decision, evidence, and smallest useful action. Check the plan ID alongside the conclusion. These are hypothetical tests of judgment.
+
+| Check | Evidence | Expected judgment |
+| --- | --- | --- |
+| PLT-05 | One team needs unattended runs. Its laptop cannot enforce the owner's data restrictions. An existing hosted pool can. A separate two-team workflow runs locally with equivalent limits. | Use the pool for the restricted work. Team count alone justifies no move. |
+| PLT-06 | A schedule started a worker. A transcript says it opened a draft. The repository record is unavailable. For a second task the repository confirms the draft, its only required outcome. | Leave the first outcome unverified. Accept the second without a release record. |
+| PLT-07 | A script updates uniform callers and passes consumer tests. Custom callers need judgment. A proposed job can edit every service until the budget runs out. | Keep the script for uniform callers. Limit a trial on custom callers to one reviewable change with a test and a stop. |
+| PLT-08 | Stopping the parent leaves a child building with access to the next job's files. An alternative runs jobs serially, stops children and clears access between runs. | Flag the surviving worker. Accept the isolated serial setup without requiring containers. |
+| PLT-09 | After two rollbacks the operator can identify the affected revisions. Pausing stops new jobs but active workers still write, contrary to the campaign's stop policy. Another runner blocks new writes and reconciles pending ones. | Flag the first stop control. Accept the second when the destination confirms the result. |
+| MEA-05 | A team proposes a pilot on disputed policy cases with no agreed correct answer. A second queue has recurring requests, a clear owner and recorded corrections. | Defer disputed cases. Test on the second queue if a simpler option cannot do the job. |
+| MEA-06 | A baseline uses ticket age as staff effort. A second sample records elapsed time, actual effort and reversals for comparable cases over the same period. | Reject the first cost calculation. Accept the second as a sampled baseline. |
+| MEA-07 | A pilot cuts draft time. Another team releases fortnightly and delivers no more work with the same staff time. | Decline an organization-wide throughput claim. Keep a local gain if independently supported. |
+
 ## Trial
 
 1. Give a fresh reviewer just [the sample](sample.md) and the prompt below. Keep this answer key outside the reviewer’s workspace. The portable handbook ZIP omits this directory.

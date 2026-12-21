@@ -1,6 +1,12 @@
-# 9. Rules and skills
+# 6. Giving agents organizational knowledge
 
 <a id="ch-09"></a>
+
+[Contents](00%20Start%20here.md) · [CH-09](#audit) · [7. Delegating engineering work](07%20Delegating%20engineering%20work.md) →
+
+Static checks leave judgment calls open, like telling an internal cleanup from a public wire contract. Keep repository instructions short and pair each standing rule with its enforcer (M37). Put repeatable steps, like scanning call sites and fetching consumer fixtures, in modular skills with small scripts.
+
+Test instruction edits on the target failure and a clean case the agent should leave untouched. Keep the shorter text when results match.
 
 An agent diagnoses a bug without reading the affected code. The diagnosis sounds convincing. The tool calls show the agent guessed.
 
@@ -12,7 +18,7 @@ Keep only judgment calls and a rule-to-enforcer table in `AGENTS.md` at the repo
 
 Pair each rule with its enforcer and level (L1 to L6). Revisit every row that relies on L5 alone. Skipping a written instruction causes no automatic failure. If the decision still needs judgment, prefer a skill or automated reviewer that looks for the fault. Drop the row when the mistake can no longer happen.
 
-M37 checks that each enforcer exists and caps prose lines outside the table. See 1. Principles for the order of enforcement and 3. Guardrails and corrections for the table format and how to turn a correction into a check.
+M37 checks that each enforcer exists and caps prose lines outside the table. See 1. How agents work with software for the order of enforcement and 5. Engineering constraints for the table format and how to turn a correction into a check.
 
 ### What decision did the rule change?
 
@@ -20,7 +26,7 @@ Give each rule four parts. The receipt shows whether the agent applied it. Citin
 
 | Part | What to write | Example |
 | --- | --- | --- |
-| Name | A phrase you can use to steer the agent mid-task (see 8. Direct the work) | Subtract before you add |
+| Name | A phrase you can use to steer the agent mid-task (see 7. Delegating engineering work) | Subtract before you add |
 | Trigger | When to load the rule, in its description | Apply when sequencing an addition or a rewrite. |
 | Rule | The action in two or three sentences | Remove dead code and redundant checks first. Build on the smaller base. |
 | Receipt | The agent's account of the decision it changed | I deleted two obsolete adapters before designing the third. |
@@ -29,7 +35,7 @@ If you are unsure whether a sentence changes a decision, cut it. Give one brief 
 
 ## How do you change a rule or skill?
 
-**A human owner must merge the change. An agent may never merge it.** Skills and the agent instruction file are guard files under M35. The same protection covers checks and their rule data, the CI configuration that runs them, baselines (except shrink-only updates), exceptions and review guidance. See 3. Guardrails and corrections and 6. Review and merge for the baseline exception and merge conditions.
+**A human owner must merge the change. An agent may never merge it.** Skills and the agent instruction file are guard files under M35. The same protection covers checks and their rule data, the CI configuration that runs them, baselines (except shrink-only updates), exceptions and review guidance. See 5. Engineering constraints and 8. Review, integration and release for the baseline exception and merge conditions.
 
 Follow these four steps for every new rule file or skill and every edit.
 
@@ -69,7 +75,7 @@ Start with one folder per skill in `.agents/skills/` at the repository root. Ref
 Check how each agent harness (the program that runs the agent and loads skills) finds project skills.
 
 - If the harness reads only its own folder, link that folder to the shared one. Use the harness's own folder for storage only if it can neither read the shared folder nor follow a link.
-- Move a verification skill closer to the code it checks only if every supported harness still finds it from the expected working directories (see 4. Runtime verification).
+- Move a verification skill closer to the code it checks only if every supported harness still finds it from the expected working directories (see 4. Making correctness observable).
 - A project skill overrides a user skill of the same name, sometimes without warning. The harness should load project skills only in projects the user has marked as trusted.
 
 ### What loads on each run?
@@ -115,7 +121,7 @@ List each script in SKILL.md with a one-line purpose and one command to run it b
 
 A script can pass locally while relying on the author’s paths, cached files or extra tools. Before sharing it across machines, run the command in a clean supported environment with only the declared setup and verify the expected result. An existing clean CI run checking the same result suffices.
 
-Never prompt for input. Bound the output, send data to standard output and diagnostics to standard error, and tell the agent what to try after an error. Give every destructive operation a dry-run flag. These conventions also apply to the control tool in 4. Runtime verification. See “Script conventions for agents” in Reference C.
+Never prompt for input. Bound the output, send data to standard output and diagnostics to standard error, and tell the agent what to try after an error. Give every destructive operation a dry-run flag. These conventions also apply to the control tool in 4. Making correctness observable. See “Script conventions for agents” in Reference C.
 
 ### Which skill should run next?
 
@@ -145,7 +151,7 @@ Keep the revision, request, observed activation and result with each run. If a t
 | New skill or structural change to the body | Benefit test against the previous version, or without the skill if new |
 | Rule or skill affecting every session, another person's rules you plan to adopt, or a change to a writing rule | Blind benefit test with a judge |
 | Subjective file, such as a person's working rules | Confirm with the person. Skip the benefit test. |
-| Verification skill and its control tool | Repeat the benefit test against the previous version until verification is dependable (see 4. Runtime verification). |
+| Verification skill and its control tool | Repeat the benefit test against the previous version until verification is dependable (see 4. Making correctness observable). |
 
 ### Does the skill load for the right requests?
 
@@ -187,11 +193,11 @@ Check every piece of agent-written prose for these three faults first. Usually p
 
 | Text | First check |
 | --- | --- |
-| Change description (6. Review and merge) | Does the first sentence under “Why” name who is affected and what changes for them? |
+| Change description (8. Review, integration and release) | Does the first sentence under “Why” name who is affected and what changes for them? |
 | Commit message | Does the subject name what changed and the action taken? |
-| Error or lint message (3. Guardrails and corrections) | Does it say in ordinary words what the tool found, where and what to use instead? |
+| Error or lint message (5. Engineering constraints) | Does it say in ordinary words what the tool found, where and what to use instead? |
 | Rule or skill | Is the agent or code the subject and the required action the verb? |
-| Status report, decision log or hand-off (chapters 6, 8 and 10) | Does the result come before reasons and caveats? |
+| Status report, decision log or hand-off (chapters 7, 8 and 9) | Does the result come before reasons and caveats? |
 
 M36 checks message templates for a named finding, a named replacement and a length cap. Add a check in observe mode to report runs of three or more nouns. Have a reviewing agent rewrite and return each sentence with any of the three faults. The author accepts or rejects each rewrite.
 
@@ -199,7 +205,7 @@ M36 checks message templates for a named finding, a named replacement and a leng
 
 Use the word list and all four parts of “Technical writing standard” in Reference C for every document. Choose one mode per document from tutorial, how-to, reference or explanation. Split and link documents that need two modes. Address the reader directly and give each sentence one thought with one clear meaning.
 
-Apply the same standard to change descriptions and commit messages except for the mode requirement. Follow the product's copy rules for interface strings. See 8. Direct the work for single-task prompts and replies.
+Apply the same standard to change descriptions and commit messages except for the mode requirement. Follow the product's copy rules for interface strings. See 7. Delegating engineering work for single-task prompts and replies.
 
 Verify counts and file trees against the commit that lands them and include the command that regenerates each one. If a rule makes a sentence worse, try another edit or leave it alone.
 
@@ -210,7 +216,7 @@ After fixing the three faults, apply “Machine-prose patterns” in Reference C
 - Apply the claims and structure rows everywhere. Cut filler, name sources for claims and keep one idea per sentence.
 - Apply vocabulary, punctuation and formatting rows only where the project adopts them as house style. Never count those edits as clarity fixes.
 
-Remove padding from code in a separate pass. Send comments to a reviewer who didn't write them (see 3. Guardrails and corrections).
+Remove padding from code in a separate pass. Send comments to a reviewer who didn't write them (see 5. Engineering constraints).
 
 ## Audit
 

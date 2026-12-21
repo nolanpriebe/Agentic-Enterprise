@@ -1,30 +1,37 @@
-# Start here
+# Engineering
 
-A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Two teams wrote the same rule in different places. Both teams have passing tests.
+When one engineer delegates a change to an agent, they can watch the work and correct mistakes. For a whole team to delegate reliably, the next engineer needs to know where a change belongs, which behavior it must preserve and how to verify the result without reading the conversation.
 
-An agent can fix the email in minutes. Next month the threshold changes and the two paths drift again. What would let you hand off the next change with confidence?
+For a first rollout, read chapters 1, 4 and 7. Start with one recurring change in an existing service. Keep the parts that already work. Give the agent a way to run the product, show what changed and stop when it lacks evidence or authority.
 
-Use **Engineering** to trace the disagreement through the code and verify the fix. If an agent authorized only to open drafts can also merge them, use **Agent Platforms** to find out why. To test a claim that agents helped teams deliver fixes sooner, use **Measurement & Adoption**.
+## One change across three handbooks
 
-## What changes for the team
+In this fictional example, a team wants to replace a serialization library across 100 services. Downstream consumers must still read the messages and get the same rounding. Agents open drafts. Service owners release them.
 
-**Give the decision a home.** Put eligibility in the delivery feature’s folder. Checkout and the email job both ask it the same question. A new engineer or agent can find the rule and everyone who relies on it.
+**Engineering** follows one change from design to release. **Agent Platforms** shows how to repeat it across services and stop a rollout. **Measurement & Adoption** asks whether the team delivered more once review and repairs are counted.
 
-**Make success observable.** Ask the agent to reproduce the disagreement, then show both paths at 99, 100 and 101 points. A reviewer can tell whether the fix worked without reconstructing the conversation. Make that check part of the next change.
+## Chapters
 
-**Delegate one more decision at a time.** Start with a draft. Let the agent run checks once you have seen them catch a wrong answer. Keep release authority with whoever owns it. When a check fails, the agent needs to know whether to repair, pause or ask.
+Use the chapter number to read or run a focused audit. The audit ID stays with its decision when chapters move.
 
-**Measure the work you got back.** Compare accepted changes, escaped errors and minutes of human review. If one tool can replace three steps, replay the old failure before removing them. Keep the smallest process that still earns the team’s trust.
-
-For a first rollout, pick one recurring task that someone still checks by hand. Read [Principles](01%20Principles.md), [Runtime verification](04%20Runtime%20verification.md) and [Direct the work](08%20Direct%20the%20work.md). Use the remaining chapters when that task exposes a problem.
-
-[Start a new codebase](#start-a-new-codebase) · [Clean up an existing codebase](#clean-up-an-existing-codebase)
+| Chapter | Question | Audit |
+| --- | --- | --- |
+| [1. How agents work with software](01%20How%20agents%20work%20with%20software.md) | Where can an agent get convincing but incomplete evidence? | [CH-01](01%20How%20agents%20work%20with%20software.md#audit) |
+| [2. Designing for change](02%20Designing%20for%20change.md) | Which feature owns this decision? | [CH-02](02%20Designing%20for%20change.md#audit) |
+| [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) | How do we change a working service without changing its contract? | [CH-07](03%20Making%20an%20existing%20codebase%20agent-ready.md#audit) |
+| [4. Making correctness observable](04%20Making%20correctness%20observable.md) | Which tests and runtime observations would expose an error? | [CH-04](04%20Making%20correctness%20observable.md#audit) |
+| [5. Engineering constraints](05%20Engineering%20constraints.md) | Where can we prevent the next occurrence? | [CH-03](05%20Engineering%20constraints.md#audit) |
+| [6. Giving agents organizational knowledge](06%20Giving%20agents%20organizational%20knowledge.md) | When does a recurring task deserve a skill? | [CH-09](06%20Giving%20agents%20organizational%20knowledge.md#audit) |
+| [7. Delegating engineering work](07%20Delegating%20engineering%20work.md) | What should the agent deliver, and when should it stop? | [CH-08](07%20Delegating%20engineering%20work.md#audit) |
+| [8. Review, integration and release](08%20Review,%20integration%20and%20release.md) | Which revision was verified and who may release it? | [CH-06](08%20Review,%20integration%20and%20release.md#audit) |
+| [9. Progressing toward autonomous engineering](09%20Progressing%20toward%20autonomous%20engineering.md) | What can safely run unattended? | [CH-10](09%20Progressing%20toward%20autonomous%20engineering.md#audit) |
+| [10. Improving the engineering system](10%20Improving%20the%20engineering%20system.md) | Can we remove a step without losing a safeguard? | [CH-05](10%20Improving%20the%20engineering%20system.md#audit) |
 
 ## Give this handbook to an agent
 
 Unpack the handbook separately from the project and point the agent at both folders. For code layout questions, that may be enough.
 
-If customers still get the wrong email after both tests pass, code alone will not show a rolled-back release. Let the agent trace the fix from the original report to the version the email job actually ran.
+For a release, follow the original request through review, CI, the published artifact and deployment. Check which version actually ran after any rollback.
 
 Give the agent read-only access to the relevant records or share an export. Start with this request.
 
@@ -43,43 +50,33 @@ The chapter examples teach the reasoning. Each chapter ends with its audit check
 ### Start a new codebase
 
 1. Before the first feature, define module boundaries, feature folders and ownership (chapters 1–2).
-2. Enforce the [day-one checks in Reference A](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines. Run checks from the base branch so agents cannot change how CI judges their work (chapter 3).
-3. As soon as the product runs, have the agent demonstrate each change in it (chapter 4). Read chapter 7 before the first large feature.
+2. Enforce the [day-one checks in Reference A](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines. Run checks from the base branch so agents cannot change how CI judges their work (chapter 5).
+3. As soon as the product runs, have the agent demonstrate each change in it (chapter 4). Read chapter 3 before the first large feature.
 
 ### Clean up an existing codebase
 
 1. Keep effective checks in place. Where safeguards are weak, start with [the first five checks in Reference A](11%20Reference%20A%20-%20Mechanism%20catalogue.md#the-first-five-on-an-existing-codebase). Observe each new check, correct false alarms, then record existing violations and block new ones before moving code.
-2. Have the agent run the product and capture current behavior in tests at the interfaces (chapters 4–5).
-3. Restructure one change at a time. Verify that each preserves behavior (chapter 2).
+2. Have the agent run the product and capture current behavior in tests at the interfaces (chapter 4).
+3. Restructure one change at a time. Verify that each preserves behavior (chapters 2, 3 and 5).
 
 ### Introduce agents to a team with established rules
 
-1. Identify rules that rely on documentation or review alone. Enforce them through structure, types or static checks wherever possible (chapters 1, 3 and 9).
-2. Restrict the agent’s credentials. Protect guard files from unauthorized edits. Only a human owner may approve and merge guard changes (chapters 3, 6 and 10).
+1. Identify rules that rely on documentation or review alone. Enforce them through structure, types or static checks wherever possible (chapters 1, 5 and 6).
+2. Restrict the agent’s credentials. Protect guard files from unauthorized edits. Only a human owner may approve and merge guard changes (chapters 5, 8 and 9).
 3. Begin at stage 1 with one agent. Have it run the product and show what happened. Verify every change yourself before merge (chapter 4).
 
 ### Run agents unattended
 
 1. Confirm that you trust local verification at stage 2 (chapters 1 and 4).
-2. Run one cycle manually with the four-part written contract and a decision log. Turn recurring failures into tools, skills or checks (chapters 8 and 10).
-3. Trigger only triage at first. Allow drafts only. Keep human review before merge until stage 4, when every merge condition in chapter 6 must still hold.
+2. Run one cycle manually with the four-part written contract and a decision log. Turn recurring failures into tools, skills or checks (chapters 7 and 9).
+3. Trigger only triage at first. Allow drafts only. Keep human review before merge until stage 4, when every merge condition in chapter 8 must still hold.
 
 See chapter 1 for the four stages of supervision. Reference A explains the numbered checks and skills (M1 to M40).
 
-## Find a chapter or reference
+## Reference
 
 | Section | Question |
-|---|---|
-| [1. Principles](01%20Principles.md) | Where should I enforce a rule? When can I give agents more autonomy? |
-| [2. Structure the codebase](02%20Structure%20the%20codebase.md) | Which module should own this code or state? |
-| [3. Guardrails and corrections](03%20Guardrails%20and%20corrections.md) | How do I prevent a mistake from recurring? |
-| [4. Runtime verification](04%20Runtime%20verification.md) | What should the agent run and show me? |
-| [5. Tests, formal checks and measurement](05%20Tests,%20formal%20checks%20and%20measurement.md) | Which tests matter? Can I trust this measurement? |
-| [6. Review and merge](06%20Review%20and%20merge.md) | What evidence do I need? Who may merge? |
-| [7. Design and plan](07%20Design%20and%20plan.md) | How much design does this change need? |
-| [8. Direct the work](08%20Direct%20the%20work.md) | How do I assign, debug or hand off work? |
-| [9. Rules and skills](09%20Rules%20and%20skills.md) | When should I write a rule or skill? How do I test it? |
-| [10. Automation](10%20Automation.md) | What permissions and limits does an unattended run need? |
+| --- | --- |
 | [Reference A — Mechanism catalogue](11%20Reference%20A%20-%20Mechanism%20catalogue.md) | How do I build and adopt M1 to M40? |
 | [Reference B — Templates and skill drafts](12%20Reference%20B%20-%20Templates%20and%20skill%20drafts.md) | Where are the repository layout, skill drafts, testing guide and glossary? |
 | [Reference C — Procedures and checklists](13%20Reference%20C%20-%20Procedures%20and%20checklists.md) | Where are the steps, checklists and worked examples? |

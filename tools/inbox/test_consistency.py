@@ -130,5 +130,6 @@ class ConsistencyTests(BookFixture):
         reader = Mock(side_effect=[replacement, self.other()])
         counts = replay.run(self.urls[:2], self.state, reader, self.vote)
         self.assertEqual(counts, {"applied": 2})
-        self.assertIn(json.dumps({f"engineering/{self.target}": ref}), self.checker.call_args.args[1])
+        passage = f"engineering/09:{self.spot.line + 1}"  # CH-10 now lives in chapter 9.
+        self.assertIn(json.dumps({passage: ref}), self.checker.call_args.args[1])
         self.assertEqual(self.vote.call_args.args[0]["compare_with"], {ref: replacement["change"]})

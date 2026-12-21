@@ -12,7 +12,7 @@ For example, a package that keeps a feature together and enforces its public int
 
 ## How to use the catalogue
 
-Mechanisms use the six levels in **1. Principles**. L1 to L3 prevent violations or block the build. L4 tests only the cases it runs. L5 and L6 depend on agent or human judgment.
+Mechanisms use the six levels in **1. How agents work with software**. L1 to L3 prevent violations or block the build. L4 tests only the cases it runs. L5 and L6 depend on agent or human judgment.
 
 **Build two language-specific extractors.** All checks use their output and the diff.
 
@@ -70,32 +70,32 @@ Choose the row that describes the dependency. See the glossary in Reference B fo
 | [M20](#eng-m20) | Restricted API registry | Lint rule | L3, promote to L1 | The platform | 2 |
 | [M21](#eng-m21) | One adapter and one provider per external capability | Structure rule | L1, L3 backstop | External seams, one way per task | 2 |
 | [M22](#eng-m22) | No workarounds or justifying comments | Lint rule | L3 | Root-cause fixes | 2 |
-| [M23](#eng-m23) | Tests import only entry points | Lint rule | L3 | Test surface | 5 |
-| [M24](#eng-m24) | Adapter contract suite | Test | L4 | Adapter parity | 5 |
-| [M25](#eng-m25) | Test doubles only at declared ports | Lint rule | L3 | Test surface | 5 |
-| [M26](#eng-m26) | Refactor pin from the base branch | CI check | L3 | Behavior during reshapes | 5 |
-| [M27](#eng-m27) | Design record gate | CI check | L3 guarding L5 | Decisions before code | 7 |
-| [M28](#eng-m28) | Design it twice | Agent skill | L5 | Interface choice | 7 |
-| [M29](#eng-m29) | Executable caller-view example | Test | L4 | The example agents copy | 7 |
-| [M30](#eng-m30) | Architecture review with checklist | Agent skill, review rule | L5 | Judgment calls | 6 |
-| [M31](#eng-m31) | Rule lifecycle: mode and baseline | CI check | L3 | Adoption without regressions | 3 |
-| [M32](#eng-m32) | Legacy marker with expiry and close-out | CI check | L3 | One way per task | 3 |
-| [M33](#eng-m33) | Unused export and orphan detector | CI check | L3 | Deletion | 3 |
-| [M34](#eng-m34) | Nightly deepening automation | Automation | L5 | Overdue maintenance | 3 |
-| [M35](#eng-m35) | Checks read from the base branch | CI check | L3, pipeline structure | The guards | 3 |
-| [M36](#eng-m36) | Rule admission test | Test | L4 | Rule quality | 3 |
-| [M37](#eng-m37) | Rule-to-enforcer table check | CI check | L3 | Prose staying small | 3 |
-| [M38](#eng-m38) | Exceptions as architecture changes | CI check, review rule | L3 | Escape hatches | 3 |
-| [M39](#eng-m39) | Correct architecture at the highest level | Agent skill | L5 | The improvement loop | 3 |
-| [M40](#eng-m40) | Reviewer eval set | Test | L4 | Review skill quality | 6 |
+| [M23](#eng-m23) | Tests import only entry points | Lint rule | L3 | Test surface | 4 |
+| [M24](#eng-m24) | Adapter contract suite | Test | L4 | Adapter parity | 4 |
+| [M25](#eng-m25) | Test doubles only at declared ports | Lint rule | L3 | Test surface | 4 |
+| [M26](#eng-m26) | Refactor pin from the base branch | CI check | L3 | Behavior during reshapes | 4 |
+| [M27](#eng-m27) | Design record gate | CI check | L3 guarding L5 | Decisions before code | 3 |
+| [M28](#eng-m28) | Design it twice | Agent skill | L5 | Interface choice | 3 |
+| [M29](#eng-m29) | Executable caller-view example | Test | L4 | The example agents copy | 3 |
+| [M30](#eng-m30) | Architecture review with checklist | Agent skill, review rule | L5 | Judgment calls | 8 |
+| [M31](#eng-m31) | Rule lifecycle: mode and baseline | CI check | L3 | Adoption without regressions | 5 |
+| [M32](#eng-m32) | Legacy marker with expiry and close-out | CI check | L3 | One way per task | 5 |
+| [M33](#eng-m33) | Unused export and orphan detector | CI check | L3 | Deletion | 5 |
+| [M34](#eng-m34) | Nightly deepening automation | Automation | L5 | Overdue maintenance | 5 |
+| [M35](#eng-m35) | Checks read from the base branch | CI check | L3, pipeline structure | The guards | 5 |
+| [M36](#eng-m36) | Rule admission test | Test | L4 | Rule quality | 5 |
+| [M37](#eng-m37) | Rule-to-enforcer table check | CI check | L3 | Prose staying small | 5 |
+| [M38](#eng-m38) | Exceptions as architecture changes | CI check, review rule | L3 | Escape hatches | 5 |
+| [M39](#eng-m39) | Correct architecture at the highest level | Agent skill | L5 | The improvement loop | 5 |
+| [M40](#eng-m40) | Reviewer eval set | Test | L4 | Review skill quality | 8 |
 
 | Chapter | Title |
 | --- | --- |
-| 2 | Structure the codebase |
-| 3 | Guardrails and corrections |
-| 5 | Tests, formal checks and measurement |
-| 6 | Review and merge |
-| 7 | Design and plan |
+| 2 | Designing for change |
+| 3 | Making an existing codebase agent-ready |
+| 4 | Making correctness observable |
+| 5 | Engineering constraints |
+| 8 | Review, integration and release |
 
 ## Theme A. Module depth and interface size
 
@@ -254,7 +254,7 @@ In the change, include a table with one row per candidate. Show the test that fo
 ```text
 dependency-direction: <file A> (layer <X>) references <file B> (layer <Y>).
 architecture/boundaries does not allow <X> to use <Y>.
-Move shared logic down a layer. Register local callbacks at startup. Use a port only for an eligible dependency (M7).
+Move shared infrastructure down a layer. Keep each business decision with its owner. Register local callbacks at startup. Use a port only for an eligible dependency (M7).
 If both need the same logic, move that logic down to <lower layer>.
 Do not edit architecture/boundaries in this change.
 ```
@@ -443,6 +443,8 @@ List the three findings to fix first. For each, specify which behaviors to pin w
 
 **Purpose.** Give the next change one obvious home. A package directory or a dedicated service directory can serve as the feature folder.
 
+M11 keeps each business decision in one owning feature folder. Share that rule through its public interface via an approved cross-feature dependency (M13). Confine a vendor library to its registered module (M21).
+
 **When the fixed layout applies.** Check for one owning folder in every project. Enforce the scaffold and naming rules below only where the team has adopted them.
 
 **Kind and level.** L1 structure rule with an L3 CI layout check.
@@ -454,7 +456,7 @@ List the three findings to fix first. For each, specify which behaviors to pin w
 3. Record the feature's purpose in one sentence in `module.manifest`. Include its layer, owner, export budget and legacy flag.
 4. Reject folders under `src/` or `platform/` whose names appear on the grab-bag list. Suggested entries include `utils`, `helpers`, `common`, `misc` and `lib`.
 
-**Exceptions.** Baseline existing grab-bag folders (M31). Put code that serves every feature in the platform.
+**Exceptions.** Baseline existing grab-bag folders (M31). Shared infrastructure belongs in a named platform module.
 
 ```text
 feature-layout: <path> does not fit the feature layout.
@@ -465,7 +467,7 @@ Run "tools/arch new feature <name>" to create a correct folder, then move your c
 
 ```text
 grab-bag-folder: this change adds <path>. Folders named <name> have no owner and collect unrelated code.
-Put the code in the feature that uses it. If two features use it, put it in a named platform module.
+Keep business rules in their owning feature. Move only shared infrastructure into a named platform module.
 ```
 
 **Where it lives.** `src/<zone>/features/<feature>/`. Check in `tools/arch/checks/layout/`. Scaffold in `tools/arch/new/`.
@@ -527,8 +529,8 @@ A new kind is a platform change and needs its own design record.
 
 ```text
 cross-feature: <file in A> references feature <B>.
-Features do not reference each other, so each can change alone.
-If <A> and <B> need the same logic, move it into a platform module and reference that.
+Use the public entry point of <B> only after the owner approves this dependency in a separate change.
+For shared infrastructure, use a named platform module.
 If <A> must react to <B>, declare the event in a reserved file and let the platform deliver it.
 Do not add the pair to architecture/boundaries in this change.
 ```
@@ -723,7 +725,8 @@ generated-drift: <artifact> differs from what <command> produces from <source>.
 duplicate-block: lines <a>-<b> of <file> repeat lines <c>-<d> of <other file>.
 This would be copy number <k> of this block.
 Do not copy it. Move the block into <owner module> and call it from both places.
-If no module owns it, create a platform module, migrate all <k> copies, and delete them in this change.
+For a business decision, identify or create its owning feature. For infrastructure, use a named platform module.
+Migrate all <k> copies through approved interfaces and delete the duplicates in this change.
 ```
 
 **Where it lives.** Check in `tools/arch/checks/clones/`. Baseline in `architecture/baselines/duplicate-block`.
@@ -781,7 +784,7 @@ If <replacement> cannot do what you need, extend it in the platform in a separat
 5. Reject a second provider for an existing capability. To run both during a migration, get owner approval and mark the old provider legacy (M32). Allow both only until the marker expires.
 6. When removing a dependency, delete its adapter folder in the same change. Confirm no references remain.
 7. Retire the registry row in a separate owner-approved guard change. Keep the migration open until both changes land.
-8. Use domain terms at the adapter entry point (M9). Implement a port for the M7 categories *remote but owned* and *true external*.
+8. Use domain terms at the adapter entry point (M9). For a local library, the registered folder isolates the vendor import without adding a port (M7). Implement a port for the M7 categories *remote but owned* and *true external*.
 
 ```text
 second-provider: this change adds the dependency <package> for <capability>.
@@ -1033,7 +1036,7 @@ Otherwise list at least two shapes and explain the choice. Use M28 if needed.
 3. Score the designs against a rubric the designers have not seen. If all propose the same shape, sharpen the constraints and rerun. If the designs have nothing in common, clarify the brief and rerun.
 4. Choose one base design to recommend and borrow at most two ideas from the others. Write the caller-view example (M29) before implementation. The owner confirms the choice in the design record.
 
-See the skill draft in Reference B and 7. Design and plan for the full procedure.
+See the skill draft in Reference B and 3. Making an existing codebase agent-ready for the full procedure.
 
 Report the constraints, one paragraph per design and a score table. Name the chosen base and the ideas you borrowed. List rejected ideas with reasons and include the example file path.
 
@@ -1108,7 +1111,7 @@ Add <module>/example showing the shortest correct call of <main exports>.
 
 Add the routing flag “needs a person” to the verdict if a finding requires human judgment, a guard file changed (M35) or three rounds ended without a pass.
 
-A new commit voids the verdict unless it qualifies under “Decide whether an old verdict survives a new patch” in 6. Review and merge.
+A new commit voids the verdict unless it qualifies under “Decide whether an old verdict survives a new patch” in 8. Review, integration and release.
 
 Report the commit hash and which checklist IDs ran or were skipped. Include each tagged finding with its evidence and propose a mechanism for each important finding. Give the verdict and any routing flag. See the skill draft in Reference B.
 
@@ -1132,10 +1135,10 @@ Report the commit hash and which checklist IDs ran or were skipped. Include each
 
 **Trigger.** Run on every CI build. Update baselines after each merge to main.
 
-1. Record each rule's ID, mode (`off`, `observe` or `enforce`), owner and mode start date in `architecture/rules`. Default to observe. In a new codebase, enforce day-one rules with empty baselines (see 3. Guardrails and corrections).
+1. Record each rule's ID, mode (`off`, `observe` or `enforce`), owner and mode start date in `architecture/rules`. Default to observe. In a new codebase, enforce day-one rules with empty baselines (see 5. Engineering constraints).
 2. In observe mode, log violations to `artifacts/observe/<rule>` without blocking changes. Before switching to enforce mode, the owner reviews the log. The suggested threshold is at most 1 false flag in 20.
 3. In enforce mode, match each violation against `architecture/baselines/<rule>` by file and normalized content fingerprint. Use rename detection so moves add no cases. Fail on any unmatched violation, even if the total count fell.
-4. After each merge, run the baseline tool to drop resolved cases and open a change. Tool-generated reductions need no human owner and may merge under 6. Review and merge (M35).
+4. After each merge, run the baseline tool to drop resolved cases and open a change. Tool-generated reductions need no human owner and may merge under 8. Review, integration and release (M35).
 5. Treat any new entry or count increase as a guard change. Fail it unless a human owner used the baseline tool.
 6. Report each baseline's size and trend weekly.
 
@@ -1243,7 +1246,7 @@ Delete <export>, its internal code and its tests in this change.
 4. If removing an export prevents a base test from compiling, stop automated work. Preserve the failure evidence and refer the change for supervised reshape review.
 5. If a fix requires a guard file edit (M35), stop and notify its human owner. The job must never edit guards.
 6. Compare the counts of clones, baseline entries, exports and unused code. Close drafts that reduce none of the four.
-7. Run M30 independently as a draft check. Close drafts that fail. Flag inconclusive results for a person. Leave surviving changes in draft. A person can take over under chapter 6.
+7. Run M30 independently as a draft check. Close drafts that fail. Flag inconclusive results for a person. Leave surviving changes in draft. A person can take over under chapter 8.
 8. Limit open automation changes and pause after consecutive nights of human rejections. Suggested limits are five open changes and two nights in a row.
 
 In each draft description, name the candidate and give the counts before and after, the refactor pin result and the review verdict. Post one nightly summary with counts opened, closed and paused.
@@ -1329,7 +1332,7 @@ A rule must fail on a real past mistake and tell the agent what to do instead.
 
 **Proof.** Submit a fixture rule that passes its bad fixture. Separately, omit the replacement from a message. Admission must fail both times.
 
-**Exceptions.** For a new boundary with no past mistakes, a human can mark `evidence: preventive`. In that case, one constructed violation can replace the real fixture and two past occurrences (chapter 3).
+**Exceptions.** For a new boundary with no past mistakes, a human can mark `evidence: preventive`. In that case, one constructed violation can replace the real fixture and two past occurrences (chapter 5).
 
 Before enforcement, the rule owner reads each message once to catch wording the list misses.
 
@@ -1460,7 +1463,7 @@ Revise the change. Do not edit the test set to pass.
 
 **Proof.** Delete one checklist item from the skill. Recall must drop for the cases it covers and the check must fail.
 
-**Exceptions.** Before acting on scores, check that every run completed the task and that the scenario matters. Confirm that the gap persists across trials and available models (see 5. Tests, formal checks and measurement).
+**Exceptions.** Before acting on scores, check that every run completed the task and that the scenario matters. Confirm that the gap persists across trials and available models (see 10. Improving the engineering system).
 
 Small sets invite overfitting. Stop tuning when further gains depend on fitting the test set.
 
@@ -1473,7 +1476,7 @@ Small sets invite overfitting. Stop tuning when further gains depend on fitting 
 | New project or fast prototype | Enforce the day-one set before agents establish conflicting patterns. |
 | Existing prototype | Refactor to the intended structure before increasing change volume. |
 
-One engineer using agents can produce as many changes as a large group. Even small teams need fixed frameworks, visible conventions, merge-blocking checks and restricted credentials. Weigh the cost of a rewrite or deep refactor case by case. See 1. Principles for costs, stages of trust and team adoption.
+One engineer using agents can produce as many changes as a large group. Even small teams need fixed frameworks, visible conventions, merge-blocking checks and restricted credentials. Weigh the cost of a rewrite or deep refactor case by case. See 1. How agents work with software for costs, stages of trust and team adoption.
 
 ### The first five on an existing codebase
 

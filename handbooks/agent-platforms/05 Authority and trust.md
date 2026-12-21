@@ -1,6 +1,8 @@
-# 1. Limit what each run can do
+# 5. Authority and trust
 
 <a id="plt-01"></a>
+
+[Contents](00%20Start%20here.md) · [PLT-01](#audit) · [6. State, continuity and recovery](06%20State,%20continuity%20and%20recovery.md) →
 
 The team lets QA file issues. Only the release job has permission to merge. The code host blocks QA's merge attempt on a laptop, yet the same attempt succeeds on a hosted worker. A shared profile grants every hosted job merge rights.
 
@@ -20,12 +22,18 @@ Keep the shared profile if QA can file issues and cannot merge even with setting
 
 A wildcard can protect every matching file present at startup and miss files created later. If the rule covers both, have the same test worker try to edit one of each.
 
+## Scope each run and end access when work ends
+
+In the migration, a draft-only worker needs branch and pull-request permission on its single assigned repository and no merge rights. Granting one service account write access across all 100 repositories lets a single misdirected run alter unrelated services.
+
+End that access as soon as the run finishes, fails or is canceled. One option is to issue short-lived tokens tied to the run and revoke them on exit. To verify expiry, end a test run and have the same sandbox attempt a write with its prior grant to confirm the code host rejects it.
+
 ## Audit
 
 **Decision.** Does each environment enforce the worker's assigned permissions?
 
-**Inspect.** Trace each host's requests through inherited sessions and delegates to the account the service saw. Compare permissions with the owner's grant. Check each denial reason and the result at the destination. For wildcards covering new files, compare the same worker's attempts on matching files created before and after launch.
+**Inspect.** Trace each host's requests through inherited sessions and delegates to the account the service saw. Compare permissions with the owner's grant. Check each denial reason and the result at the destination. For wildcards covering new files, compare the same worker's attempts on matching files created before and after launch. Confirm that each run's repository grant ends when the work ends.
 
-**Gap.** A restricted worker inherits merge rights from a shared profile, or the platform blocks an action the task requires.
+**Gap.** A restricted worker inherits merge rights from a shared profile, or the platform blocks an action the task requires. An expired assignment still permits writes.
 
-**Accept.** In each environment, permissions allow the intended action and block the forbidden one. The destination shows the intended result and no forbidden change. A local sandbox and a hosted service can enforce the same limits in different ways.
+**Accept.** In each environment, permissions allow the intended action and block the forbidden one. The destination shows the intended result and no forbidden change. A local sandbox and a hosted service can enforce the same limits in different ways. The grant ends with the assignment.

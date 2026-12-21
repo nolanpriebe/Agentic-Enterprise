@@ -1,8 +1,10 @@
-# 1. Principles
+# 1. How agents work with software
 
 <a id="ch-01"></a>
 
-Every tool call can succeed while the agent still reaches the wrong conclusion. Tools determine what it can actually do. Its instructions and visible evidence shape what it tries, observes and decides next.
+[Contents](00%20Start%20here.md) · [CH-01](#audit) · [2. Designing for change](02%20Designing%20for%20change.md) →
+
+An agent chooses its next action from the instructions, code and tool results it can see. A test that reads the new serializer’s own output can pass while a downstream service can no longer read the message. Give the agent the same evidence a maintainer would need to catch that error.
 
 Suppose a support agent reports a fix and a development agent runs the tests. If the tests ran on yesterday’s build, the report tells you nothing about today’s fix. The same mistake is possible when one agent does both jobs. Record which build produced the evidence and check it against the build that will ship.
 
@@ -59,7 +61,7 @@ An agent sees only the files it opens. Reference A lists the mechanisms that add
 | Keep new product work in isolated files. | Give each feature a folder. Discover extensions by filename so contributors can add files without editing a shared list or central switch. | M12, backed by M11 and M13 |
 | Review exceptions as architecture changes. | State the narrow exception explicitly and name its owner. A suppression alone is insufficient. | M38, backed by M35 |
 
-See **2. Structure the codebase** for folder boundaries, ownership and contracts.
+See **2. Designing for change** for folder boundaries, ownership and contracts.
 
 ### What should you change after a mistake?
 
@@ -67,7 +69,7 @@ See **2. Structure the codebase** for folder boundaries, ownership and contracts
 
 **6. Give each feature a home.** Keep its decisions in one folder per execution zone. A dedicated package counts. Check that every caller uses it before recommending a move.
 
-**7. Act on the second occurrence.** If two reviews flag the same mistake, change the design or add a check that catches it (chapter 3).
+**7. Act on the second occurrence.** If two reviews flag the same mistake, change the design or add a check that catches it (chapter 5).
 
 **8. Fix the design mismatch behind a workaround.** Once you fix the cause, add a check that rejects the workaround wherever it appears.
 
@@ -79,7 +81,7 @@ See **2. Structure the codebase** for folder boundaries, ownership and contracts
 
 **11. Review evidence for every change and sample the code.** Match the artifacts to the revision being shipped. Ask the agent to show what happened in the product. Sample merged code to judge design.
 
-**12. Give agents one reusable tool to run the real product.** Build a small command-line tool that launches the product, drives it and captures results. Keep one verification skill in the repository so teammates and automations can repeat the same steps. See **4. Runtime verification**.
+**12. Give agents one reusable tool to run the real product.** Build a small command-line tool that launches the product, drives it and captures results. Keep one verification skill in the repository so teammates and automations can repeat the same steps. See **4. Making correctness observable**.
 
 **13. Map features from the user's point of view.** Keep one file per feature. Give it a name people and agents can share, describe how users reach it and specify the observable result that proves it works.
 
@@ -100,13 +102,13 @@ Assess one workflow at a time. A team may automate documentation fixes while sup
 | 1. Supervised | You start, supervise and verify each change. | Every change before merge |
 | 2. Local verification | You start the work and watch the agent verify it on the real product. | Before merge, on evidence |
 | 3. Automated line | A trusted event starts the work. The agent verifies it in an isolated environment. | Before merge, on evidence |
-| 4. Self-merge | Eligible changes may merge under the conditions in chapter 6. | After merge, plus code sampling. Protected changes still require prior approval. |
+| 4. Self-merge | Eligible changes may merge under the conditions in chapter 8. | After merge, plus code sampling. Protected changes still require prior approval. |
 
 ### What must change before you advance?
 
 - **Enter stage 2** when a person can repeat the agent’s checks and the checks reject a known failure on the same surface.
 - **Enter stage 3** after a supervised run handles a duplicate trigger, a missing prerequisite and a failed verification without an unintended write.
-- **Enter stage 4** only for an explicitly authorized class of changes. Verify every merge condition in chapter 6 and demonstrate how to stop the workflow and recover a bad change.
+- **Enter stage 4** only for an explicitly authorized class of changes. Verify every merge condition in chapter 8 and demonstrate how to stop the workflow and recover a bad change.
 
 Set failure limits and review capacity before the trial. Before moving human review after merge, replay the selection rule on past changes using only evidence available at review. Check the selected group against later incidents, user reports and failed releases, including faults fixed without a rollback. Keep prior review if that group exceeds its limit.
 
@@ -118,7 +120,7 @@ Reduce authority when verification misses known errors and reduce concurrency wh
 
 Each day, six fixes enter review and reviewers finish four. The queue grows by two fixes a day. Before assigning more fixes, check why the oldest fixes are still waiting.
 
-If reviewers spend most of their time rebuilding the app, try the preview in **4. Runtime verification**. If a product decision is missing, send the question and supporting evidence to the owner.
+If reviewers spend most of their time rebuilding the app, try the preview in **4. Making correctness observable**. If a product decision is missing, send the question and supporting evidence to the owner.
 
 ### Did fixes reach users sooner?
 
@@ -131,7 +133,7 @@ Choose one kind of work and define its endpoints before counting. For small cust
 | Which items have stalled? | Count unfinished items and record the age of the oldest. |
 | Did quality hold? | Count reopened fixes, regressions and rollbacks over the same follow-up period for each release. |
 
-Change one thing where work waits longest. Compare similar batches before and after. Keep the change if fixes reach users sooner or more fixes ship, without an increase in defects. See **10. Automation** for limits on new work.
+Change one thing where work waits longest. Compare similar batches before and after. Keep the change if fixes reach users sooner or more fixes ship, without an increase in defects. See **9. Progressing toward autonomous engineering** for limits on new work.
 
 If the team also switched from weekly to daily releases, you can report how much sooner users got their fixes. The comparison alone can’t tell you whether the agent saved time.
 
@@ -143,7 +145,7 @@ Compare that cost with the hours people would spend checking the same rules on e
 
 - **Model costs.** Choose a model after the constraints are in place. Compare capability and cost on your own changes. Include retries and human repair time in the comparison.
 - **Contributor time.** Strict checks can frustrate people writing code by hand. Agents can handle the corrections. New engineers, designers and product staff can ship fixes and features through the same checks. An engineer still reviews and approves contributions from non-engineers. Track how often these changes pass without rework.
-- **Shared automation.** Reuse the team's verification skill for first-pass report triage. An “already fixed” result saves a manual investigation. Give stakeholders a summary agent that reports what merged overnight. See **10. Automation**.
+- **Shared automation.** Reuse the team's verification skill for first-pass report triage. An “already fixed” result saves a manual investigation. Give stakeholders a summary agent that reports what merged overnight. See **9. Progressing toward autonomous engineering**.
 
 ## Audit
 

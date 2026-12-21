@@ -1,6 +1,8 @@
-# 2. Resume an interrupted task
+# 6. State, continuity and recovery
 
 <a id="plt-02"></a>
+
+[Contents](00%20Start%20here.md) · [PLT-02](#audit) · [7. Orchestration and scale](07%20Orchestration%20and%20scale.md) →
 
 An agent on a laptop files an issue for report 81. The tracker creates issue 542, but the connection drops before the agent sees the number. A hosted worker sees a timeout and files issue 543.
 
@@ -25,12 +27,20 @@ In a test project, drop the reply and switch hosts. Try the handoff without the 
 
 Repeat with cancellation mid-handoff. Account for the first request and verify neither host starts another write.
 
+## Assign branch ownership and refuse stale writers
+
+Counting attempts alone cannot stop two workers from pushing to one branch. In the migration, a stalled worker can wake up after a replacement has updated the service branch and overwrite the newer candidate revision.
+
+Assign ownership of each target branch or mutable reference to one active run at a time, and enforce destination-side refusal of stale writers. Have the destination verify the current owner on each write, or revoke the old grant before assigning a replacement. Checking only the expected branch revision misses a displaced worker that still knows the current revision.
+
+In a test repository, pause worker A and transfer ownership to B. Try a write from A before B pushes and again after A reads B’s new revision. Confirm the code host refuses both attempts and accepts B’s write.
+
 ## Audit
 
 **Decision.** Can another worker resume without repeating an effect or overriding a stop?
 
-**Inspect.** Use the action reference to identify the workers and count attempts across the handoff. Check what the destination recorded for that reference. An empty search leaves the outcome uncertain if an earlier request could still finish. Check pending work after cancellation or the last allowed attempt.
+**Inspect.** Use the action reference to identify the workers and count attempts across the handoff. Check what the destination recorded for that reference. An empty search leaves the outcome uncertain if an earlier request could still finish. Check pending work after cancellation or the last allowed attempt. Verify which worker owns each target branch or reference and confirm that the destination refuses writes from a displaced worker.
 
-**Gap.** A retry creates a second issue, or a replacement starts a new write after the task stopped.
+**Gap.** A retry creates a second issue, or a replacement starts a new write after the task stopped. A displaced worker can overwrite the replacement’s revision.
 
-**Accept.** The replacement reuses a confirmed result or completes a missing action once. If the outcome is uncertain, it holds the write unless the destination guarantees a single effect for that reference. After a stop, neither worker starts another write. After the last allowed attempt, neither worker retries that action.
+**Accept.** The replacement reuses a confirmed result or completes a missing action once. If the outcome is uncertain, it holds the write unless the destination guarantees a single effect for that reference. After a stop, neither worker starts another write. After the last allowed attempt, neither worker retries that action. The destination rejects stale writes after a handoff.

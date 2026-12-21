@@ -353,8 +353,8 @@ class IntakeTests(BookFixture):
         ask.return_value["edits"][0]["current"] = "Invented"
         proposal = intake.frame("https://example.org/simplify")
         self.assertNotEqual(proposal["edits"][0]["current"], "Invented")
-        self.assertIn("# 8.", proposal["chapter"])
-        self.assertIn("# 10.", proposal["chapter"])
+        self.assertIn("# 7.", proposal["chapter"])
+        self.assertIn("# 9.", proposal["chapter"])
         vote = Mock(return_value=dict(MAJORITY))
         with TemporaryDirectory() as folder:
             state = Path(folder)

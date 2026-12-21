@@ -11,14 +11,14 @@ Find the owning chapter through the affected handbook's contents under [handbook
 
 1. Principles. Can an existing check prevent a repeated error?
 2. Structure. Does one source own the guidance and its ID?
-3. Guardrails. Does a bad input point to the fix?
-4. Runtime. Does the documented command produce the promised result here?
-5. Tests. Does the check reject the failure and accept a valid alternative?
-6. Review. Does the evidence cover the current diff?
-7. Design. Would a simpler change solve the same problem?
-8. Direction. Are the task boundary and stopping point clear?
-9. Skills. When should the instruction apply or stay idle?
-10. Automation. Can a failed run be retried without duplicate effects?
+3. Retrofit. Would a simpler change preserve the existing contract?
+4. Correctness. Does the documented check run and reject a known failure here?
+5. Guardrails. Does a bad input point to the fix?
+6. Skills. When should the instruction apply or stay idle?
+7. Direction. Are the task boundary and stopping point clear?
+8. Review. Does the evidence cover the current diff?
+9. Automation. Can a failed run be retried without duplicate effects?
+10. Improvement. Does the comparison cover the failure and a valid alternative?
 
 Reuse evidence from [the repository checks](../../../AGENTS.md) while it still applies. For remaining uncertainty, try the smallest relevant example. For a proof edit, compare the same sample against the old and new wording.
 

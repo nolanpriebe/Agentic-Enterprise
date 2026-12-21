@@ -11,7 +11,7 @@ Identify the target revision, local changes in scope and handbook [version](../.
 
 For “audit this repo”, cover all ten chapters and every active mechanism. A request for the top three findings limits the summary only. For an explicitly focused request, state the narrower scope and name the omitted areas. Never present a readiness check on one pipeline as a full audit.
 
-From the trusted handbook folder, run `python tools/audit.py plan`. For a chapter use `--chapter 2`. Without Python, use each chapter's closing Audit and the Chapter column in the [index](../../../handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#index). Follow only the relevant references. Read the mechanism's Purpose and Proof when judging an alternative or reporting a fault.
+From the trusted handbook folder, run `python tools/audit.py plan`. Use the reading number in [Contents](../../../handbooks/engineering/00%20Start%20here.md#chapters) for `--chapter`. Keep the permanent ID from the plan in the report. For example, chapter 3 returns CH-07 and its design checks. Without Python, use each chapter's closing Audit and the Chapter column in the [index](../../../handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#index). Follow only the relevant references. Read the mechanism's Purpose and Proof when judging an alternative or reporting a fault.
 
 For authorized parallel work, assign each chapter and its indexed checks once. Give reviewers the same revision, scope and evidence standard. A chapter with no numbered mechanisms still has an audit question. Reconcile conflicting observations against the files before combining results.
 

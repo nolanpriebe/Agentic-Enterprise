@@ -1,6 +1,10 @@
-# 2. Structure the codebase
+# 2. Designing for change
 
 <a id="ch-02"></a>
+
+[Contents](00%20Start%20here.md) · [CH-02](#audit) · [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) →
+
+Business rules and shared tools change for different reasons. If the free delivery threshold changes, the team should edit one feature. If a serialization library changes, it should be possible to replace the library in its registered module without editing every business rule.
 
 An agent adding a screen should be able to copy the nearest feature’s layout, add files in one folder and pass the build without editing a shared list. Make the folder tree show where code belongs and the build reject misplaced dependencies.
 
@@ -9,7 +13,7 @@ An agent adding a screen should be able to copy the nearest feature’s layout, 
 Write one boundary map listing execution zones, their folders, the layers in each zone and the references each layer allows (M14, M5). Check for references between zones first.
 
 - **New codebase.** Create the map, `platform/` and the feature scaffold before the first feature. Enforce the [day-one checks](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines.
-- **Existing codebase.** Build the dependency graph. Run each check in observe mode first. When switching it to enforce mode, record existing violations as its baseline and fail only on new ones (M31, chapter 3).
+- **Existing codebase.** Build the dependency graph. Run each check in observe mode first. When switching it to enforce mode, record existing violations as its baseline and fail only on new ones (M31, chapter 5).
 
 Next, enforce one folder per feature (M11) and one entry point per module (M1). Register durable values and their owners, beginning with values involved in past incidents (M16). Parse outside data into domain types (M9). Register the first API agents misused twice and name its replacement (M20).
 
@@ -40,7 +44,7 @@ Use this map as a default.
 | Platform | Only itself |
 | Shared declarations | Nothing |
 
-Move common logic down a layer. For an in-process callback, have the higher layer register a typed contribution at startup. The lower layer never imports the higher one. Use a port for a remote dependency (M7).
+Move shared infrastructure down a layer. Keep business policy with its feature. For an in-process callback, have the higher layer register a typed contribution at startup. The lower layer never imports the higher one. Use a port for a remote dependency (M7).
 
 ### Build the platform without the application
 
@@ -49,6 +53,8 @@ The application consists of features. The **platform** in `platform/` supports e
 *Reference A* — M14. Execution zones in top-level folders · M5. Boundary map with direction and cycle check · M6. Platform never references the application
 
 ## How do I add a feature?
+
+A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Both teams have passing tests. Trace both paths at 99, 100 and 101 points before changing anything. Confirm the intended threshold with the owner and verify both paths after the fix.
 
 **One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Within one zone, checkout and email can both call that package. Neither caller owns the eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
 
@@ -62,7 +68,7 @@ Use **Feature folder layout** in Reference C as the scaffold template. The comma
 
 Reject a missing required file or an unknown child. Also reject loose source files in the features folder, nested features and ownerless folders such as `utils`, `helpers`, `common`, `misc` or `lib`.
 
-Keep code in the feature that uses it. When two features need it, move it into a named platform module.
+A second caller does not change who owns the rule. Approve cross-feature dependencies through the boundary map (M13). Keep each vendor library in its registered module (M21). A shared infrastructure module can live in the platform if its dependencies meet the layer rules. Keep incidental helpers local until they share a reason to change.
 
 ### Register contributions by file name
 
@@ -99,13 +105,13 @@ Other modules may reference only the **entry point**, a single file. Hide implem
 
 Pass the payment client into the module. Have the discount function return a discount and let its caller update the cart total. Fewer methods reduce the number of tests, and fewer parameters simplify setup.
 
-Keep decisions in pure functions under `core/`. They cannot read the clock, draw random values, perform I/O or hold mutable module-level state. A thin caller fetches inputs, calls the core and performs the effect it returns. Chapter 5 covers interface tests (M23 through M26).
+Keep decisions in pure functions under `core/`. They cannot read the clock, draw random values, perform I/O or hold mutable module-level state. A thin caller fetches inputs, calls the core and performs the effect it returns. Chapter 4 covers interface tests (M23 through M26).
 
 ### Delete wrappers that only forward
 
 Imagine deleting a wrapper. Keep it if callers would repeat its logic, and delete the pass-through if they can call the target directly (M3). Check one-caller wrappers, single-implementation adapters and forwarding methods.
 
-A wrapper supplying a default argument changes the parameters and earns its place. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 3).
+A wrapper supplying a default argument changes the parameters and earns its place. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 5).
 
 Can a new reader trace a value to its source and identify what can change it in under 30 seconds? If they cannot, cut forwarding calls and narrow the scope of state.
 
@@ -116,7 +122,7 @@ Prefer a return value over mutation, then a local over a field, a field over mod
 Once tests pass, examine every module the change touched. “No change needed” is valid.
 
 1. Before merging modules, classify each shared dependency using the table below. Never merge modules with different state owners.
-2. Send any non-trivial reshape to the design-it-twice practice (M28, chapter 7).
+2. Send any non-trivial reshape to the design-it-twice practice (M28, chapter 3).
 3. Keep each reshape in its own commit and run the interface tests. Name the repeated code or caller obligation it removes, such as a required call order. Fewer lines alone cannot justify it. Start with at most three reshapes per change.
 
 *Reference A* — M1. One entry point per module · M2. Surface snapshot with growth budget · M8. Pure core cannot reach I/O · M3. Pass-through and wrapper lint · M4. Deepening pass on every change
@@ -140,7 +146,7 @@ Register each port, its category and its adapters, and delete adapters wired int
 
 A human may approve a marked extension point for outside plug-ins with one built-in adapter.
 
-Chapter 5 covers keeping adapters in agreement and limiting test doubles to declared ports (M24, M25).
+Chapter 4 covers keeping adapters in agreement and limiting test doubles to declared ports (M24, M25).
 
 ### When should an agent audit seams?
 
@@ -158,7 +164,7 @@ Only the owner holds the write handle, in `internal/`. Keep literal table names,
 
 ### Can each worker use its own copy of the data?
 
-What happens if another actor changes this object at the same time? If anything changes for the first actor, isolate the state. Apply the same test to parallel agents (chapter 8).
+What happens if another actor changes this object at the same time? If anything changes for the first actor, isolate the state. Apply the same test to parallel agents (chapter 7).
 
 - **Independent facts.** Give each actor its own file, key, branch or state folder by default. Merge the pieces when reading. Two workers updating different fields in one file still share a write target.
 - **One required target.** Identify the invariant that requires sharing before adding a lock. Enforce serialization with a lock file, single writer, sequential phases or compare-and-swap. Instructions to take turns cannot enforce it.
@@ -176,7 +182,7 @@ Retry the same request after a crash at each step. Check that it takes effect on
 
 **Repeated facts (M18).** Generate every file that repeats a fact from its single source. Name the source in a header line. Edit only the source, regenerate and fail the build on drift. Fix timestamps or unstable ordering in the generator. Never exempt the file.
 
-**Repeated code (M19).** Move a block into its owner and call it from both modules. If it has no owner, create a platform module and migrate every copy in the same change. For boilerplate, test setup and data tables, share the structure where individual lines naturally repeat.
+**Repeated code (M19).** Move a block into its owner and call it from both modules. If it has no owner, choose a feature for business logic or a named platform module for infrastructure. Migrate all copies in the same change through approved dependencies. For boilerplate, test setup and data tables, share the structure where individual lines naturally repeat.
 
 *Reference A* — M16. One writer per durable value · M18. Generated artifacts with drift check · M19. Duplicate-block ratchet
 
@@ -193,7 +199,7 @@ Confine APIs that require judgment to approved platform folders. Provide a platf
 
 ### Can we add another package?
 
-Give each external system one adapter and each capability one provider. Register every new declared dependency with its capability, adapter folder and approver. Only that folder may reference the package. Use domain terms in the adapter and implement a port for remote or external dependencies.
+Give each external system one adapter and each capability one provider. Register every new declared dependency with its capability, adapter folder and approver. Only that folder may reference the package. M21 calls this folder an adapter folder. For an in-process library it simply contains the vendor dependency. Only a remote service or true external system requires a port with adapters under M7.
 
 - If a provider already exists, reject the second package and extend the adapter. During migration, allow two providers only with a legacy marker and expiry (M32).
 - With human approval, mark the standard library or a third-party framework the whole application depends on as usable everywhere.
@@ -201,7 +207,7 @@ Give each external system one adapter and each capability one provider. Register
 
 ### Where do retries belong?
 
-Keep fixed waits, timed polling, blanket retries, swallowed errors and suppressed checks inside platform primitives. Even a legitimate network retry with backoff belongs in one platform primitive. Chapter 3 covers the ban on comments that justify workarounds.
+Keep fixed waits, timed polling, blanket retries, swallowed errors and suppressed checks inside platform primitives. Even a legitimate network retry with backoff belongs in one platform primitive. Chapter 5 covers the ban on comments that justify workarounds.
 
 *Reference A* — M20. Restricted API registry · M21. One adapter and one provider per external capability · M22. No workarounds or justifying comments
 
@@ -223,7 +229,7 @@ Without static types, use a table test that fails on any unhandled state and eve
 
 ### Model the domain in one data structure
 
-Two flags allow four combinations. If some are impossible, model the valid states explicitly (M17). Revisit the data shape when each change adds another branch or several files repeat the same assumptions (M27, chapter 7).
+Two flags allow four combinations. If some are impossible, model the valid states explicitly (M17). Revisit the data shape when each change adds another branch or several files repeat the same assumptions (M27, chapter 3).
 
 | When you see | Use |
 |---|---|

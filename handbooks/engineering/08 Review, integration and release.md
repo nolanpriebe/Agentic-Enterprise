@@ -1,12 +1,16 @@
-# 6. Review and merge
+# 8. Review, integration and release
 
 <a id="ch-06"></a>
+
+[Contents](00%20Start%20here.md) · [CH-06](#audit) · [9. Progressing toward autonomous engineering](09%20Progressing%20toward%20autonomous%20engineering.md) →
+
+For the migration, service owners need to see which behavior must stay the same, what the consumer tests showed on the candidate revision and how to revert it. Limit open drafts to what the owners can review while that evidence is current. Even a passing draft needs the authorized owner to release it.
 
 ## What makes a change ready for review?
 
 Run the tests, build and linter on the committed head. **Mark the change ready and request formal review or a merge verdict only after all three pass.** You can open the change earlier as a draft so CI and automated reviewers can run while you work.
 
-A supervised run opens passing changes ready for review. By default, an unattended automated line opens drafts and leaves merging to a person. Opening a change never starts a watch.
+A supervised run may mark a passing change ready only when the assignment permits it. In this migration, the agent leaves the draft for the service owner. By default, an unattended automated line opens drafts and leaves merging to a person. Opening a change never starts a watch.
 
 ### Give each change one purpose
 
@@ -26,12 +30,12 @@ Attach an artifact for each check so reviewers can inspect the result without re
 | User interface | Screenshots or video of the changed flow in the running app |
 | Exact visual match | Screenshot diff against a frozen baseline |
 | Parser or migration | Result of replaying a saved input |
-| Performance | Before and after profiles, with the number vetted against Chapter 5’s benchmark checklist |
+| Performance | Before and after profiles, with the number vetted against Chapter 10’s benchmark checklist |
 | Storage | Value read back after writing it |
 | States and transitions | State diagram drawn from the checked model, reviewed alongside recordings |
 | Formally checked property | Result on the changed code, with any counterexample expressed as user steps |
 
-Chapter 4 covers runtime evidence. For long or unattended work, keep a decision log as described in Chapter 10.
+Chapter 4 covers runtime evidence. For long or unattended work, keep a decision log as described in Chapter 9.
 
 ### Test the assumption the change depends on
 
@@ -60,7 +64,7 @@ See *Blast-radius check* in Reference C.
 3. **Clean the diff.** Remove comments that narrate the code, defensive checks without supporting evidence, dead compatibility paths and unrelated edits.
 4. Run the deepening pass on touched modules (M4, Chapter 2).
 5. Use the title format `type(scope): subject`. Name the symbol if the change centers on one.
-6. Write the description in fewer than 40 lines. Use **Why**, **What changed**, **Scope**, **Tradeoffs**, **Blast radius**, **Verification** in that order. Omit empty headings. Open with the goal and who it affects. Link long evidence and include at most one measured number in the body. For structural changes, include a design record (M27, Chapter 7). See *Change description template* in Reference C.
+6. Write the description in fewer than 40 lines. Use **Why**, **What changed**, **Scope**, **Tradeoffs**, **Blast radius**, **Verification** in that order. Omit empty headings. Open with the goal and who it affects. Link long evidence and include at most one measured number in the body. For structural changes, include a design record (M27, Chapter 3). See *Change description template* in Reference C.
 7. Stack each follow-up on the preceding change’s branch so reviewers can consider each change separately.
 
 ## How should reviewers judge a change?
@@ -113,11 +117,11 @@ Turn each incident into a checklist question. Run it only when the diff matches 
 | Question and how to answer it | Can old records still load? Replay the saved record from the blast-radius check and show the result. |
 | History | Link the two incidents where old records failed to load. |
 
-Reject items without incident history. Rewrite or drop triggers the agent can’t detect in a diff. Retire an item once a type, lint rule or test enforces it on every change (Chapter 3).
+Reject items without incident history. Rewrite or drop triggers the agent can’t detect in a diff. Retire an item once a type, lint rule or test enforces it on every change (Chapter 5).
 
 ### When do you need more reviewers?
 
-By default, tune one reviewer first. Keep local guidance in the area’s review-guidance file. Read it from the base branch so the change can’t alter its own review criteria (M35, Chapter 3). Give each fresh round the previous findings and failures so the reviewer can focus on what changed.
+By default, tune one reviewer first. Keep local guidance in the area’s review-guidance file. Read it from the base branch so the change can’t alter its own review criteria (M35, Chapter 5). Give each fresh round the previous findings and failures so the reviewer can focus on what changed.
 
 Use several adversarial reviewers when a change has wide effects or reviewers disagree about a change or design. Wait until there’s code to run. Give each reviewer a separate checkout and, when available, a different model. Ask them to demonstrate bugs or regressions without applying fixes.
 
@@ -170,7 +174,7 @@ Check which actors the host actually allows to merge, including after a new push
 
 Leave the work to a person if someone has claimed it, it falls outside the authorized queue or it changes an interaction. Also reserve any category that policy assigns to named human reviewers. Adding or removing a dependency is one example.
 
-**A human owner must merge every guard change** (M35, M38, Chapter 3). Guards include checks and their rule data, the CI configuration that runs them, baselines, exceptions, review guidance, the agent instruction file and skills. Adding, editing or removing an exception always counts.
+**A human owner must merge every guard change** (M35, M38, Chapter 5). Guards include checks and their rule data, the CI configuration that runs them, baselines, exceptions, review guidance, the agent instruction file and skills. Adding, editing or removing an exception always counts.
 
 A baseline update qualifies for normal merge rules only if the check’s own tool produced it and it only removes entries or lowers counts.
 
@@ -216,16 +220,16 @@ For a full queue, obtain merge permission for the listed items before starting. 
 - Before accepting a verdict, the coordinator must confirm a live check through the interface users actually use and audit the owner’s evidence. Green CI covers only the head it ran on.
 - The coordinator audits at fixed intervals until all delegated work ends. One hour is a suggested starting interval.
 - Check main for changes that affect the patch before each merge. Avoid rebasing for every unrelated commit.
-- Only in a merge queue, an unrelated failure may get **one fresh build** to unblock that merge alone. Immediately report the test for repair or deletion (Chapter 5).
+- Only in a merge queue, an unrelated failure may get **one fresh build** to unblock that merge alone. Immediately report the test for repair or deletion (Chapter 4).
 - On a stop, every owner stands down immediately and writes nothing.
 
-See *Merge queue run* in Reference C for the steps, including stacking. Chapter 10 covers coordination and staged automated lines.
+See *Merge queue run* in Reference C for the steps, including stacking. Chapter 9 covers coordination and staged automated lines.
 
 ## Did the revised reviewer catch more bugs or raise more false alarms?
 
 Before changing a review skill, checklist or guidance, test the proposed version against a fixed set of past changes with known faults and one-sentence answer keys. Include clean controls to measure false alarms. Add every human override of a verdict as a new case.
 
-Credit only findings that identify the exact fault. Run each case several times, compare averages and vet the scores with Chapter 5’s benchmark checklist. **Merge only if recall holds steady or improves and false alarms on clean controls stay level or fall.** Stop tuning when further gains would come from fitting the test set.
+Credit only findings that identify the exact fault. Run each case several times, compare averages and vet the scores with Chapter 10’s benchmark checklist. **Merge only if recall holds steady or improves and false alarms on clean controls stay level or fall.** Stop tuning when further gains would come from fitting the test set.
 
 See M40 in Reference A and *Reviewer evaluation method* in Reference C.
 

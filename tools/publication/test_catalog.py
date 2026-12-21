@@ -85,10 +85,11 @@ class CatalogTests(unittest.TestCase):
                         [sys.executable, "-I", root / "tools/handbook.py", command, "--book", slug],
                         text=True).strip()
 
-                self.assertIn(f"{slug} {h.version(h.book_path(slug))}: 4 IDs checked", run("check"))
+                count = 9 if prefix == "PLT" else 7
+                self.assertIn(f"{slug} {h.version(h.book_path(slug))}: {count} IDs checked", run("check"))
                 data = json.loads(run("catalog"))
                 self.assertEqual(data["book"], slug)
-                self.assertEqual(list(data["chapters"]), [f"{prefix}-{n:02}" for n in range(1, 5)])
+                self.assertEqual(sorted(data["chapters"]), [f"{prefix}-{n:02}" for n in range(1, count + 1)])
                 for fields in data["chapters"].values():
                     self.assertEqual(set(fields), {"decision", "inspect", "gap", "accept"})
                 archive = Path(run("pack"))
@@ -113,10 +114,12 @@ class CatalogTests(unittest.TestCase):
         slug = "agent-platforms"
         with TemporaryDirectory() as tmp:
             book = shutil.copytree(h.book_path(slug), Path(tmp) / slug)
-            chapter = next(book.glob("01 *.md"))
+            chapter = next(book.glob("05 *.md"))
             original = h.read(chapter)
             with patch.object(h, "BOOK", book.parent / "engineering"):
                 for broken in [original.replace("plt-01", "plt-02"),
+                               original.replace("plt-01", "plt-99"),
+                               original.replace("plt-01", "mea-01"),
                                original + '\n<a id="plt-01"></a>\n',
                                original.replace("**Inspect.** ", "**Inspect.** Read\n"),
                                original.replace("**Gap.** ", "**Accept.** ")]:

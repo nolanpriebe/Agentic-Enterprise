@@ -1,17 +1,27 @@
-# 7. Design and plan
+# 3. Making an existing codebase agent-ready
 
 <a id="ch-07"></a>
 
-Even a one-file change can move a decision or create a public interface. Check the structural triggers below first. For a local, reversible edit with an obvious approach, explain why you can skip a sketch.
+[Contents](00%20Start%20here.md) · [CH-07](#audit) · [4. Making correctness observable](04%20Making%20correctness%20observable.md) →
+
+Start with the service you need to change. Keep a healthy package intact. Trace callers, model annotations and downstream consumers before choosing where to isolate the library. If the service lacks tests, capture current behavior through the public interface before moving code.
+
+## Separate a refactor from a behavior change
+
+For the serialization migration, record which behavior consumers rely on, including rounding, missing fields, date precision and errors. Save representative inputs and expected outputs from the base revision. During the refactor, any difference blocks the change. If the old library contains a defect, agree on the corrected behavior with the owner and consumer, then fix it separately.
+
+Keep the existing serializer behind the public entry point first. If both providers must coexist, get owner approval and give the old one an expiry and a removal plan (M21, M32). Prove the replacement works in one service before widening the rollout.
 
 ## How much design does this change need?
 
+Even a one-file change can move a decision or create a public interface. Check the structural triggers below first. For a local, reversible edit with an obvious approach, explain why you can skip a sketch.
+
 | Task | What to do |
 | --- | --- |
-| Check a small finished change you still doubt | Run an adversarial review alone (Chapter 6) |
+| Check a small finished change you still doubt | Run an adversarial review alone (Chapter 8) |
 | Cross function boundaries or move state to a new owner | Sketch the design. Compare alternatives for large or contested changes |
 | Choose a name, format or algorithm that could benefit from independent attempts | Give each worker the same brief |
-| Fill a coverage matrix, run parallel checks or race declared options | Run workers in parallel and combine their findings in one report (Chapter 8) |
+| Fill a coverage matrix, run parallel checks or race declared options | Run workers in parallel and combine their findings in one report (Chapter 7) |
 | Resolve a question you can test | Build a throwaway prototype |
 | Settle a contested design that would be expensive to reverse | Sketch alternatives and run an adversarial review before shipping |
 | Land several changes in order | Write a plan once the design settles |
@@ -65,7 +75,7 @@ For M27, explain the choice, sketch the exported interface and compare at least 
 
 Record a pure rename as **mechanical** and skip comparison when export count and parameters stay unchanged.
 
-Use *Design record fields* in Reference C. M27 checks for the record. A reviewer who didn't write the change evaluates the decision (M30, Chapter 6).
+Use *Design record fields* in Reference C. M27 checks for the record. A reviewer who didn't write the change evaluates the decision (M30, Chapter 8).
 
 In a new codebase, add the record to the change description template. In an existing codebase, begin requesting records on structural changes. Run M27 in observe mode before switching to enforce mode.
 
@@ -83,9 +93,9 @@ See Reference A for the design record gate (M27), design it twice (M28) and exec
 
 ### Give each recurring kind of work a fixed procedure
 
-Copy the procedure into the task list before starting. If none fits, design one first. An investigation comparing alternatives ends with a recommendation and a table of tradeoffs (Chapter 8).
+Copy the procedure into the task list before starting. If none fits, design one first. An investigation comparing alternatives ends with a recommendation and a table of tradeoffs (Chapter 7).
 
-For large migrations, ambitious multi-part changes and work someone will review after stepping away, deliver the procedure before writing code. Every unattended run begins with this step (Chapter 10).
+For large migrations, ambitious multi-part changes and work someone will review after stepping away, deliver the procedure before writing code. Every unattended run begins with this step (Chapter 9).
 
 - Define a runnable finish check, quantify the scope and specify the checks and evidence the risk warrants.
 - Tackle the riskiest unknown first. Set up verification before building features.
@@ -133,7 +143,7 @@ Give each worker file paths, the data shape, the organizing structure (for examp
 
 The coordinator delegates implementation and verifies results where the change takes effect. An inconclusive check or one run on the wrong surface cannot pass. Run an adversarial review before shipping a contested design.
 
-Report what the team built, the choice and reasons, the checkpoint and open decisions, comparing alternatives in a table. Chapter 8 covers delegation and handovers.
+Report what the team built, the choice and reasons, the checkpoint and open decisions, comparing alternatives in a table. Chapter 7 covers delegation and handovers.
 
 ### Verify each change before starting the next
 
@@ -151,7 +161,7 @@ A regression test should fail locally before the fix. Commit it with the fix onc
 
 Only a planned rewrite or migration with explicit phase boundaries may allow temporary failures. Declare in advance which checks may fail and between which boundaries, avoiding compatibility code added solely to keep intermediate steps stable.
 
-Keep reliable regression checks running for the affected areas. Require full static and runtime verification at completion (Chapter 4). For a pure refactor, the tests that pin behavior must pass at every step (Chapter 3).
+Keep reliable regression checks running for the affected areas. Require full static and runtime verification at completion (Chapter 4). For a pure refactor, the tests that pin behavior must pass at every step (Chapter 5).
 
 ## Audit
 

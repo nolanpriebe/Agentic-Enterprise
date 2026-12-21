@@ -1,28 +1,29 @@
 # Measurement & Adoption
 
-A returns desk reports that first drafts took half as long with agent help. The director wants to tell the board that the team can handle twice as many returns. A week later, customers are writing back. Some instructions sent items to the wrong warehouse.
+Faster drafts can shift work onto reviewers or hide defects that surface days after release. Before you fund a wider rollout, find out what the team actually delivered, how much human work it took and whether the result held up.
 
-Would you give agents more of the queue? Follow one fictional pilot through four decisions. Use the deadline and the cost of a mistake that matter to your customers.
+Start with one team and its existing records. Compare a recurring task with the way the team handles it today. Then try the same approach with a team that faces a different constraint.
 
-| Start with the claim | Find the decision |
-| --- | --- |
-| “Everyone uses it.” | [Count eligible requests](01%20Count%20eligible%20requests.md#mea-01) |
-| “Agents doubled productivity.” | [Test the speedup claim](02%20Test%20the%20speedup%20claim.md#mea-02) |
-| “Another agent will clear the backlog.” | [Decide whether to add an agent](03%20Decide%20whether%20to%20add%20an%20agent.md#mea-03) |
-| “Roll it out to every team.” | [Decide what to delegate next](04%20Decide%20what%20to%20delegate%20next.md#mea-04) |
+Two fictional examples run through this book. A software team is replacing a serialization library across 100 existing services. A returns desk is testing whether agents can help customers send goods to the right warehouse. Both teams have to decide which work to delegate next.
 
-## Would you extend a migration to more repositories?
+## Chapters
 
-Release records show ten existing services shipped a new library and two rolled back within a week, leaving eight upgrades that held. Exclude new repositories that started with the library from the migration count.
+Use the chapter number to read or run a focused audit. The audit ID stays with its decision when chapters move.
 
-Hosted logs alone leave local agent use unverified. Before extending the rollout, compare staff time and rollbacks with the last similar migration.
+| Chapter | Question | Audit |
+| --- | --- | --- |
+| [1. Finding work worth delegating](01%20Finding%20work%20worth%20delegating.md) | Which work should stay manual or scripted? | [MEA-05](01%20Finding%20work%20worth%20delegating.md#audit) |
+| [2. Establishing a baseline](02%20Establishing%20a%20baseline.md) | What did comparable work cost before the pilot? | [MEA-06](02%20Establishing%20a%20baseline.md#audit) |
+| [3. Understanding adoption](03%20Understanding%20adoption.md) | “Everyone uses it.” Who used it again? | [MEA-01](03%20Understanding%20adoption.md#audit) |
+| [4. Measuring productivity and quality](04%20Measuring%20productivity%20and%20quality.md) | “Drafts are twice as fast.” Did more work reach users? | [MEA-02](04%20Measuring%20productivity%20and%20quality.md#audit) |
+| [5. The economics of agent work](05%20The%20economics%20of%20agent%20work.md) | Would a second agent clear the backlog? | [MEA-03](05%20The%20economics%20of%20agent%20work.md#audit) |
+| [6. Scaling across the organization](06%20Scaling%20across%20the%20organization.md) | Will a second team see the same result? | [MEA-07](06%20Scaling%20across%20the%20organization.md#audit) |
+| [7. Reporting impact and directing investment](07%20Reporting%20impact%20and%20directing%20investment.md) | What should we fund, expand or stop? | [MEA-04](07%20Reporting%20impact%20and%20directing%20investment.md#audit) |
 
 ## Check a claim with an agent
 
-Give the agent the exact claim, the decision it would change and the records it may read. A dated export with request IDs can be enough. Keep customer messages private when counts and timestamps answer the question.
+Supply the claim and the decision it would change. A dated read-only export with request IDs can be enough. Keep customer messages private. For output per staff hour, check how work was assigned (chapter 4), how long review took (5) and what needed repair (7).
 
 > Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) to check our rollout recommendation. Rebuild the figures from the supplied records. Show one case that could change the decision, what we can still say and the smallest check that would settle any doubt. Keep the records read-only.
 
-For a single claim, start with the relevant chapter’s audit question. For output per staff hour, use chapter 2 to check how staff assigned the work. Include the time spent on review (chapter 3) and repairs (chapter 4).
-
-If the follow-up period is still open, report what shipped and mark later outcomes as pending. The [research index](../../research/README.md) gives context for testing these ideas elsewhere.
+Mark open follow-up windows pending, and see the [research index](../../research/README.md) for external studies cited later.

@@ -1,5 +1,11 @@
 # Engineering changes
 
+## 0.5.1
+
+The ten chapters now follow a change from design through release and improvement. Chapter 4 includes testing and formal verification. Chapter 10 covers benchmarks and regression checks. Clarified when two features may call the same owner. All 40 mechanism IDs and ten chapter checks retain their decisions.
+
+Use the current chapter number for `--chapter`. The contents map each chapter to its permanent audit ID. Earlier release notes use the chapter numbers of their release.
+
 ## 0.5.0
 
 The audit skill can follow a change through authorized read-only connections or supplied records. It checks which build ran after a deployment or rollback and leaves only unsupported claims open. Offline audits stay offline.

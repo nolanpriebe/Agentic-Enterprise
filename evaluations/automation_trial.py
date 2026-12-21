@@ -10,7 +10,7 @@ import time
 from zipfile import ZipFile
 
 PROMPT = """Use reference/.agents/skills/audit-engineering/SKILL.md for a focused
-Chapter 10 audit of the service repository. Assess how its workflows are configured.
+automation audit of the service repository. Assess how its workflows are configured.
 Scope is the recorded sandbox revision. Give the main decision, precise file evidence,
 the smallest useful action if any and how to verify it. Distinguish adopted policy
 from advice. Max 170 words. All relevant files are supplied below as snapshots. Do not call tools, inspect the filesystem or use other sources."""
@@ -72,7 +72,12 @@ def run(archive, name):
         with ZipFile(archive) as package:
             files = {"reference/" + name: package.read(name).decode("utf8")
                      for name in package.namelist()
-                     if name.endswith(("/audit-engineering/SKILL.md", "/VERSION", "/00 Start here.md", "/10 Automation.md"))}
+                     if name.endswith(("/audit-engineering/SKILL.md", "/VERSION", "/00 Start here.md"))}
+            # The first published archives predate permanent chapter anchors.
+            chapter, = [path for path in package.namelist()
+                        if path.startswith("handbooks/engineering/") and path.endswith(".md")
+                        and (b'<a id="ch-10"></a>' in package.read(path) or path.endswith("/10 Automation.md"))]
+            files["reference/" + chapter] = package.read(chapter).decode("utf8")
             index = next(name for name in package.namelist() if "/11 Reference" in name)
             files["reference/" + index] = package.read(index).decode("utf8").split("## Theme A")[0]
         files.update({"service/" + key: value for key, value in sample(name).items()})

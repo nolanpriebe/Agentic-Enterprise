@@ -1,10 +1,16 @@
-# 8. Direct the work
+# 7. Delegating engineering work
 
 <a id="ch-08"></a>
 
-> A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
+[Contents](00%20Start%20here.md) · [CH-08](#audit) · [8. Review, integration and release](08%20Review,%20integration%20and%20release.md) →
+
+Give the agent one service and a finish condition it can verify. For example, wrap the legacy serializer, switch libraries against the agreed fixtures, then remove the old provider. Make each step reversible. Keep changes to protected rules separate and follow the owner approval process in chapter 5.
+
+Stop and save the reproduction commands if rounding changes unexpectedly or the consumer contract is missing. Run additional services in parallel, each in an isolated workspace, only after the first service passes its checks and holds up after release.
 
 ## What should the prompt say?
+
+> A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
 
 Give every task a **goal**, a **finish condition** that can pass or fail, and **proof** the reviewer can inspect. A time limit tells the agent when to stop. It cannot tell you whether the work succeeded.
 
@@ -28,7 +34,7 @@ Before sending an important prompt, ask four questions.
 3. Which methods and tools would they use?
 4. What independent evidence could settle whether the result is right?
 
-Use the answers to sharpen the request without expanding its scope. When an experiment can settle a choice, ask for a prototype and a recommendation based on observations. Leave product and preference decisions to the person (chapter 7).
+Use the answers to sharpen the request without expanding its scope. When an experiment can settle a choice, ask for a prototype and a recommendation based on observations. Leave product and preference decisions to the person (chapter 3).
 
 ### Steer by naming a practice
 
@@ -47,10 +53,10 @@ To change course, restate the goal (“Reproduce it. Wait for review before fixi
 In the first message, state the goal and the smallest change that meets it, then proceed. Lead each report with what changes for the person.
 
 - Label each claim **measured**, **inferred** or **guess**. Show the evidence. Paste the failing output followed by the passing output. Compilation alone cannot prove the feature works (chapter 4).
-- Run every check you can instead of assigning it to the person (chapter 10). Name each practice that affected a decision and explain the choice. Cite only text you read this session.
+- Run every check you can instead of assigning it to the person (chapter 9). Name each practice that affected a decision and explain the choice. Cite only text you read this session.
 - Give your judgment and reasons, even when the answer is “no.” Challenge a faulty premise or a request to expand scope when the extra work would add little value.
 
-If the answer remains unclear, ask for plain language. If the run goes wrong, check your own instructions against *Pitfalls in directing agents* in Reference C. Prioritize a verification skill the agent can run on its own. Keep rules few and add one when the same failure occurs twice (chapter 9).
+If the answer remains unclear, ask for plain language. If the run goes wrong, check your own instructions against *Pitfalls in directing agents* in Reference C. Prioritize a verification skill the agent can run on its own. Keep rules few and add one when the same failure occurs twice (chapter 6).
 
 ## What do you need to know before editing?
 
@@ -91,10 +97,10 @@ Every delegate reads the contract first. A kickoff can override defaults within 
 
 - **Who directs the work?** The person is the operator even when an agent writes the kickoff. Begin every kickoff you write with the same contract pointer.
 - **What must pass?** Meet the stated criteria and all applicable checks. With no task-specific criteria, preserve existing behavior and pass the change’s own tests. Do not invent extra approvals.
-- **Who can block?** Apply the criteria for your role in chapter 6. A required check with missing evidence prevents approval. Report unrelated faults on the base separately.
+- **Who can block?** Apply the criteria for your role in chapter 8. A required check with missing evidence prevents approval. Report unrelated faults on the base separately.
 - **When can you proceed?** Make reversible decisions without asking. Report what you chose and why.
-- **When must you stop for a person?** Stop for a product or preference decision, a genuine dead end, the same check failing unexpectedly three times on one task, or an irreversible action. Examples include deploying, deleting data, force-pushing to a shared branch and messaging someone outside the run (chapter 10).
-- **When can you request review?** After tests, build and lint pass on the committed head. Open earlier work as a draft. Unattended workers hand off drafts to the coordinator (chapter 10).
+- **When must you stop for a person?** Stop for a product or preference decision, a genuine dead end, the same check failing unexpectedly three times on one task, or an irreversible action. Examples include deploying, deleting data, force-pushing to a shared branch and messaging someone outside the run (chapter 9).
+- **When can you request review?** After tests, build and lint pass on the committed head. Open earlier work as a draft. Unattended workers hand off drafts to the coordinator (chapter 9).
 
 ### Which tasks can run in parallel?
 
@@ -120,7 +126,7 @@ Branch independent changes directly from main so each can land separately. Separ
 
 ### Send the coordinator findings and file paths
 
-Send long files, repeated reads, per-feature source reviews, chat histories, profiles and memory snapshots to background delegates. Limit files and turns per phase. Keep only findings in the main thread. Supervise the edits and review the diff. Delegate implementation only where the procedure allows it. Chapter 10 limits edits in issue automation.
+Send long files, repeated reads, per-feature source reviews, chat histories, profiles and memory snapshots to background delegates. Limit files and turns per phase. Keep only findings in the main thread. Supervise the edits and review the diff. Delegate implementation only where the procedure allows it. Chapter 9 limits edits in issue automation.
 
 Pass file paths in each brief. By default, launch a fresh background delegate for every fix round, retry or queue item. Supply the original brief, later instructions, prior report and branch. Resume a delegate only if you need its checkout, uncommitted changes or running process.
 
@@ -177,7 +183,7 @@ Keep defaults until a comparison justifies a change. Compare model and reasoning
 1. Include representative cases and at least one that requires stopping. For bug fixes, include a confirmed defect, an already fixed bug and a report nobody can reproduce.
 2. Fix the brief, starting commit, tools, fixtures, time and cost limits, and checks. Tune each candidate for actual use. Give every attempt a clean working copy.
 3. Alternate candidates for **at least five trials per side**. Hide the answer key from workers. Run mechanical checks first. Have an independent reviewer score judgment calls under neutral labels.
-4. Reject any configuration that misses quality, time or permission requirements. Compare cost per accepted task among those that qualify (chapter 5). Report the median and range across trials.
+4. Reject any configuration that misses quality, time or permission requirements. Compare cost per accepted task among those that qualify (chapter 10). Report the median and range across trials.
 5. Choose the lowest-cost qualifying option. If costs are indistinguishable, retain the current default if it qualifies. If none qualify, keep a person supervising the work.
 
 For a comparison across tasks, the owning repository can use these folders. Reference existing skill cases and the M40 reviewer eval set directly.
@@ -286,7 +292,7 @@ Before freezing the benchmark, confirm it separates the target workload from eas
 
 If full runs limit exploration, try a cheaper test to rank candidates. Periodically run the full benchmark on the target hardware for a sample that includes low scorers. Drop the cheaper test if ranking differences beyond measurement noise change which candidates advance.
 
-For each attempt, name the mechanism you expect to affect and change one thing. Use the frozen full benchmark and regression checks to decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 10). Revert gains that break behavior. Keep simplifications that preserve behavior and leave the metric unchanged or better.
+For each attempt, name the mechanism you expect to affect and change one thing. Use the frozen full benchmark and regression checks to decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 9). Revert gains that break behavior. Keep simplifications that preserve behavior and leave the metric unchanged or better.
 
 If progress stalls, try a different category of change, combine near misses or reread the source. Stop when you meet both the original target and the minimum attempt count or when the remaining ideas cost more than they're worth.
 

@@ -10,6 +10,18 @@ from tools import publication
 from tools.assessment import plan, unique, validate
 
 
+# Chapter selectors follow the reader. Results keep their historic audit IDs.
+ORDER = {
+    "engineering": [1, 2, 7, 4, 3, 9, 8, 6, 10, 5],
+    "agent-platforms": [5, 6, 7, 8, 1, 2, 3, 9, 4],
+    "measurement-adoption": [5, 6, 1, 2, 3, 7, 4],
+}
+
+
+def sample_chapters(book):
+    return [ORDER[book].index(i) + 1 for i in (1, 2, 3)]
+
+
 SAMPLES = {
     "agent-platforms": {
         "PLT-01": dict(status="gap", evidence="QA merged change 42 through the shared release grant.",
@@ -29,6 +41,14 @@ SAMPLES = {
 
 
 class CoverageTests(unittest.TestCase):
+    def test_reading_order_preserves_audit_identity_and_mechanism_ownership(self):
+        for slug, order in ORDER.items():
+            prefix = publication.PREFIXES.get(slug, "CH")
+            for number, key in enumerate(order, 1):
+                self.assertIn(f"{prefix}-{key:02}", plan([number], slug)["checks"])
+        for chapter, ids in [(3, [27, 28, 29]), (4, [23, 24, 25, 26]), (5, range(31, 40)), (8, [30, 40])]:
+            self.assertEqual(set(list(plan([chapter])["checks"])[1:]), {f"ENG-M{i}" for i in ids})
+
     def test_full_run_matches_union_of_independent_chapters(self):
         work = plan()["checks"]
         partition = [key for n in range(1, 11) for key in plan([n])["checks"]]
@@ -42,7 +62,7 @@ class CoverageTests(unittest.TestCase):
     def test_reject_duplicate_results_and_unsupported_outcomes(self):
         with self.assertRaisesRegex(ValueError, "Duplicate key"):
             json.loads('{"CH-02":{}, "CH-02":{}}', object_pairs_hook=unique)
-        work = plan([8])
+        work = plan([7])
         key = "CH-08"
         for row in (None, {"status": "met"}, {"status": "unverified", "evidence": "No access"},
                     {"status": "out_of_scope", "evidence": " "}, {"status": "pending"}):
@@ -63,10 +83,10 @@ class CoverageTests(unittest.TestCase):
             for number, key in enumerate(full["checks"], 1):
                 self.assertEqual(plan([number], book)["checks"], {key: full["checks"][key]})
             with self.assertRaisesRegex(ValueError, "Unknown chapters"):
-                plan([1, 5], book)
+                plan([1, len(full["checks"]) + 1], book)
 
     def test_same_version_and_revision_do_not_make_books_interchangeable(self):
-        work = plan([1, 2, 3], "agent-platforms")
+        work = plan(sample_chapters("agent-platforms"), "agent-platforms")
         report = dict(version=work["version"], revision="abc", checks=SAMPLES["measurement-adoption"])
         with self.assertRaisesRegex(ValueError, "Missing checks: PLT-01"):
             validate(report, work, "abc")
@@ -80,7 +100,7 @@ class CoverageTests(unittest.TestCase):
 
     def test_gap_and_unverified_need_a_next_check(self):
         for book, checks in SAMPLES.items():
-            work = plan([1, 2, 3], book)
+            work = plan(sample_chapters(book), book)
             for key, row in checks.items():
                 if row["status"] in ("gap", "unverified"):
                     incomplete = {**checks, key: dict(row, next=" ")}
@@ -97,12 +117,13 @@ class CoverageTests(unittest.TestCase):
                     package.extractall(root)
                 self.assertFalse((root / "handbooks/engineering").exists())
                 audit = [sys.executable, "-I", root / "tools/audit.py"]
-                scope = ["--book", book, "--chapter", "1", "--chapter", "2", "--chapter", "3"]
+                numbers = list(map(str, sample_chapters(book)))
+                scope = ["--book", book] + [arg for n in numbers for arg in ("--chapter", n)]
                 work = json.loads(subprocess.check_output([*audit, "plan", *scope]))
-                self.assertEqual(work, plan([1, 2, 3], book))
+                self.assertEqual(work, plan(sample_chapters(book), book))
                 data = dict(version=work["version"], revision="abc", checks=checks)
                 result = subprocess.check_output([*audit, "check", *scope, "--revision", "abc"],
                                                  input=json.dumps(data), text=True)
-                expected = dict(book=book, scope=["1", "2", "3"], coverage_only=True,
+                expected = dict(book=book, scope=numbers, coverage_only=True,
                                 met=1, gap=1, unverified=1, out_of_scope=0)
                 self.assertEqual(json.loads(result), expected)

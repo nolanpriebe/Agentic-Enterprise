@@ -1,6 +1,10 @@
-# 3. Guardrails and corrections
+# 5. Engineering constraints
 
 <a id="ch-03"></a>
+
+[Contents](00%20Start%20here.md) · [CH-03](#audit) · [6. Giving agents organizational knowledge](06%20Giving%20agents%20organizational%20knowledge.md) →
+
+When an agent copies an old import, a reminder in one conversation changes little. Teach the build to reject new imports of the legacy serializer. Record the existing callers and let that list shrink as the migration progresses (M31, M32). Read the check from the base branch so a change cannot weaken its own test (M35).
 
 An agent reads an environment variable outside the settings module. You ask it to use the module. A week later, another change makes the same mistake. **On the second occurrence, change how the codebase handles settings.** Can you restrict environment access to the settings module? If the language still allows direct reads elsewhere, add a lint check that points to the settings module.
 
@@ -19,11 +23,11 @@ The agent skill **M39 Correct architecture at the highest level** finds recurrin
 
 ## How can you prevent the next occurrence?
 
-Follow the correction ladder from **1. Principles**. Stop at the first level that prevents or catches the mistake.
+Follow the correction ladder from **1. How agents work with software**. Stop at the first level that prevents or catches the mistake.
 
 | Level | Action |
 |---|---|
-| L1 Structure | Give each piece of state one owner and each task one supported path. Hide internals so invalid references fail. Generate synchronized lists from one source. Delete obsolete examples agents might copy. See **2. Structure the codebase**. |
+| L1 Structure | Give each piece of state one owner and each task one supported path. Hide internals so invalid references fail. Generate synchronized lists from one source. Delete obsolete examples agents might copy. See **2. Designing for change**. |
 | L2 Types | Define types that make the invalid state impossible to express. |
 | L3 Static checks | If the code still builds, ban the pattern with a lint rule or another static check. By default, run it in continuous integration (CI) on every change. |
 | L4 Tests and verification | Test observable behavior. Fix or delete tests that pass when behavior breaks or fail when only internals change. |
@@ -58,7 +62,7 @@ Before the first rule in a new codebase, create the rule-to-enforcer table and l
 
 **M37 Rule-to-enforcer table check** verifies that each named enforcer exists. Every new L5 row must explain why stronger levels cannot work. Record the initial L5 row count when you adopt the table. Any increase requires a separate guard change approved by the human owner (M31).
 
-Only a person may raise the line budget for prose outside the table. M37 also rejects new prose files outside allowed folders. Agents put design notes in the change description and add prose documents only on request. See **9. Rules and skills**.
+Only a person may raise the line budget for prose outside the table. M37 also rejects new prose files outside allowed folders. Agents put design notes in the change description and add prose documents only on request. See **6. Giving agents organizational knowledge**.
 
 ## What must a new check prove?
 
@@ -106,13 +110,13 @@ Roll out the commit gate in the same modes as other checks. It asks only whether
 - **Explained bypass.** State why verification was skipped in the commit message. Record `none` and the reason in the stamp.
 - **Anti-stall.** After two blocked commits in one session, allow the next commit.
 
-Both leave a queryable trace. A verdict applies to one commit. For reuse after a patch, see **Decide whether an old verdict survives a new patch** in **6. Review and merge**.
+Both leave a queryable trace. A verdict applies to one commit. For reuse after a patch, see **Decide whether an old verdict survives a new patch** in **8. Review, integration and release**.
 
 ## Who can change a guard?
 
 Under **M35 Checks read from the base branch**, CI runs guards from the base commit. Put guard edits in a separate change. A human owner must approve and merge it. **An agent never merges a guard change.**
 
-Protect checks and their rule data, the CI configuration that runs them, baselines, exceptions, review guidance, the agent instruction file and skills. Before shipping a review skill change, score it against past faults with **M40 Reviewer eval set**. See **6. Review and merge** for reviewer evaluation and normal merge conditions.
+Protect checks and their rule data, the CI configuration that runs them, baselines, exceptions, review guidance, the agent instruction file and skills. Before shipping a review skill change, score it against past faults with **M40 Reviewer eval set**. See **8. Review, integration and release** for reviewer evaluation and normal merge conditions.
 
 Apply these rules to changes that touch protected files or an inline exception.
 
@@ -169,7 +173,7 @@ Leave clear, local code alone. Keep a refactor only if readers have fewer layers
 
 For anything larger than a local tidy-up, follow **Refactoring steps against a behavior pin** in Reference C. Pin behavior, remove unnecessary code and reshape the rest in small steps. Keep the behavior checks passing at every step. Run the actual artifact to confirm its behavior stayed the same.
 
-If you uncover a bug or missing feature, ship the refactor with behavior unchanged first. Fix the bug or add the feature separately. For a redesign, follow the feature procedure in **7. Design and plan**.
+If you uncover a bug or missing feature, ship the refactor with behavior unchanged first. Fix the bug or add the feature separately. For a redesign, follow the feature procedure in **3. Making an existing codebase agent-ready**.
 
 ### Which unused code can you delete in this change?
 
@@ -182,7 +186,7 @@ Make the smallest change that meets observed needs. Keep the interface the same 
 
 ### When can cleanup run unattended?
 
-Run the cleanup by hand until people trust it. Then use **M34 Nightly deepening automation** to pick a few overdue baseline entries each night and open one small draft change per item, each with behavior pinned. By default, unattended automation cannot merge its own changes. See **10. Automation** for setup and **6. Review and merge** for merge conditions.
+Run the cleanup by hand until people trust it. Then use **M34 Nightly deepening automation** to pick a few overdue baseline entries each night and open one small draft change per item, each with behavior pinned. By default, unattended automation cannot merge its own changes. See **9. Progressing toward autonomous engineering** for setup and **8. Review, integration and release** for merge conditions.
 
 ## Which checks and rules can you retire?
 

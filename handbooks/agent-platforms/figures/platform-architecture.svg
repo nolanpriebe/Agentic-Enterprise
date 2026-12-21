@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="602" viewBox="0 0 1000 602" role="img" aria-labelledby="title desc">
+  <title id="title">Replacing one service’s serialization library</title>
+  <desc id="desc">The service must preserve the wire format, including rounding for its consumer. In this illustrative example, admission depends on stop status, service quota and reviewer availability. The agent can only draft a change. Cancellation blocks new writes while pending writes are checked. The repository confirms the draft revision. Only the service owner can release it. Match the revision to the release and its seven-day outcome. Use rollbacks and review delays to decide whether to admit more work.</desc>
+  <rect width="1000" height="602" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45">
+    <text x="32" y="49" font-size="31" font-weight="700">Replacing one service’s serialization library</text>
+    <text x="968" y="47" text-anchor="end" font-size="20" fill="#465f74">Illustrative example</text>
+    <path d="M32 73H968 M97 165H712 M97 256H712 M97 489H712" fill="none" stroke="#c5d1d9" stroke-width="1.6"/>
+
+    <!-- The solid path follows one task. -->
+    <path d="M56 143V176 M56 234V267 M56 325V408 M56 466V512" stroke="#385771" stroke-width="3" fill="none"/>
+    <path d="M49 172h14l-7 12Z M49 263h14l-7 12Z M49 404h14l-7 12Z M49 508h14l-7 12Z" fill="#385771"/>
+    <g fill="#e7eff5">
+      <circle cx="56" cy="119" r="25"/>
+      <circle cx="56" cy="210" r="25"/>
+      <circle cx="56" cy="301" r="25"/>
+      <circle cx="56" cy="442" r="25"/>
+    </g>
+    <circle cx="56" cy="545" r="25" fill="#006e68"/>
+    <g fill="none" stroke="#192f45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M51 108H45V132H67V108H61 M51 105H61V111H51Z M51 118H61 M51 124H58"/>
+      <path d="M43 221V199H49V221Z M63 221V199H69V221Z M49 210H59 M55 206L59 210L55 214"/>
+      <rect x="42" y="290" width="28" height="22" rx="2"/>
+      <path d="M48 296L53 301L48 306 M57 306H63"/>
+      <circle cx="49" cy="433" r="3"/>
+      <circle cx="49" cy="451" r="3"/>
+      <circle cx="64" cy="451" r="3"/>
+      <path d="M49 436V448 M64 448V439Q64 433 58 433H56 M60 429L56 433L60 437"/>
+      <path d="M44 545L52 553L68 536" stroke="#ffffff" stroke-width="3.6"/>
+    </g>
+
+    <g font-size="23" font-weight="700">
+      <text x="97" y="127">Assignment</text>
+      <text x="97" y="218">Admission</text>
+      <text x="97" y="309">Execution</text>
+      <text x="97" y="450">Destination</text>
+      <text x="97" y="539" fill="#006e68">Verified</text>
+      <text x="97" y="566" fill="#006e68">outcome</text>
+    </g>
+    <g font-size="21">
+      <text x="273" y="113">Preserve the wire format, including how</text>
+      <text x="273" y="140">the service rounds values for its consumer.</text>
+      <text x="273" y="204">Start only if the task is active, service quota</text>
+      <text x="273" y="231">remains and a reviewer has time.</text>
+      <text x="273" y="295">Give the run a draft-only identity,</text>
+      <text x="273" y="322">scoped tools and its own workspace.</text>
+      <text x="273" y="436">Confirm the draft revision in the repository.</text>
+      <text x="273" y="463" font-weight="700">Only the service owner can release it.</text>
+      <text x="273" y="539">Match the revision to the release. Did it</text>
+      <text x="273" y="566">hold for seven days or roll back?</text>
+    </g>
+
+    <rect x="89" y="346" width="623" height="48" rx="6" fill="#fff0e9"/>
+    <g fill="#9b3522">
+      <path d="M56 370H105" stroke="#9b3522" stroke-width="2.5"/>
+      <path d="M99 355H111L120 364V376L111 385H99L90 376V364Z"/>
+      <path d="M97 370H113" stroke="#ffffff" stroke-width="3"/>
+      <text x="133" y="377" font-size="20" font-weight="700">If cancelled</text>
+      <text x="273" y="377" font-size="20">Block new writes. Check any already sent.</text>
+    </g>
+
+    <!-- The return path informs admission for another service. -->
+    <g fill="#006e68">
+      <path d="M729 545H853Q870 545 870 528V459 M870 296V227Q870 210 853 210H739"
+            fill="none" stroke="#006e68" stroke-width="3" stroke-dasharray="8 6"/>
+      <circle cx="729" cy="545" r="5"/>
+      <path d="M725 210L741 202V218Z"/>
+      <g text-anchor="middle">
+        <text x="870" y="327" font-size="23" font-weight="700">Next service</text>
+        <g font-size="21">
+          <text x="870" y="362">Use review delays</text>
+          <text x="870" y="389">and rollbacks to</text>
+          <text x="870" y="416">decide whether to</text>
+          <text x="870" y="443">admit more work.</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
