@@ -28,6 +28,11 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("PLT-09 · 8.", h.guide("plt-09.a"))
         self.assertIn("MEA-01 · 3.", h.guide("MEA-01"))
         self.assertIn(h.mechanisms()["ENG-M35"]["proof"], h.guide("ENG-M35"))
+        folder = h.guide("ENG-M11")
+        self.assertIn(h.mechanisms()["ENG-M11"]["audit"], folder)
+        self.assertIn("#eng-m11", folder)
+        self.assertNotIn("Chapter example", folder)
+        self.assertIn("Chapter example", h.guide("CH-02"))
         self.assertIn(h.procedures("agent-platforms")["PLT-09.A"]["keep"], h.guide("PLT-09.A"))
         for unavailable in ("3", "PLT-09.Z", "ENG-M41"):
             with self.assertRaisesRegex(ValueError, "permanent ID"):

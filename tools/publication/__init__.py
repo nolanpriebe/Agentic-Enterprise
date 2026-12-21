@@ -329,7 +329,7 @@ def guide(key=None):
             chapter = list(data["guide"])[int(mechanism["chapter"]) - 1]
             path = quote(next(book.glob("11 *.md")).relative_to(ROOT).as_posix())
             detail = [f"### [{key} · {mechanism['title']}]({path}#{key.lower()})",
-                      mechanism["purpose"], "Proof · " + mechanism["proof"]]
+                      mechanism["purpose"], mechanism["audit"], "Proof · " + mechanism["proof"]]
         elif key in data["procedures"]:
             chapter = key.split(".")[0]
             procedure = data["procedures"][key]
@@ -343,10 +343,15 @@ def guide(key=None):
             continue
         item = data["guide"][chapter]
         path = item["path"]
+        # A chapter's featured example may illustrate a different decision.
+        # A specific ID opens its own instructions; the chapter remains available.
+        if detail:
+            return "\n\n".join([f"## {chapter} · {item['title']}", *detail,
+                                 f"[Explore this chapter]({path})"])
         sections = [f"- [{title}]({path}#{anchor})" for anchor, title in item["headings"].items()
                     if anchor != item["section"]]
         return "\n\n".join([f"## {chapter} · {item['title']}", data["capabilities"][chapter],
-                            *detail, f"Chapter example · [{item['action']}]({path}#{item['section']})",
+                            f"Chapter example · [{item['action']}]({path}#{item['section']})",
                             "\n".join(sections)])
     if key or not overview:
         raise ValueError("Use a permanent ID from an available handbook, such as CH-07 or PLT-09.A")
