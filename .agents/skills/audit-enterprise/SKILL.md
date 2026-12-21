@@ -11,35 +11,48 @@ Keep the target read-only. Pin the revision or dated export, allowed sources and
 
 ## Understand the work before diagnosing it
 
-1. **What does the team do today?** Follow recurring work from request to acceptance. Identify who can act, where people wait, what survives a handoff and which decisions people keep. Compare the stated process with actual callers, jobs and receiving records.
-2. **What should the team be able to do?** Browse `python tools/audit.py guide` from this trusted copy or use the three chapter tables. Consider every capability against the work in scope, including work agents cannot do yet. Set current defects aside. Describe what should still work if another team, worker or machine took over. Consider how the existing system, a simpler rule or a shared service might each meet that need. Choose according to demand, risk and available people.
-3. **Where does practice fall short?** Follow all three skills below. Compare evidence to the desired result. Distinguish a missing capability, an effective alternative, an improvement worth trying and a question the available records cannot settle. A missing tool alone establishes none of them.
-4. **What changes first?** Order changes by dependency. Identify independent work, the first useful change, what can be retired and the evidence that would justify expanding, holding or changing direction.
+1. **What happens today?** Trace recurring work from request to acceptance. Compare the stated process with actual callers, jobs and receiving records. Find where people wait and what survives a handoff.
+2. **What should a team be able to do here?** Browse `python tools/audit.py guide` from the trusted copy or use the three chapter tables. Consider every capability against demand, risk and available people. What could another worker take over? Could an existing tool or simpler rule suffice?
+3. **Where does practice fall short?** Compare those needs with evidence from all three skills. Separate confirmed gaps, effective alternatives, optional improvements and missing information. Missing access cannot establish a missing capability.
+4. **How should the team get there?** Put the capabilities and their implementation order in the first answer as shown below.
 
-## Use the same work across the three books
+## Follow the same work across all three books
 
-Follow each skill’s discovery and evidence rules. Run its plan and coverage check separately. Share the inventory. Keep a path from each applicable check to a change, a practice to retain or an open decision.
+Share the inventory. Use each skill’s discovery rules, plan and coverage check separately. Connect each applicable check to a change, retained practice or open decision.
 
-- [Engineering](../audit-engineering/SKILL.md) · Assess all mechanisms. Connect feature ownership and public interfaces to the work agents can undertake independently. Include how agents find rules, how checks resist bypass and who verifies the exact change through release. Preserve stable boundaries. For missing owners, identify the destination folder and interface in each execution zone.
-- [Agent Platforms](../audit-agent-platforms/SKILL.md) · Map local and hosted execution, authority, isolation and recovery. Show where existing systems record the request, each attempt, exact revision and destination receipt, where those references meet and who acts when a source goes quiet. Separate visibility from the ability to stop work.
-- [Measurement & Adoption](../audit-measurement-adoption/SKILL.md) · Start from eligible demand. Include ordinary work, refusals, unfinished requests, retries, effort and corrections. Count acceptance once. Say what leaders can conclude today, what comparison would change an investment decision and what limits throughput.
+- [Engineering](../audit-engineering/SKILL.md) · Cover all mechanisms. Show how agents find rules, change features independently and verify releases. Identify representative folders and public interfaces to retain or introduce in each execution zone.
+- [Agent Platforms](../audit-agent-platforms/SKILL.md) · Trace execution, isolation, permissions and recovery. Show where request, attempts, revision and destination receipt meet. Identify who can detect stale evidence and who can stop writes.
+- [Measurement & Adoption](../audit-measurement-adoption/SKILL.md) · Compare similar arrivals. Include ordinary work, refusals, unfinished requests, retries, effort and repairs. Count acceptance once. State what leaders can conclude today and what evidence would change an investment.
 
-## Make the answer useful at two depths
+## Write the roadmap from capabilities
 
-**First read.** Flag immediate restrictions. Group decisions by capability. For each material change name the local constraint, who can act, a starting move and how to prove the result. Link the relevant worked section or include its permanent ID next to the decision. Explain when an alternative would fit better. Keep bug reports, exhaustive inventories and the full check-by-check record in the evidence. The main answer should still be useful if every bug is fixed tomorrow.
+After the evidence pass, return to the chapter guide. **Set the incident list aside.** Write a short answer another team can act on without opening the evidence. Give any urgent restriction one line at the top. Keep individual repairs, test cases, exhaustive inventories and the check-by-check record in the evidence.
 
-**When someone chooses a concept.** Follow its implementation link or run `python tools/audit.py guide ID`. Read the relevant section. Adapt the example to the target's files, roles and constraints. Explain the steps, what to keep, the simplest viable alternative, how to test a valid case and a failure, and when to stop or undo the change. Reuse the existing review.
+### What can the team take on?
 
-**When evidence is missing.** Check available sources first. Give the useful answer now and explain how the open decisions depend on the missing facts. Ask one combined question only if the answers could reverse a consequential choice and you cannot obtain them independently. If evidence arrives later, revisit the affected decisions and their dependents, preserving the rest.
+Open with the work agents can do now and the decisions people keep. Show a compact map of **capabilities across the whole scope** before prioritizing any changes. Name each capability in plain language. Group related principles, including healthy practices and needs that have never caused a failure. For each, show what works here, the missing or uncertain part and the simplest way to close it. Use representative paths, systems and owners. Link the worked section or give its permanent ID in the same row.
 
-### Example from a fictional import service
+Check the map against the guide. Can a reader see how work splits between owners, where the rules and independent proof live, how workers hand off and recover across hosts, and how operators and leaders decide what to change? Include the choices relevant to this organization. A checklist of all chapters would bury the decisions.
 
-> Keep local drafting and human release approval. Independent verification and visibility across shifts can improve in parallel. Both matter before expanding overnight work.
->
-> **Independent verification · ENG-M35.** A patch can edit the script that decides which checks run. Have the build owner select required tests from the trusted branch and run them on the proposed revision. A patch that removes its own failing test should still fail. Keep the existing job if it already enforces that rule.
->
-> **Shared visibility · PLT-09.A.** The next shift cannot match a build to its import. Have the launcher and CI link each attempt and checked revision to the original ticket. The release owner links the import receipt. Have a second operator find the ticket from the receipt and detect a missing feed. Automate the join only if manual links fall behind.
->
-> **Expansion · MEA-06.** Start recording assignment, review and acceptance times now. If work waits on laptops, try one hosted draft. If it waits on review, leave drafts local and reduce the review load. Compare similar requests through correction before expanding.
+### What changes first?
 
-End with the first decision, scope and unresolved limits. Name unexamined areas wherever a sample limits advice. The coverage checker only reconciles the declared inventory. It cannot judge the usefulness of the roadmap.
+Give the order separately. Explain which capabilities depend on others, what can proceed together and when a different approach wins. Choose the first move and how to prove it works. State when to expand, stop or remove a step. If the order makes sense only while a particular bug is open, move that repair to the evidence and plan for the wider class of work.
+
+Check available sources first. Describe how unresolved choices depend on missing facts. Ask one combined question only if the answers could reverse a consequential decision and you cannot obtain them independently. Name unexamined areas wherever sampling limits advice. The checker reconciles the declared inventory. It cannot judge the usefulness of this answer.
+
+### When a reader chooses a concept
+
+Follow its implementation link or run `python tools/audit.py guide ID`. Read the relevant section. Adapt the example to the target's files, roles and constraints. Explain the steps, what to keep, the simplest viable alternative, how to test a valid case and a failure, and when to stop or undo the change. If evidence changes, update the affected choices and their dependents. Reuse the rest of the review.
+
+## Example from a fictional import service
+
+Keep agents drafting fixes locally. The service owner approves releases. Another shift could take over once it can verify the draft and identify the last completed action.
+
+| Capability | Current practice and next choice |
+| --- | --- |
+| Independent changes · CH-02 | Exports already have an owner. Put shared validation for uploads and nightly sync behind `imports.validate`. Keep both adapters. |
+| Trustworthy checks · ENG-M35 | Patches choose their own tests. Have the build owner select required tests from the trusted branch. A patch deleting its failing case should still fail. |
+| Shift handoff · PLT-09.A | The ticket records the draft alone. Link local and hosted attempts, the checked revision and the receiver's import receipt. Use a shared query if manual updates fall behind. |
+| Capacity · MEA-06 | The team knows build duration. It needs review waits and staff effort through correction to decide whether another worker would help. |
+
+Start recording waits today. The build team can protect checks while operators link receipts. Try the handoff when a second operator can trace a completed import back to its ticket and hold an uncertain retry. Move drafts to a shared runner only if work waits on laptops. If it waits on reviewers, limit new starts instead. Compare similar requests through acceptance and repair before expanding.
