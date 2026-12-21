@@ -142,6 +142,43 @@ class RoutingTests(BookFixture):
             with self.assertRaises(video.MissingEvidence):
                 inbox.frame(URL)
 
+    def test_overflow_prioritizes_whole_chapters_across_batches_with_the_same_evidence(self):
+        images = [b"photo"]
+        evidence = "A request moved hosts."
+        prompt = evidence + " instructions" * 180
+        documents = {k: f"\nDocument key {k}\n## Check {k}\n" + "é" * size + "\nEnd.\n"
+                     for k, size in [("first", 2250), ("other", 900), ("late", 2250)]}
+        seen = []
+
+        def reader(name, request, **options):
+            self.assertLessEqual(len(request.encode()), arena.budget(images))
+            self.assertEqual(options["images"], images)
+            self.assertIn(evidence, request)
+            if "Find relevant chapters" in request:
+                keys = [k for k, text in documents.items() if text in request]
+                seen.extend(keys)
+                return dict(chapters=keys, finding="Look at the original request.")
+            for k in documents:
+                self.assertIn("Check " + k, request)
+            self.assertIn("Look at the original request.", request)
+            return dict(chapters=["late", "first", "other"])
+
+        with patch.object(arena, "TEXT_BUDGET", 18_000), patch.object(arena, "ask", side_effect=reader):
+            selected = inbox.reading_material(documents, prompt, evidence, images)
+            self.assertEqual(seen, list(documents))
+            self.assertEqual(selected, {k: documents[k] for k in ["late", "other"]})
+            self.assertLessEqual(len((prompt + "".join(selected.values())).encode()) + 2048,
+                                 arena.budget(images))
+
+    def test_overflow_cannot_invent_a_chapter_or_silently_ignore_all_matches(self):
+        docs = {"one": "a" * 6000, "two": "b" * 6000}
+        for bad in [[], ["missing"], ["one", "missing"], "one"]:
+            replies = [dict(chapters=["one"]), dict(chapters=["two"]), dict(chapters=bad)]
+            with self.subTest(bad=bad), patch.object(arena, "TEXT_BUDGET", 12_000), \
+                    patch.object(arena, "ask", side_effect=replies), \
+                    self.assertRaisesRegex(video.MissingEvidence, "chapter keys"):
+                inbox.reading_material(docs, "prompt", "evidence", [])
+
     def test_reject_cross_book_dependency_and_mismatched_domain_before_vote(self):
         edit = self.edit_for("PLT-01:inventory", "Check the acting account.")
         other = self.edit_for("MEA-01:inventory", "Count one request.")
