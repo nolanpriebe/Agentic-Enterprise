@@ -6,6 +6,8 @@
 
 Assessments now reconcile independent inventories, account for the items each procedure covers and distinguish unverified evidence from a confirmed gap. The opening chapters separate enforcement levels from supervision stages and follow a change through its callers, state, checks and actual result. Start here distinguishes first use, new projects and work that agents already perform.
 
+CH-02.A clarifies how to distinguish a dedicated package serving several callers from a shared root containing independent features.
+
 The version marks the format break. It does not establish empirical maturity or indicate that a release was tagged.
 
 ## 0.5.1

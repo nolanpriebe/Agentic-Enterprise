@@ -280,11 +280,11 @@ Keep clear, local code simple when the data shape is unlikely to grow. Skip abst
 
 ### CH-02.A Find every owner and caller
 
-**Trace.** Follow each user decision to its public entry point, implementing folder and test (M11). Compare all callers, including scheduled and secondary paths, with the approved dependencies (M13).
+**Trace.** Follow each user decision to its public entry point, the folder that implements it and a test that exercises that decision (M11). Compare all callers, including scheduled and secondary paths, with the approved dependencies (M13).
 
-**Flag.** A feature is scattered across unrelated handlers without an owning folder, a caller bypasses the entry point or two callers disagree at a boundary.
+**Flag.** A feature has no owning folder, a caller bypasses the entry point or two callers disagree at a boundary. Naming a shared root that contains several independent features does not establish which folder owns each one.
 
-**Keep.** A dedicated package qualifies. Two screens can share one rule even in a single process. Report missing layout separately from observed wrong behavior.
+**Keep.** A dedicated package qualifies when it owns the decision. For example, checkout and email can both call the same delivery package whose tests exercise the eligibility rule. Report missing layout separately from observed wrong behavior.
 
 **Fix.** Put one decision behind its owner. For a threshold of 100, compare all callers at 99, 100 and 101 against the agreed outcome and retain the working package.
 
