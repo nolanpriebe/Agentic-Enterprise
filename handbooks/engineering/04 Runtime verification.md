@@ -227,7 +227,7 @@ See *Run the maintenance pass* in Reference C.
 
 **Decision.** Does the evidence support a pass on this build?
 
-**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point.
+**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point. If a required notification could disappear between screenshots, inspect a recording that covers the action. Leave the result inconclusive if the capture could have missed it. When duration matters, check timestamps from the run because playback can shorten pauses. A screenshot can establish that the notification appeared if timing is irrelevant.
 
 **Gap.** A pass claims coverage of a path the run explicitly skipped, or the stored state contradicts the reported result.
 

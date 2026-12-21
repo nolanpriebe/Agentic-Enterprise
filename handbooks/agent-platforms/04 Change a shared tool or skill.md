@@ -16,6 +16,8 @@ Use an explicit unit at the tool boundary. If a worker cannot tell which unit ap
 
 Try the same cases with the agent calling the tool directly. Drop the conversion skill if both callers store the intended time, ambiguous requests still stop and the same access limits hold. Keep the test for the old error.
 
+When unused tool descriptions consume much of the starting context, try loading rarely used descriptions on demand. Keep descriptions visible from the start for tools agents use often, frequently misuse or need for a critical step. Replay requests that require a deferred tool without naming it. Check whether agents find it in time, complete the right action and still stop when required. Keep the full list if discovery and retries erase the token savings or required behavior suffers.
+
 ## Audit
 
 **Decision.** Can existing and new callers use the changed tool or skill safely?

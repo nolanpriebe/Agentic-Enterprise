@@ -16,7 +16,7 @@ Check whether the task has stopped and how many attempts remain. If the laptop u
 | The tracker rejected the request before saving it | Retry within the remaining allowance if the cause is fixed. |
 | The search is empty and the first request could still finish | Retry only if the tracker guarantees one issue for that reference. Otherwise hold the write until the outcome is known. |
 
-Try dropping the reply in a test project and handing off to another host. Count issues at the destination. Repeat with a cancellation during the handoff. Account for the first request and check that neither host starts a new write. Use the tracker's own history if it already ties each attempt to the result.
+Drop the tracker reply in a test project and hand the task to another host. If the platform summarizes conversations or replaces failed sandboxes, try resuming without the last attempt in the summary or access to the old workspace. Check how the replacement determines whether another attempt is allowed. Count issues at the destination. Repeat with cancellation during handoff. Account for the first request and verify that neither host starts a new write. Use the tracker history if it already ties each attempt to its result.
 
 ## Audit
 

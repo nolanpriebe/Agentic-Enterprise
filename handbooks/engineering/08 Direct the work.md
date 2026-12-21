@@ -160,7 +160,7 @@ For the delivery example, one change can move eligibility into its own folder, u
 
 ### Choose a model for a recurring task
 
-Keep the standing defaults until a comparison justifies a change. Evaluate each model together with its reasoning settings for one role at a time.
+Keep the standing defaults until a comparison justifies a change. Vary the model and reasoning settings for one role at a time. When choosing a planner for delegated work, give each candidate the same goal and worker configuration. Let each planner divide the work so the comparison includes the cost of the tasks it creates. Compare total cost per accepted result for the original request. If the assignment ends at a plan, judge the plan and stop before implementation.
 
 1. Include representative cases and at least one that requires stopping. For bug fixes, include a confirmed defect, an already fixed bug and a report nobody can reproduce.
 2. Fix the brief, starting commit, tools, fixtures, time and cost limits, and checks. Tune each candidate for actual use. Give every attempt a clean working copy.
@@ -177,7 +177,7 @@ For a comparison across tasks, the owning repository can use these folders. Refe
 | `checks/` | Runnable assertions and a scoring rubric withheld from workers |
 | `baselines/` | Approved settings, thresholds and a pointer to comparison runs |
 
-Record the decision in the existing log. Repeat the comparison when models, tools or task mix change. Include interrupted trials in the log.
+When replaying a bug, compare tool results with evidence available at the original decision. If the task needs online references, state which lookups are allowed. Check that the same site can supply the original API documentation without a flag while opening the later fix triggers one. For independent diagnosis or repair, mark runs that retrieve a later answer through any route, including a package release, as contaminated. Repeat the comparison with the answer withheld. Allow retrieval for an explicit backport. If essential telemetry expired, use an original capture or mark that diagnosis comparison inconclusive. Score the response directly when handling missing evidence is the task. Log the decision and interrupted trials. Repeat the comparison when models, tools or task mix change.
 
 When you evaluate harder tasks you hope to delegate, score them separately from tasks the agent must keep passing. Gains on harder tasks must never offset a failed requirement. Between comparisons, move a hard task into the regression set once it passes reliably across independent trials and you intend to rely on it. Keep its inputs and checks fixed. Add a harder task that matters to the team. One case list with two labels is enough. Skip the split if every case must pass.
 
@@ -258,7 +258,9 @@ Capture a post-fix trace on the same surface. Load both traces into a queryable 
 
 ### Improve one metric over many attempts
 
-Choose one metric, which direction means better, and a stopping condition that requires both a target and a minimum attempt count. A suggested starting point is **at least 50% better than baseline and at least 10 iterations**. Prove the measurement harness distinguishes the target case from easier ones, then freeze it.
+Choose one metric, its desired direction and a stopping condition requiring both a target and a minimum attempt count. Try a 50% improvement over baseline and ten attempts as starting points. Check that the harness distinguishes the target workload from easier ones. If the metric approximates a user outcome, try replaying a known improvement on the same workload before letting an agent optimize it. If the metric misses or reverses the improvement beyond measurement noise, choose another. Skip the replay when the harness measures the outcome directly. Freeze the validated harness.
+
+When full measurements limit how many candidates an agent can explore, try a faster proxy to rank candidates for testing. Periodically measure the same candidates on the target hardware, including some the proxy ranked low. Stop using the proxy if ranking differences beyond measurement noise change which candidates would advance. Use the frozen full benchmark and regression checks to decide which changes to keep. Skip the proxy when you can measure every candidate directly.
 
 For each attempt, name the mechanism you expect to affect, change one thing, measure it and decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 10). Revert gains that break behavior. Keep simplifications that leave the metric unchanged or improve it.
 
