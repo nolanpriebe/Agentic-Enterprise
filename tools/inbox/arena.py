@@ -135,7 +135,7 @@ def observation(value):
     raise MissingEvidence("Expected a labeled visual observation")
 
 
-def ballot(reply, times=None):
+def ballot(reply, times=None, *, allow_prose=False):
     """Use the same contract for live replies and the final write decision."""
     if not isinstance(reply, dict):
         raise ValueError("Invalid ballot")
@@ -145,6 +145,8 @@ def ballot(reply, times=None):
             not isinstance(reply.get("reason"), str) or not reply["reason"].strip()):
         raise ValueError("Invalid ballot")
     vote = {"vote": reply["vote"], "reason": reply["reason"]}
+    if allow_prose and reply.get("prose_only") in ("yes", "no"):
+        vote["prose_only"] = reply["prose_only"]
     if times is not None:
         visual = observation(reply.get("visual"))
         marker = re.compile(r"\b(?:(?:\d+:)?\d{2}:\d{2}|photo \d+)\b", re.I)
@@ -164,25 +166,30 @@ def frame_times(proposal):
         return times | {photo["label"] for photo in proposal.get("photos", [])}
 
 
-def verdict(votes, times=None):
+def verdict(votes, times=None, *, allow_prose=False):
     if not isinstance(votes, dict):
         return "incomplete"
     ballots = []
     for name in VOTERS:
         try:
-            ballots.append(ballot(votes.get(name), times)["vote"])
+            ballots.append(ballot(votes.get(name), times, allow_prose=allow_prose))
         except MissingEvidence:
             return "incomplete"
         except ValueError:
             continue
-    if ballots.count("yes") >= 2:
+    if sum(b["vote"] == "yes" for b in ballots) >= 2:
         return "accepted"
-    return "dropped" if ballots.count("no") >= 2 else "incomplete"
+    if sum(b["vote"] == "no" for b in ballots) < 2:
+        return "incomplete"
+    if sum(b.get("prose_only") == "yes" for b in ballots) >= 2:
+        return "prose_only"
+    return "dropped"
 
 
 def compare(proposal, run=ask):
     images = proposal.get("_images", ())
     shared = {k: v for k, v in proposal.items() if k != "_images"}
+    illustrated = "diagram" in shared
     times = frame_times(proposal)
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
@@ -197,7 +204,17 @@ def compare(proposal, run=ask):
         "Vote on all dependent edits together. Reject missing updates or unrelated changes. "
         "Check the suggested failure and valid alternative. Leave optional choices optional. "
         "Reject a useful source if this exact edit adds no practical distinction. "
-        "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
+        + ("Use vote for change, diagram and figure_markdown together. What can readers infer faster "
+           "than from a sentence, list or table alone? Reject a figure whose benefit does not justify "
+           "its space and upkeep, repeats another relationship or copies artwork. Check the lead "
+           "teaches the takeaway without reciting rows. Verify every label, path or handoff, alt text, "
+           "named reference, source and scope against the evidence and equivalent table. "
+           "Reject expected outcomes presented as observations. The proposed figure is not source evidence. "
+           "In the same JSON also give prose_only (yes or no) independently for the exact unchanged "
+           "change at the same target without the figure, reference, caption or table. Approve it only "
+           "if complete and supported on its own with no dangling references. Explain both judgments. "
+           if illustrated else "")
+        + "Return only JSON with vote (yes or no) and reason (evidence and strongest objection). "
         + ("Return visual as one string with a timestamped observation for video and a labeled "
            "observation for photos (photo 1, etc.) whenever supplied. Still photos follow video frames. "
            if images else "")
@@ -218,14 +235,14 @@ def compare(proposal, run=ask):
         jobs = {name: pool.submit(review, name) for name in VOTERS}
         for name, job in jobs.items():
             try:
-                votes[name] = ballot(job.result(), times)
+                votes[name] = ballot(job.result(), times, allow_prose=illustrated)
             except MissingEvidence as exc:
                 votes[name] = {"vote": "incomplete", "reason": str(exc)}
             except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError, TypeError) as exc:
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 
     valid = [v for v in votes.values() if v["vote"] in ("yes", "no")]
-    status = verdict(votes, times)
+    status = verdict(votes, times, allow_prose=illustrated)
     # The critic reviews the reasoning only. It has no ballot or veto.
     critique = None
     if status != "incomplete":
@@ -235,7 +252,8 @@ def compare(proposal, run=ask):
                 "rationales, including their visual observations, without independently viewing "
                 "media. Name the best reasoning and any material objection in 80 words. "
                 'Return only JSON {"note":"..."}. '
-                + json.dumps([{k: shared[k] for k in ("target", "current", "change", "evidence", "test", "comparison", "edits") if k in shared},
+                + json.dumps([{k: shared[k] for k in ("target", "current", "change", "evidence", "test",
+                                                      "comparison", "edits", "diagram", "figure_markdown") if k in shared},
                               valid], ensure_ascii=False)))
             critique = str(judge.get("note") or "")[:1000] or None
         except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, TypeError, KeyError):

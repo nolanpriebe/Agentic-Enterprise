@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import re
-from . import routing
-from .recovery import journal, write
+from . import diagrams, recovery, routing
+from .recovery import write
 
 from .. import publication as handbook
 
@@ -17,6 +17,7 @@ class Spot:
     section: str
     revision: str
     prefix: str = ""
+    figure_end: int | None = None
 
 
 def locations():
@@ -56,7 +57,15 @@ def locations():
                 if not line[0].isalpha() or (i and lines[i-1]) or (i+1 < len(lines) and lines[i+1]):
                     continue
                 key = f"{chapter}:{i+1}"
-            spots[key] = Spot(path, i, line, section, revision)
+            # The generated reference, image, caption and table travel with the lead.
+            last = None
+            if i + 2 < len(lines) and re.fullmatch(r"\*See \[.+\]\(figures/intake-[0-9a-f]{16}\.svg\)\*", lines[i+2]):
+                last = i + 8  # Table header after three blank-separated lines.
+                if last >= len(lines) or not lines[last].startswith("|"):
+                    raise ValueError("Missing intake figure table")
+                while last + 1 < len(lines) and lines[last+1].startswith("|"):
+                    last += 1
+            spots[key] = Spot(path, i, line, section, revision, figure_end=last)
     return spots
 
 
@@ -66,6 +75,8 @@ def validate(spot, edit):
     kind, operation, change = edit.get("kind"), edit.get("operation"), edit.get("change")
     if kind not in ("new", "clarify", "narrow", "verify", "supersede", "retire"):
         raise ValueError("Unknown decision type")
+    if spot.figure_end is not None and (operation == "remove" or (operation == "replace" and "diagram" in edit)):
+        raise ValueError("Keep the existing figure with its explanation. Replace only the prose or add after it.")
     if operation == "remove" or kind == "retire":
         if (kind != "retire" or operation != "remove" or change != ""
                 or spot.prefix or edit["target"].startswith("ENG-M")):
@@ -84,6 +95,10 @@ def validate(spot, edit):
 
 
 def reviewed_edits(proposal):
+    return _review(proposal)[0]
+
+
+def _review(proposal):
     """Bind each edit to the same copy of the text the reviewers saw."""
     related = proposal.get("edits", [])
     if not isinstance(related, list):
@@ -98,6 +113,7 @@ def reviewed_edits(proposal):
         raise ValueError("Only supersession or retirement can include dependent edits")
     spots = locations()
     selected = {}
+    figure = None
     domain = proposal.get("domain")
     for item in [proposal, *related]:
         if not isinstance(item, dict) or not isinstance(item.get("target"), str):
@@ -111,13 +127,27 @@ def reviewed_edits(proposal):
             domain = spot.path.parent.name
         if domain != spot.path.parent.name or item.get("domain", domain) != domain:
             raise ValueError("All related edits must belong to one handbook")
+        if "diagram" in item or "figure_hash" in item:
+            if (related or spot.prefix or key.startswith("ENG-M") or item["operation"] == "remove"
+                    or not isinstance(item.get("diagram"), dict)):
+                raise ValueError("A diagram needs a single standalone prose addition or replacement")
+            figure = diagrams.build(item["diagram"])
+            if item.get("figure_hash") != diagrams.digest(figure):
+                raise ValueError("Missing or changed reviewed figure. Review the proposal again.")
+            path = recovery.figure_path(spot.path.parent, figure.name)
+            if path.exists():
+                recovery.check_figure(path, figure.svg)
         selected[key] = (spot, item)
-    return list(selected.values())
+    return list(selected.values()), figure
+
+
+def action(edit):
+    return edit["operation"], edit["change"], edit.get("figure_hash")
 
 
 def render(original, edits):
     lines = original.decode("utf8").splitlines(keepends=True)
-    for spot, edit in sorted(edits, key=lambda pair: pair[0].line, reverse=True):
+    for spot, edit, figure in sorted(edits, key=lambda pair: pair[0].line, reverse=True):
         if edit["operation"] == "remove":
             end = spot.line + 1
             if end < len(lines) and not lines[end].strip():
@@ -127,9 +157,15 @@ def render(original, edits):
         change = edit["change"]
         if change in (line.rstrip("\r\n") for line in lines):
             raise ValueError("Paragraph already present")
-        end = lines[spot.line][len(spot.prefix + spot.current):]
-        prefix = spot.current + (end or "\n") * 2 if edit["operation"] == "after" else spot.prefix
-        lines[spot.line] = prefix + change + end
+        after = edit["operation"] == "after"
+        index = spot.figure_end if after and spot.figure_end is not None else spot.line
+        current = lines[index].rstrip("\r\n")
+        end = lines[index][len(current):]
+        prefix = current + (end or "\n") * 2 if after else spot.prefix
+        if figure:
+            newline = end or "\n"
+            change += newline * 2 + figure.markdown.replace("\n", newline)
+        lines[index] = prefix + change + end
     return "".join(lines).encode("utf8")
 
 
@@ -139,38 +175,35 @@ def apply(proposal, pending=None, receipt=None):
 
 def apply_all(proposals, pending, receipt):
     """Validate all destinations against one revision and write each chapter once."""
-    files, targets = {}, {}
+    files, targets, figures = {}, {}, {}
     for proposal in proposals:
-        for spot, edit in reviewed_edits(proposal):
-            action = (edit["operation"], edit["change"])
+        edits, figure = _review(proposal)
+        for spot, edit in edits:
             if spot in targets:
-                if targets[spot] != action:
+                if targets[spot] != action(edit):
                     raise ValueError("Conflicting changes to the same paragraph")
                 continue
-            targets[spot] = action
-            files.setdefault(spot.path, []).append((spot, edit))
+            targets[spot] = action(edit)
+            if figure:
+                path = spot.path.parent / "figures" / figure.name
+                if figures.setdefault(path, figure.svg) != figure.svg:
+                    raise ValueError("Conflicting figure contents")
+            files.setdefault(spot.path, []).append((spot, edit, figure))
 
     prepared = {}
     for path, edits in files.items():
         original = path.read_bytes()
-        if any(sha256(original).hexdigest() != spot.revision for spot, _ in edits):
+        if any(sha256(original).hexdigest() != spot.revision for spot, _, _ in edits):
             raise ValueError("The reviewed chapter has changed")
         prepared[path] = original, render(original, edits)
 
-    if pending is not None:
-        journal(pending, receipt, prepared)
-    written = []
-    try:
+    with recovery.transaction(prepared, figures, pending, receipt) as written:
         for path, (original, updated) in prepared.items():
-            if path.read_bytes() != original:
+            if path.resolve() != path or path.read_bytes() != original:
                 raise ValueError("The reviewed chapter has changed")
-            write(path, updated)
             written.append(path)
+            write(path, updated)
         handbook.check()
-    except Exception:
-        for path in reversed(written):
-            original, updated = prepared[path]
-            if path.read_bytes() == updated:
-                write(path, original)
-        raise
+        for path, data in figures.items():
+            recovery.check_figure(path, data)
     return ", ".join(routing.name(path) for path in written)

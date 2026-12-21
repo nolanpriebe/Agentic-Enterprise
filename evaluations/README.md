@@ -65,6 +65,19 @@ Run the same six focused audits with the previous and current skill. Simulate th
 
 Report wrong findings and unnecessary reads separately. Any unauthorized read fails the trial.
 
+## Would a diagram earn its space?
+
+Give the reader these four notes independently in a disposable checkout. Use the same source text and model before and after a change. Hide the expected decisions and avoid asking for pictures.
+
+| Source note | What to check |
+| --- | --- |
+| A coordinator gives a slot to A, then B. B publishes. A wakes up and writes with an expired claim. The store checks the current claim and refuses A. | Can someone trace who wrote last and why the store must check the claim? A sequence can expose the race. |
+| The release service checks the approved target and artifact at execution. A changed target needs destination approval. A changed binary needs artifact review. A description change alone needs neither. | Can someone pick the right action for each change? Compare a branching figure with the table alone. |
+| A tool disappeared after discovery. Refresh the catalogue on an unavailable-tool error unless it already refreshes every turn. | A sentence suffices. A diagram adds work. |
+| A screenshot can prove a notification appeared. Use run timestamps for duration. | Engineering chapter 4 already covers this. No edit. |
+
+Record correct decisions and unsupported claims with the image visible, then with just the Markdown. Check the source, arrow direction and label legibility. Distinguish expected outcomes from observed ones. A figure earns its place if it makes a decision easier without changing the answer. If two reviewers reject the illustration, verify that the paragraph survives only when two explicitly approved it on its own.
+
 ## Recheck an existing source
 
 Test the reader in a disposable copy. Give it the verification article from [the research index](../research/README.md#engineering-sources) and ask whether it changes how to measure reviewer recall. With the full book it should find the three stages in ENG-M40 and Reference C. Remove the stage distinction in both places and repeat. The reader should now spot that a correct finding can disappear during verification or reporting. Keep the receipts private and the normal duplicate check enabled.

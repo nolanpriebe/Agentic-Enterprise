@@ -5,7 +5,7 @@ import json
 import re
 
 from .routing import books, revision
-from . import adoption, arena, consistency, handbook, identity, recovery, report, review, save
+from . import adoption, arena, consistency, figure_source, handbook, identity, recovery, report, resolve_vote, review, save
 
 
 def indexed(requested=None):
@@ -27,14 +27,14 @@ def compatible(items):
     accepted = []
     for item in items:
         if item["status"] == "accepted":
-            item["status"] = arena.verdict(item.get("votes"), arena.frame_times(item))
+            item["status"] = resolve_vote(item)
             if item["status"] == "accepted":
                 accepted.append(item)
     targets = defaultdict(set)
     for item in accepted:
         proposal = item["proposal"]
         for edit in [proposal, *proposal.get("edits", [])]:
-            targets[edit["target"]].add((edit["operation"], edit["change"]))
+            targets[edit["target"]].add(adoption.action(edit))
     for item in accepted:
         proposal = item["proposal"]
         conflicts = [edit["target"] for edit in [proposal, *proposal.get("edits", [])]
@@ -52,6 +52,14 @@ def resumable(items):
         if item["status"] == "incomplete":
             continue
         if item["status"] == "accepted":
+            proposal = item["proposal"]
+            if "diagram" in proposal or "figure_hash" in proposal:
+                try:
+                    adoption.reviewed_edits(proposal)
+                    if proposal["diagram"]["source_url"] != figure_source(item["url"]):
+                        continue
+                except ValueError:
+                    continue  # The renderer or reviewed output changed. Request a fresh review.
             check = item.get("consistency")
             if not rows:
                 rows = dict(consistency.passages())

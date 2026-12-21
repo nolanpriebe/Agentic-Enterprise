@@ -5,11 +5,11 @@ import json
 import re
 import subprocess
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from http.client import HTTPException
 
 from .. import publication as handbook
-from . import adoption, arena, consistency, recovery, routing, sources, video
+from . import adoption, arena, consistency, diagrams, recovery, routing, sources, video
 from .sources import public_post
 
 INBOX = handbook.ROOT / "research/inbox"
@@ -42,7 +42,21 @@ def identity(url):
     return sha256(json.dumps(handbook.source_key(url)).encode()).hexdigest()
 
 
+def figure_source(url):
+    """Cite the incoming article, never an attachment, quote or reader-supplied link."""
+    identity(url)
+    key = handbook.source_key(url)
+    if key[0] == "post":
+        return "https://x.com/i/status/" + key[1]
+    if key[0] == "video":
+        return "https://www.youtube.com/watch?" + urlencode({"v": key[1]})
+    parts = urlsplit(url)
+    # Preserve article selectors, dropping tracking parameters and fragments.
+    return parts._replace(path=quote(parts.path, safe="/%:@"), query=urlencode(key[-1]), fragment="").geturl()
+
+
 def frame(url):
+    incoming = url
     key = handbook.source_key(url)
     posts = public_post(url)
     if key[0] == "post":
@@ -126,6 +140,17 @@ def frame(url):
         "Two yes votes write change verbatim. Write one plain paragraph starting with a letter, "
         "without markup, labels, links, semicolons, editing directions or quotes. Show how to tell when "
         "the recommendation applies and when an alternative works. Put attribution and limits in evidence. "
+        "Default to prose. Omit diagram if a sentence, list or table conveys the decision as well. "
+        "When a diagram materially clarifies a relationship, look for adjacent explanatory prose "
+        "in the owning chapter before choosing an Audit field such as :inspect. Use that prose where "
+        "available. Attach diagram only to one substantive after or replace on standalone prose, "
+        "never Audit, ENG-M, removal or dependent edits. Write change as a standalone takeaway that "
+        "can be approved verbatim without the figure. Never refer to a figure or table in change. "
+        "Omit diagram if the rows repeat the paragraph. Distinguish expected outcomes from observed "
+        "results throughout, including labels and scope. Extract the relationship from the article, "
+        "source diagram or video in your own words. Never copy artwork. Avoid repeated diagrams in a "
+        "chapter or relationships already shown. The renderer adds the named reference and source link. "
+        + diagrams.GUIDE + "\n"
         + json.dumps(dict(url=url, sources=posts, videos=clips, photos=photos,
                           research=handbook.read(handbook.RESEARCH)), ensure_ascii=False)
         + "\nRead-only references and audit skills:\n" + "\n".join(references)
@@ -133,19 +158,35 @@ def frame(url):
     )
     print(f"Reviewing source (videos {len(clips)}, stills {len(photos)}, total images {len(images)})", flush=True)
     media = {"videos": clips, "photos": photos, "_images": images} if images else {}
+    fallback = None
     for attempt in range(2):
         try:
             item = arena.ask("astra", prompt, search=False, images=images)
             notes = routing.notes(item)
             if decision := routing.no_edit(item):
                 return {**decision, **notes, **media}
-            proposal = bind_proposal(item, spots, sections, catalog)
+            proposal = {**bind_proposal(item, spots, sections, catalog), "source_text": posts, **notes, **media}
             adoption.reviewed_edits(proposal)
-            return {**proposal, "source_text": posts, **notes, **media}
+            if "diagram" in item:
+                # Retain valid prose if the normal retry cannot repair the optional figure.
+                fallback = proposal
+                if not isinstance(item["diagram"], dict):
+                    raise ValueError("Supply a diagram object or omit it")
+                diagram = dict(item["diagram"], source_url=figure_source(incoming))
+                figure = diagrams.build(diagram)
+                if f"(figures/{figure.name})" in proposal["chapter"]:
+                    raise ValueError("This chapter already shows that figure. Omit diagram.")
+                proposal = dict(proposal, diagram=diagram, figure_hash=diagrams.digest(figure))
+                adoption.reviewed_edits(proposal)
+            return proposal
         except (ValueError, subprocess.TimeoutExpired, TimeoutError) as exc:
             if attempt:
+                if fallback:
+                    return fallback
                 raise
             prompt += "\nThe previous response could not be used. Check the target and operation. "
+            if fallback:
+                prompt += "Repair the optional diagram or keep the useful prose and omit diagram. "
             if isinstance(exc, ValueError):
                 prompt += str(exc)[:150]
 
@@ -192,8 +233,23 @@ def bind_proposal(item, spots, sections, catalog):
             **{field: item.get(field) for field in ("evidence", "difference", "test")}}
 
 
+def resolve_vote(result):
+    """Select the exact approved variant and recheck the same choice at write time."""
+    package = result.get("rejected_package", result["proposal"])
+    status = arena.verdict(result.get("votes"), arena.frame_times(result), allow_prose="diagram" in package)
+    if status == "prose_only":
+        prose = {k: v for k, v in package.items() if k not in ("diagram", "figure_hash")}
+        if "rejected_package" in result and result["proposal"] != prose:
+            return "incomplete"
+        result.update(rejected_package=package, proposal=prose)
+        return "accepted"
+    if "rejected_package" in result and status == "accepted":
+        return "incomplete"
+    return status
+
+
 def apply_vote(result, pending=None, receipt=None):
-    result["status"] = arena.verdict(result.get("votes"), arena.frame_times(result))
+    result["status"] = resolve_vote(result)
     if result["status"] == "accepted":
         try:
             result["file"] = adoption.apply(result["proposal"], pending, receipt)
@@ -212,7 +268,12 @@ def review(url, prepare, vote, pending=()):
                 raise ValueError("Incomplete proposal")
             edits = adoption.reviewed_edits(proposal)
             domain = edits[0][0].path.parent.name
-            approved = {k: proposal[k] for k in (*FIELDS, "domain", "edits", "comparison") if k in proposal}
+            if "diagram" in proposal:
+                if proposal["diagram"]["source_url"] != figure_source(url):
+                    raise ValueError("Diagram must cite the incoming source")
+                proposal = dict(proposal, figure_markdown=diagrams.build(proposal["diagram"]).markdown)
+            approved = {k: proposal[k] for k in (*FIELDS, "domain", "edits", "comparison",
+                                                 "diagram", "figure_hash") if k in proposal}
             print("Checking for duplicate or conflicting guidance", flush=True)
             check = consistency.check(proposal, pending)
             result = {"domain": domain, "consistency": check}
@@ -242,7 +303,7 @@ def review(url, prepare, vote, pending=()):
     result.update(url=url, version=handbook.version(book) if book else None,
                   models=arena.MODELS, reviewed_at=time.time_ns())
     if "proposal" in result:
-        result["status"] = arena.verdict(result.get("votes"), arena.frame_times(result))
+        result["status"] = resolve_vote(result)
         if result["status"] == "incomplete":
             result["reason"] = "No usable majority or missing evidence. Check the local receipt."
     return result
@@ -251,7 +312,10 @@ def review(url, prepare, vote, pending=()):
 def report(result):
     votes = result.get("votes") or {}
     target = result.get("proposal", {}).get("target", "")
-    details = [f"{name}={vote.get('vote', 'missing')}" for name, vote in votes.items() if isinstance(vote, dict)]
+    field = "prose_only" if "rejected_package" in result else "vote"
+    details = [f"{name}={vote.get(field, 'missing')}" for name, vote in votes.items() if isinstance(vote, dict)]
+    if field == "prose_only":
+        details.insert(0, field)
     reason = " ".join(str(result.get("reason") or result.get("error") or "").split())[:200]
     print(" ".join(filter(None, [result["status"], result.get("domain"), target, *details, reason])), flush=True)
 

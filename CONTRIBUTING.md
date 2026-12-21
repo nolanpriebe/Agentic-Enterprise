@@ -27,7 +27,9 @@ Choose one home for each decision. Engineering owns the change and its verificat
 
 ## When does a diagram help?
 
-Add a diagram only when it clarifies a decision better than the table alone. Intake currently writes only prose.
+Use a figure when a reader needs to follow a handoff or compare paths that lead to different actions. If a sentence or table answers the question as quickly, keep it. A source that includes a diagram may still need only a sentence.
+
+Intake can illustrate a short sequence or a branching decision. The paragraph should point out what changes the result. For example, a late write from the original worker can overwrite a newer release after a handoff. Check that the figure shows who sent each write, in what order and which one the service refused.
 
 Follow the [enforcement example](handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most). Separate these blocks with blank lines.
 
