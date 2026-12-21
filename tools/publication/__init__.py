@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from string import ascii_uppercase
 from tempfile import TemporaryDirectory
-from urllib.parse import parse_qsl, unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -254,6 +254,33 @@ def _snapshot(slug, paths):
     return files
 
 
+def heading_id(title):
+    return re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+
+
+def _reading_guide(numbered, capabilities, load):
+    """Use the examples readers see in Start here, keyed by the chapters' permanent IDs."""
+    start = load(numbered[0]).split("## Chapters\n", 1)[-1].split("\n## ", 1)[0]
+    rows = [re.findall(r"\[([^\]]+)\]\(([^)]+)\)", line)
+            for line in start.splitlines() if re.match(r"\|\s*\[\d+\.", line)]
+    if len(rows) != len(capabilities):
+        raise ValueError(f"{numbered[0]}: link one example per chapter in the Chapters table")
+    guide = {}
+    for key, path, row in zip(capabilities, numbered[1:], rows):
+        if len(row) != 3:
+            raise ValueError(f"{key}: expected links to the chapter, a worked section and the audit")
+        (title, href), (action, target), (owner, audit) = row
+        text = load(path).split("\n## Audit\n", 1)[0]
+        headings = {heading_id(t): t for t in re.findall(r"^#{2,3} (.+)$", text, re.M)}
+        filename, _, fragment = target.partition("#")
+        if (owner != key or unquote(href) != path.name or audit != href + "#audit"
+                or filename != href or fragment not in headings):
+            raise ValueError(f"{key}: link to an implementation section in {path.name} before Audit")
+        guide[key] = {"title": title, "action": action, "section": fragment,
+                      "path": f"handbooks/{path.parent.name}/{href}", "headings": headings}
+    return guide
+
+
 def _checked_catalog(slug, files=None):
     book = book_path(slug)
     if files is None:
@@ -268,6 +295,7 @@ def _checked_catalog(slug, files=None):
     data = {"version": version(book, load=load)}
     chapters, tests, capabilities = _parse_audits(slug, numbered, load)
     data["capabilities"] = capabilities
+    data["guide"] = _reading_guide(numbered, capabilities, load)
     if slug == "engineering":
         data["mechanisms"] = catalog(load(numbered[11]))
     else:
@@ -277,6 +305,52 @@ def _checked_catalog(slug, files=None):
     data["chapters"], data["procedures"] = chapters, tests
     _check_links(files, files, load)
     return data
+
+
+def guide(key=None):
+    """Render a portable map or follow a stable ID without consulting a target."""
+    key = key.upper() if key else None
+    overview = []
+    for slug in BOOKS:
+        book = book_path(slug)
+        if not book.is_dir():
+            continue
+        data = _checked_catalog(slug)
+        if not key:
+            overview.append(f"## {slug} {data['version']}")
+            for chapter, item in data["guide"].items():
+                link = f"[{item['action']}]({item['path']}#{item['section']})"
+                overview.append(f"- **{chapter}** {data['capabilities'][chapter]} {link}")
+            continue
+        detail = []
+        if key in data.get("mechanisms", {}):
+            mechanism = data["mechanisms"][key]
+            # The catalogue uses reading numbers, which can differ from permanent IDs.
+            chapter = list(data["guide"])[int(mechanism["chapter"]) - 1]
+            path = quote(next(book.glob("11 *.md")).relative_to(ROOT).as_posix())
+            detail = [f"### [{key} · {mechanism['title']}]({path}#{key.lower()})",
+                      mechanism["purpose"], "Proof · " + mechanism["proof"]]
+        elif key in data["procedures"]:
+            chapter = key.split(".")[0]
+            procedure = data["procedures"][key]
+            title = f"{key} {procedure['title']}"
+            path = data["guide"][chapter]["path"]
+            detail = [f"### [{title}]({path}#{heading_id(title)})", procedure["trace"],
+                      "Keep · " + procedure["keep"], "Apply · " + procedure["fix"]]
+        elif key in data["guide"]:
+            chapter = key
+        else:
+            continue
+        item = data["guide"][chapter]
+        path = item["path"]
+        sections = [f"- [{title}]({path}#{anchor})" for anchor, title in item["headings"].items()
+                    if anchor != item["section"]]
+        return "\n\n".join([f"## {chapter} · {item['title']}", data["capabilities"][chapter],
+                            *detail, f"Chapter example · [{item['action']}]({path}#{item['section']})",
+                            "\n".join(sections)])
+    if key or not overview:
+        raise ValueError("Use a permanent ID from an available handbook, such as CH-07 or PLT-09.A")
+    return "\n".join(overview)
 
 
 def _check_figures(path, text):
@@ -330,8 +404,7 @@ def _check_links(paths, portable=None, load=read):
             if fragment:
                 dest = load(target)
                 anchors = re.findall(r'<a id="([^"]+)">', dest)
-                anchors += [re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
-                            for title in re.findall(r"(?m)^#+ (.+)$", dest)]
+                anchors += [heading_id(title) for title in re.findall(r"(?m)^#+ (.+)$", dest)]
                 if fragment not in anchors:
                     raise ValueError(f"Missing section {link} in {path.name}")
 

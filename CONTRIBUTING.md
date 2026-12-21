@@ -18,6 +18,8 @@ Submit a public link with `python tools/intake.py "URL"` or run `python tools/in
 
 ## Change a handbook
 
+Each row in the Start here chapter table links to the chapter, one useful implementation section and its audit. Pick a section that shows a real choice or a worked example. The offline `python tools/audit.py guide` reads these links. Use a permanent ID such as `CH-07` to follow a recommendation when the reading order changes.
+
 Each handbook owns its own `VERSION` and `CHANGES.md`. The Markdown is authoritative. The JSON and ZIP are generated on demand. Run `python tools/handbook.py check` for all books. To test a single book, run `python tools/handbook.py pack --book agent-platforms` and then `python tools/audit.py plan --book agent-platforms` in the unpacked ZIP.
 
 Choose one home for each decision. Engineering owns the change and its verification. Agent Platforms owns the conditions under which runs can act. Measurement & Adoption owns the claim someone can make from the results. Record each source once in [research](research/README.md), with all the decisions it informs. Keep each handbook usable without its siblings.

@@ -48,6 +48,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(Path(run("pack", "--book", "all")), combined)
         with ZipFile(combined) as package:
             self.assertIn(".agents/skills/audit-enterprise/SKILL.md", package.namelist())
+            shared = Path(temp.name) / "combined"
+            package.extractall(shared)
+        command = [sys.executable, "-I", "-X", "utf8", str(shared / "tools/audit.py"), "guide"]
+        guide = subprocess.check_output(command, encoding="utf-8")
+        for key in ("CH-07", "MEA-06", "PLT-09"):
+            self.assertIn(f"**{key}**", guide)
+        self.assertIn("#plt-09a-", subprocess.check_output([*command, "PLT-09.A"], encoding="utf-8"))
 
         archive = repo / "dist" / f"engineering-{version}.zip"
         self.assertEqual(Path(run("pack")), archive)
@@ -56,6 +63,10 @@ class CliTests(unittest.TestCase):
             unpacked = Path(temp.name) / "portable"
             package.extractall(unpacked)
         audit = [sys.executable, str(unpacked / "tools/audit.py")]
+        self.assertIn("#eng-m35", subprocess.check_output(
+            [sys.executable, "-I", "-X", "utf8", audit[1], "guide", "ENG-M35"], encoding="utf-8"))
+        unavailable = subprocess.run([*audit, "guide", "PLT-09"], capture_output=True)
+        self.assertNotEqual(unavailable.returncode, 0)
         plan = json.loads(subprocess.check_output([*audit, "plan", "--chapter", "2"], text=True))
         self.assertIn("ENG-M11", plan["checks"])
         self.assertEqual(plan["checks"]["CH-02"]["capability"], catalog["capabilities"]["CH-02"])

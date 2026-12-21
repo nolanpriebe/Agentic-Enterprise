@@ -22,14 +22,18 @@ class RoutingTests(BookFixture):
             book.mkdir()
             (book / "VERSION").write_text("0.1.0")
             (book / "CHANGES.md").touch()
-            (book / "00 Start here.md").write_text("Read " + slug)
+            contents = ["## Chapters", ""]
             skill = publication.SKILL.parent.parent / ("audit-" + slug)
             skill.mkdir()
             (skill / "SKILL.md").write_text("Check " + slug)
             for n in range(1, 5):
+                href = f"0{n}%20Case.md"
+                contents.append(f"| [{n}. Case]({href}) | [Follow the handoff]({href}#handoff) "
+                                f"| [{prefix.upper()}-0{n}]({href}#audit) |")
                 (book / f"0{n} Case.md").write_text(
-                    f'<a id="{prefix}-0{n}"></a>\n\nOne run moved hosts.\n\n'
+                    f'<a id="{prefix}-0{n}"></a>\n\n## Handoff\n\nOne run moved hosts.\n\n'
                     + example_audit(f"{prefix.upper()}-0{n}"))
+            (book / "00 Start here.md").write_text("\n".join(contents))
 
     def test_extending_one_handbook_keeps_intake_and_audits_in_sync(self):
         book = publication.book_path(PLATFORM)

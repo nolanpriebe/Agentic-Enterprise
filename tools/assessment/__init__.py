@@ -276,6 +276,8 @@ def unique(pairs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    guide = commands.add_parser("guide", help="Browse capabilities and implementation examples.")
+    guide.add_argument("id", nargs="?", help="Permanent chapter, procedure or mechanism ID")
     layout = commands.add_parser("plan", description=(
         "List the capabilities and checks for a read-only audit. Compare each capability "
         "with current practice and propose an ordered transformation roadmap."))
@@ -291,6 +293,9 @@ def main():
     check.add_argument("file", nargs="?", default="-", help="JSON file, or stdin by default")
     args = parser.parse_args()
     try:
+        if args.command == "guide":
+            print(publication.guide(args.id))
+            return
         expected = plan(args.chapter, book=args.book)
         if args.command == "plan":
             print(json.dumps(expected, indent=2))

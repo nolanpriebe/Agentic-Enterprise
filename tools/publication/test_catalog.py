@@ -14,6 +14,40 @@ from tools.assessment import plan
 
 
 class CatalogTests(unittest.TestCase):
+    def test_guide_resolves_the_same_examples_as_start_here(self):
+        overview = h.guide()
+        for slug in h.BOOKS:
+            data = h._checked_catalog(slug)
+            self.assertEqual(data["guide"].keys(), data["capabilities"].keys())
+            for chapter, item in data["guide"].items():
+                target = f"{item['path']}#{item['section']}"
+                self.assertIn(f"[{item['action']}]({target})", overview)
+                self.assertIn(item["section"], item["headings"])
+                self.assertIn(f"**{chapter}** {data['capabilities'][chapter]}", overview)
+        self.assertIn("CH-07 · 3.", h.guide("CH-07"))
+        self.assertIn("PLT-09 · 8.", h.guide("plt-09.a"))
+        self.assertIn("MEA-01 · 3.", h.guide("MEA-01"))
+        self.assertIn(h.mechanisms()["ENG-M35"]["proof"], h.guide("ENG-M35"))
+        self.assertIn(h.procedures("agent-platforms")["PLT-09.A"]["keep"], h.guide("PLT-09.A"))
+        for unavailable in ("3", "PLT-09.Z", "ENG-M41"):
+            with self.assertRaisesRegex(ValueError, "permanent ID"):
+                h.guide(unavailable)
+
+    def test_guide_rejects_crossed_rows_and_links_back_to_the_checklist(self):
+        slug = "agent-platforms"
+        book = h.book_path(slug)
+        paths = sorted(book.glob("[0-9][0-9]*.md"))
+        intro = paths[0]
+        original = h.read(intro)
+        data = h._checked_catalog(slug)
+        item = data["guide"]["PLT-05"]
+        for old, new in [("[PLT-05]", "[PLT-06]"), ("#" + item["section"], "#audit"),
+                         ("#" + item["section"], "#missing")]:
+            bad = original.replace(old, new)
+            self.assertNotEqual(original, bad)
+            with self.assertRaisesRegex(ValueError, "PLT-05"):
+                h._reading_guide(paths, data["capabilities"], lambda p: bad if p == intro else h.read(p))
+
     def test_chapter_figures_need_descriptions_sources_and_data(self):
         image = "![A retry reuses the first request ID.](figures/retry.svg)"
         source = "<sub>Source · [Retry policy](#retry-policy) · One request per order.</sub>"

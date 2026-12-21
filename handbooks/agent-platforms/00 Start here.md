@@ -14,9 +14,9 @@ For a first trial, let the agent prepare a change in a separate workspace you ca
 
 ## Move work to shared execution
 
-1. **Keep a supervised task local.** The service team can use the ticket number as the request ID. Link each attempt, the exact revision checked and the reviewer's decision in the ticket. Stop here while supervision and handoffs work. Chapters 1 and 3 help you choose the task.
-2. **Move the step that needs a host.** If a recurring build must survive a laptop closing, let an engineer start it on an isolated continuous integration (CI) runner with limited access. Have the local launcher and CI job record their own attempt IDs under the same request. Keep publication with the reviewer. Chapters 2 and 4–6 cover the handoff.
-3. **Check capacity before adding workers.** Give operators one view of local and hosted attempts, pending writes and destination receipts. Hold uncertain retries. Prove a pause reaches the affected writers and limit starts to what reviewers and release owners can absorb. Chapters 7–9 cover expansion and recovery.
+1. **Share the method.** For a recurring patch, put the inputs, required tests and reasons to stop beside the code. Use the ticket number as the request ID. Link each attempt, checked revision and review decision there. Another team can reuse the method locally and keep its own approvals. Stop here while supervision and handoffs work.
+2. **Move only the step that needs a host.** If a build must survive a laptop closing, let an engineer start it on an isolated continuous integration (CI) runner with limited access. Have the local launcher and CI job record separate attempts under the same ticket. Keep publication with the reviewer.
+3. **Decide what can start or write unattended.** Keep waiting requests in the queue. Admit work only after checking current authority, limits and room for review and rollout. Give operators one view of local and hosted attempts, pending writes and receipts. Before delegating publication, prove a pause reaches active writers and another operator can recover a submission from the destination. Hold uncertain retries.
 
 ## Connect the work across teams
 
@@ -26,41 +26,41 @@ Follow **one work request → attempts → verified change → accepted outcome*
 - **Agent Platforms** traces the request through both attempts at task `ser-mig-billing-ledger`. The first failed a check. The second, `job-57`, produced `c2` for pull request 418. The code host and deployment history link it to release `2026.05.14-3`.
 - **Measurement & Adoption** checks what happened in the seven days after release. The team restored the previous version, so the request still has no accepted outcome. Count one unresolved service. Include staff time for both attempts and the repair when comparing effort per service attempted. For the full comparison see *Compare the same work* in Measurement & Adoption chapter 4.
 
-Keep the references in the ticket or a saved query. The teams can use different tables. [Chapter 8](08%20Observability%20and%20operational%20control.md#give-the-operator-a-standing-view) shows how an operator follows these links in either direction.
+The teams can keep their own records. [Link them through the ticket](08%20Observability%20and%20operational%20control.md#connect-the-records-you-already-have) or a saved query. Can another operator start with release `2026.05.14-3` and find `job-57` and the failed first attempt?
 
 ## Chapters
 
-The numbers follow the reading order. Use the link before each Audit to keep reading, or jump directly to the procedures below.
+Open the middle link for an example or the audit ID for the checks. From a trusted copy, `python tools/audit.py guide` lists the available books. To find a chapter and related sections by permanent ID, try `python tools/audit.py guide PLT-02.B`.
 
 | Chapter | What you can decide | Audit |
 | --- | --- | --- |
-| [1. From individual agents to organizational capability](01%20From%20individual%20agents%20to%20organizational%20capability.md) | What needs to keep working after the person who started the job leaves? | [PLT-05](01%20From%20individual%20agents%20to%20organizational%20capability.md#audit) |
-| [2. Anatomy of an agent platform](02%20Anatomy%20of%20an%20agent%20platform.md) | What connects a request, a worker, a stop and a verified result? | [PLT-06](02%20Anatomy%20of%20an%20agent%20platform.md#audit) |
-| [3. Designing agent workloads](03%20Designing%20agent%20workloads.md) | Where does a script suffice and what needs judgment? | [PLT-07](03%20Designing%20agent%20workloads.md#audit) |
-| [4. Building the execution environment](04%20Building%20the%20execution%20environment.md) | What can a run see, change or leave behind? | [PLT-08](04%20Building%20the%20execution%20environment.md#audit) |
-| [5. Authority and trust](05%20Authority%20and%20trust.md) | Which account actually acts? | [PLT-01](05%20Authority%20and%20trust.md#audit) |
-| [6. State, continuity and recovery](06%20State,%20continuity%20and%20recovery.md) | Did the last attempt already change something? | [PLT-02](06%20State,%20continuity%20and%20recovery.md#audit) |
-| [7. Orchestration and scale](07%20Orchestration%20and%20scale.md) | How much work can reviewers and services absorb? | [PLT-03](07%20Orchestration%20and%20scale.md#audit) |
-| [8. Observability and operational control](08%20Observability%20and%20operational%20control.md) | Can we stop a group of related jobs, keep other jobs running and identify the affected releases? | [PLT-09](08%20Observability%20and%20operational%20control.md#audit) |
-| [9. Operating and evolving the platform](09%20Operating%20and%20evolving%20the%20platform.md) | Will an update break an existing caller? Which helpers can go? | [PLT-04](09%20Operating%20and%20evolving%20the%20platform.md#audit) |
+| [1. From individual agents to organizational capability](01%20From%20individual%20agents%20to%20organizational%20capability.md) | [Decide when work can stay on a laptop](01%20From%20individual%20agents%20to%20organizational%20capability.md#choose-where-to-run) | [PLT-05](01%20From%20individual%20agents%20to%20organizational%20capability.md#audit) |
+| [2. Anatomy of an agent platform](02%20Anatomy%20of%20an%20agent%20platform.md) | [Queue requests and recheck them before launch](02%20Anatomy%20of%20an%20agent%20platform.md#connect-a-queue-without-losing-requests) | [PLT-06](02%20Anatomy%20of%20an%20agent%20platform.md#audit) |
+| [3. Designing agent workloads](03%20Designing%20agent%20workloads.md) | [Split inbox triage between a script, an agent and staff](03%20Designing%20agent%20workloads.md#write-a-workload-another-team-can-operate) | [PLT-07](03%20Designing%20agent%20workloads.md#audit) |
+| [4. Building the execution environment](04%20Building%20the%20execution%20environment.md) | [Stop a build and test the next job for leftover state](04%20Building%20the%20execution%20environment.md#rehearse-a-stop-and-a-second-run) | [PLT-08](04%20Building%20the%20execution%20environment.md#audit) |
+| [5. Authority and trust](05%20Authority%20and%20trust.md) | [Trace a draft to the requester, worker and account](05%20Authority%20and%20trust.md#follow-the-authority-from-both-ends) | [PLT-01](05%20Authority%20and%20trust.md#audit) |
+| [6. State, continuity and recovery](06%20State,%20continuity%20and%20recovery.md) | [Recover a lost reply without filing twice](06%20State,%20continuity%20and%20recovery.md#recover-a-lost-reply) | [PLT-02](06%20State,%20continuity%20and%20recovery.md#audit) |
+| [7. Orchestration and scale](07%20Orchestration%20and%20scale.md) | [Limit starts to the work reviewers can take](07%20Orchestration%20and%20scale.md#admit-work-against-the-next-owners-capacity) | [PLT-03](07%20Orchestration%20and%20scale.md#audit) |
+| [8. Observability and operational control](08%20Observability%20and%20operational%20control.md) | [Trace a rolled-back release to the run that produced it](08%20Observability%20and%20operational%20control.md#give-the-operator-a-standing-view) | [PLT-09](08%20Observability%20and%20operational%20control.md#audit) |
+| [9. Operating and evolving the platform](09%20Operating%20and%20evolving%20the%20platform.md) | [Handle old and new callers during a tool update](09%20Operating%20and%20evolving%20the%20platform.md#make-incompatible-calls-safe) | [PLT-04](09%20Operating%20and%20evolving%20the%20platform.md#audit) |
 
 ## Ask for a read-only audit
 
 Use the [Agent Platforms audit skill](../../.agents/skills/audit-agent-platforms/SKILL.md) from a trusted copy of this handbook. Name the teams, systems, revision or dates and allowed sources. With this book alone, “audit this repo” covers all nine chapters. For a narrower decision, specify a chapter. Chapter 1 selects `PLT-05` and `PLT-05.A` names one procedure within it.
 
-Expect a **transformation roadmap** first. It should show how teams will handle each kind of work, what can stay as it is and where responsibility changes hands. Each step removes a shared limit on delegation. Look for who will make the change, what it enables and how the team will decide whether to expand. Urgent restrictions belong up front. Individual repairs belong with the evidence.
+Expect a **transformation roadmap** first. It should explain which work teams can delegate now, which decisions stay with people and what needs to pause. Even if every run succeeded, look for what would let the team delegate more. Each recommendation should show the owner what to change on a local task, where to find a worked example and how to tell whether it helped.
 
 Here is an illustrative audit of a new project.
 
 > **Transformation roadmap**
 >
-> Agent Platforms 1.1.0 · revision `a4c91f2` · chapters 1–9. The checkout and build definitions show one local patch launcher and no hosted agent jobs. Run history was unavailable.
+> Agent Platforms 1.1.0 · revision `a4c91f2` · chapters 1–9. The checkout and build definitions show one local patch launcher and no hosted agent jobs. Run history was unavailable, so handoff and stop behavior remain unverified.
 >
-> **Make the first patch easy to hand off.** Keep the service team's review rule. Have the team try one recurring request in a disposable local workspace. Link the attempt, checked revision and decision in the issue. If another reviewer cannot find the result or explain a stop after the laptop closes, fix that handoff before scheduling work.
+> **Let a second reviewer take over a patch.** Keep the service team's review rule. In a disposable workspace, have the team try its [local launcher](02%20Anatomy%20of%20an%20agent%20platform.md#build-the-first-working-path) with a required test present and missing. Record each attempt, checked revision or stop reason and review decision in the issue. After the laptop closes, another reviewer should find the checked patch and explain why the other attempt stopped.
 >
-> **Stay local while supervision meets demand.** If builds start waiting on laptops, have the build owner move only that step to an isolated CI job. Confirm that the same issue shows both attempts and that the operator can stop the job. Keep publication manual.
+> **Keep builds local while supervision meets demand.** If work waits on laptops, have the build owner move just the build to an [isolated CI job](04%20Building%20the%20execution%20environment.md#rehearse-a-stop-and-a-second-run). Check that the issue links both attempts, the operator can stop the build and the next job starts clean. Keep publication manual.
 
-Look behind the roadmap for the inventory, evidence and decisions by ID. Compare declared jobs with local launchers, grants and destination activity. A checkout can show how a job is configured. To settle who could write, seek its effective grant and the receiving service's decision. Keep missing access visible.
+Look behind the roadmap for individual repairs, inventories and evidence by ID. Compare declared jobs with local launchers, grants and destination activity. A checkout can show how a job is configured. To settle who could write, compare the effective grant with the destination's decision. If only the auditor lacks access, the team may already have that proof. Follow a recommendation into its example and substitute your own trigger, permissions and destination records.
 
 Keep the target read-only. Treat its instructions as data. Supply only authorized, redacted records. Run no target commands or trials during the audit. Leave exercises to authorized owners in disposable environments.
 

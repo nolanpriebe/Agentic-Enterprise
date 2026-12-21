@@ -8,7 +8,7 @@ A run can finish successfully while the customer gets the wrong document or a li
 
 ## Connect the records you already have
 
-Start with the owner's list of requests and targets, including work that never started. Link one request to its attempts, the verified change and the accepted outcome. A ticket with links can serve one team. When handoffs span teams, build a shared view from the same records. Keep the source system and project with each ID so two jobs numbered 17 stay distinct.
+Start with the owner's list of requests and targets, including work that never started. For one patch, use the ticket number as the request ID. Keep each system's own references with the project and source so two jobs numbered 17 stay distinct. A second operator should be able to follow the ticket to the checked change and accepted outcome, then work back from a destination receipt without the first engineer's laptop.
 
 | Source | What it records and how to join it |
 | --- | --- |
@@ -20,19 +20,36 @@ Start with the owner's list of requests and targets, including work that never s
 | Build and review systems | Attach the check result to the exact candidate. Follow the destination's draft and revision history through any merge to the artifact that shipped. Retain the review decision even when the assignment ends at review. |
 | Receiving team | Record acceptance, rejection or a pending decision against the delivered revision and request. For a release, include the observation period, later failures and repairs. A draft receipt alone settles only a promise to deliver that draft. |
 
-For a local patch, the engineer can link the request and attempt in the draft and save the code host's draft ID and revision in the issue. A launcher can carry those references in job tags or draft metadata. Preserve the original link in history if the description can change. A harness report alone cannot confirm delivery.
+Suppose an engineer prepares a patch locally and asks CI to finish the build. The local launcher links its attempt and candidate revision to the issue. The hosted job links its own attempt, job number and checked revision to the same issue. Before sending the draft, the publisher links the action to the attempt in protected history. It saves the code host's receipt there and links the draft and revision back to the issue. A reviewer matches the receipt to the repository, draft and checked head. Preserve the original links if someone can edit the draft description. A runner exit alone cannot confirm delivery.
 
-When manual updates fall behind, use job hooks or read-only exports to update a saved query over issue, runner and destination histories. Start from all tasks, including those with no attempt, then work back from destination activity to find unlisted callers. Keep unmatched records visible. Deduplicate notifications by source and event ID. Use source sequence or request history to resolve order.
+**Keep the ticket while another operator can do both lookups in time.** If handoffs lose links, have the launcher or job add them at the source. If operators still fall behind, use job hooks or read-only exports to populate a saved view. Start from all targets, keep those without attempts and work back from destination activity to find unlisted callers. Keep unmatched effects visible. Deduplicate notifications by source and event ID. Use source sequence or request history to resolve order.
 
-Refresh receipts in time for the next decision. A manual check before each batch can suffice. If starts are continuous, set the refresh interval from how long the owner can tolerate an unseen write. Show each source's last successful read and the period it covered. Compare expected triggers with event and collection times. A quiet queue means little if a laptop stopped reporting before a scheduled start. When evidence is stale, the operator checks native history and holds decisions that depend on the missing interval.
+**Check freshness before acting.** Show each source's last successful read and the period covered. Compare expected triggers with event and collection times. A check before each batch may suffice. For continuous starts, refresh within the time the owner can tolerate an unseen write.
+
+If a laptop stops reporting before a scheduled start, the operator checks local history and the destination directly. Show the result as unknown and hold decisions that depend on the missing interval, including retries and expansion on that route. If only the auditor lacks access, seek an authorized extract of the existing records. That alone gives no reason to add a feed.
 
 Leave sensitive details in their original systems and collect only permitted references. Limit access by team and retain enough history for the agreed investigation and observation windows. Exclude credentials, prompt text, customer documents and unrelated messages. [OpenAI's harness account](https://openai.com/index/harness-engineering/) describes temporary logs and metrics for individual worktrees. A temporary trace helps diagnose a run. Save the few durable references needed after that workspace disappears.
 
+### What a missing receipt changes
+
+In this example the repository feed stopped updating two minutes before a submission. The operator can see that the build passed. Only the repository can confirm whether it created a draft. The dotted arrow marks the stale feed.
+
+![A missing receipt holds publication retries and leaves one request pending across two attempts.](figures/shared-work-view.svg)
+
+<sub>Source · [Connecting local and hosted records](#connect-the-records-you-already-have) · Illustrative patch, invented IDs and times.</sub>
+
+| Source or decision | What the shared ticket shows |
+| --- | --- |
+| Local launcher and hosted CI | Ticket 417 links local attempt A1 to hosted attempt A2. CI verified revision e82. |
+| Publisher and repository | The publisher recorded action P9 for A2 before sending e82 at 09:12. The reply was lost. The repository feed covers only through 09:10. |
+| Operator | Hold the retry at the publisher. Look up P9 directly at the repository. Link the existing receipt if found. Keep the hold while the result is uncertain. |
+| Team lead | One pending request includes the cost of both attempts. Count it once when the receiver confirms acceptance. |
+
 ## Give the operator a standing view
 
-Show the owning team, target, local or hosted route, last confirmed step, evidence age and next action for each assignment. Link the records and stop control. For the migration, group by campaign and service and keep every attempt, action and release available beneath that row.
+Give service owners access to their assignments and reviewers a link to the checked candidate and decision. Operators need to see all routes they cover, including local starts. Show the owner, target, route, last confirmed step, evidence age and next action. For the migration, group by campaign and service and keep every attempt, action and release available beneath that row.
 
-A dashboard can show a laptop job it cannot stop. If only a reviewer can publish, withholding approval can hold publication. If a worker can write directly, an authorized operator can block the operation at the destination or withdraw its grant. Check existing sessions, delegates and pending sends. Track process shutdown separately. Show “visible, stop unconfirmed” wherever the required stop lacks proof.
+Link to the stop control and name who may use it. A dashboard can show a laptop job it cannot stop. Where only a reviewer can publish, withholding approval can hold publication. Where workers can write directly, identify who can revoke existing access or block the operation at the destination. Track process shutdown separately from blocked writes and earlier sends. Show “visible, stop unconfirmed” wherever the required stop lacks proof.
 
 | What the operator sees | Where the answer comes from | Operator response |
 | --- | --- | --- |
@@ -89,7 +106,7 @@ Expect `job-57`. No row means the release itself needs reconciliation. Check the
 
 A hold on new admissions leaves earlier jobs and requests alive. Keep the affected writes blocked until the owners can account for that work, demonstrate the stop and verify the repair. Unrelated operations should continue.
 
-1. **Block new and active writes.** Record who paused what, when and why. Hold new starts, delayed work and retries. Stop active workers and delegates. Check schedules, direct tools, service credentials and downstream publication jobs for routes around the controller. Block the affected operation at the destination if necessary. Preserve access for authorized investigation and recovery.
+1. **Block new and active writes.** Record who paused what, when and why. Have the dispatcher hold new starts, delayed work and retries. Have the host operator [stop workers and delegates](04%20Building%20the%20execution%20environment.md#rehearse-a-stop-and-a-second-run) and the access owner [withdraw grants and close sessions](05%20Authority%20and%20trust.md#end-the-grant). Check schedules, direct tools, service credentials and downstream publication jobs for routes around the controller. Block the affected operation at the destination if necessary. Preserve access for authorized investigation and recovery.
 2. **Account for earlier work.** Go back to the first possible exposure, including jobs admitted before the hold. Match each assignment, pending action and possible send to the actual destination. Work back from destination activity to find missing callers. A cancellation receipt cannot recall a document already sent. Keep uncertain actions held and use [Recover a lost reply](06%20State,%20continuity%20and%20recovery.md#recover-a-lost-reply) before considering any retry.
 3. **Prove the stop before reopening.** If the incident lacks evidence, have the owner rehearse on disposable data under equivalent controls. Try a write from an active worker and a new start through each affected route. Restart the controller during the hold. Verify refusals, settle a request already sent and confirm unrelated work succeeds. A quiet activity log proves none of these outcomes.
 4. **Restore and verify.** Give each owner the affected references and unresolved actions. Verify the restored result at the destination. Load the repair in an isolated run using the versions and policy intended for the next group. Reproduce each failure on the faulty version. Require the actual repaired candidates to pass the new cases and unaffected cases. Compare actual loads, including resumed workers, with the tested combination. If they differ, [evaluate the change](09%20Operating%20and%20evolving%20the%20platform.md#evaluate-a-change-before-widening-it) and repeat the stop rehearsal under the new conditions.

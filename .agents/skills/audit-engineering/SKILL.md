@@ -1,6 +1,6 @@
 ---
 name: audit-engineering
-description: "Read-only Engineering audit of code structure, feature ownership, verification and delivery, including focused CH or ENG-M decisions. Lead with a transformation roadmap for delegating engineering work."
+description: "Read-only Engineering audit of what teams can delegate, verify and safely release. Lead with a transformation roadmap across all ten chapters and forty mechanisms, or focus on a CH or ENG-M decision."
 ---
 
 # Audit engineering practice
@@ -9,36 +9,31 @@ description: "Read-only Engineering audit of code structure, feature ownership, 
 
 ## Lead with the transformation roadmap
 
-Open with **Transformation roadmap**, even on clean or new projects. With this book alone, “audit this repo” means the full Engineering audit. In a broader audit, contribute to one joint roadmap. Say what recurring work agents can take on today, which decisions people keep and what to pause immediately. Show how teams could delegate more of that work across the project, from assignment through independent verification to acceptance.
+Open with **Transformation roadmap**, even on clean or new projects. With this book alone, “audit this repo” means the full Engineering audit. In a broader audit, contribute to one joint roadmap. Say what agents can take on now, what people retain and what to pause immediately.
 
-Keep the ownership map in the main answer. Group entry points by shared feature owner and migration path within each execution zone. Show coverage, unexamined paths, folders and interfaces to retain, and specific destinations and public calls for missing or bypassed owners. Name typical tests and adjacent changes that can proceed independently. Distinguish untraced callers from tests with no observed run.
+Follow recurring or planned work from request to acceptance. Where do changes overlap or wait for a maintainer? Given the workload, risks and review time, what should another team be able to take over? Compare the evidence with each chapter’s **Capability**, procedures and mechanisms, even without incidents.
 
-Use the chapter capabilities to find shared limits on a class of work. Order changes by prerequisite. Show who removes each limit, which paths follow, what becomes possible and how another team could prove it. Cite blocking faults as evidence. The design, order and next decision should remain clear without the incidents.
+Group findings across chapters by decision. To hand off an interface change, can a worker find the contract, preserve callers’ behavior and prove it independently? Starting unattended, approving a merge and releasing the verified artifact are separate decisions. Distinguish what a check blocks from who may act.
 
-For a new project, start with one owner, interface and observable result. Keep healthy paths as they are. Optional improvements leave `met` intact. Base new controls and thresholds on local evidence or adopted rules. When proposing expansion, end with a trial that distinguishes a fault from a valid change and tells the owner when to proceed or stop.
+Order changes by what they enable. Explain each material change in plain language with a local example, a handbook link or ID and a way to prove the result. For example, show which caller should use which owner’s interface and what can then change in parallel. The advice should still help after individual faults are fixed.
 
-Fictional audit of a billing service with no reported failures.
+Compare simpler alternatives, including keeping current practice or retiring an optional step. Say what protection remains and which constraint would change the choice. Keep `met` for effective alternatives. Base limits or spending proposals on local evidence or adopted rules. On a new project start with one owner, interface and observable result. For each expansion propose an isolated trial with a fault and a nearby valid case. Say when to proceed or stop.
 
-> **Transformation roadmap**
->
-> Delegate invoice format drafts now. Give each agent one message format. Feature owners verify what supported readers receive. The service owner retains release approval.
->
-> The command table and schedule at revision A account for all six server entries.
->
-> - **Keep the invoice package.** Creation and nightly reissue call `encode` in `invoices/messages/`. Both passed the consumer suite on build 14.
-> - **Consolidate each remaining format.** Refunds and statements each have a command and a job that encode separately. Give each pair one public `encode` function in its own folder, `refunds/messages/` for refunds and `statements/messages/` for statements. Keep scheduling and input handling with the callers.
->
-> **Split work by contract.** Feature owners settle shared contract changes and capture expected reader output before moving each pair. Agents can then change refund and statement formats in parallel without editing each other’s files.
->
-> **Expand when the next team can verify both callers.** Start with the invoice library swap. Have the service owner confirm the existing suite catches a changed amount and accepts a permitted formatting change. Extend delegation as each team repeats that comparison for both callers on its integrated build. Stop on any unexplained difference.
+Check available sources and give a useful answer now. Distinguish a missing capability from an untraced caller, an unobserved run or missing access. If a record could change the decision, explain both choices first. Ask one consolidated question only for decisive facts you cannot find. Update affected decisions and dependent steps as evidence arrives.
 
-Keep individual repairs, handbook version, target revision, pinned scope, access limits and detailed coverage in the supporting trace. Group procedure and mechanism IDs by change, open decision or retained practice. IDs link evidence. Show what actually blocks a bad change and what still needs supervision. Reuse `evidence`, `next` and `features` without adding fields or publishing working JSON.
+Keep individual incidents and repairs, the full ownership map, handbook version, target revision, pinned scope, access limits and detailed coverage in the supporting evidence. Group procedure and mechanism IDs by change, open decision or retained practice. Reuse `evidence`, `next` and `features` without adding fields or publishing working JSON.
+
+## Explain how to apply a recommendation
+
+Follow the [Guide links](../../../handbooks/engineering/00%20Start%20here.md#chapters) or run `python tools/audit.py guide ID` from the trusted handbook root with a chapter, procedure or mechanism ID. Read the section and adapt its steps to the actual code, job or review. Explain who can act, when a simpler option works, how to prove the result and when to stop. All changes and trials remain proposals.
+
+For example, suppose the import checker skips a scheduled job. [Trace both imports through the job](../../../handbooks/engineering/05%20Engineering%20constraints.md#does-the-check-reach-the-new-path). Keep `qualifies(points)` fixed. On the same merge route, the build should reject `eligible as qualifies` from `delivery.internal` and accept it from `delivery`. If package visibility already enforces this, the team can test retiring a redundant reminder. If private imports still work, extend the filter where the checker resolves aliases or use the build’s dependency information where it cannot. A human owner must approve and merge guard changes separately.
 
 ## Establish scope
 
-Identify the repository, revision, local changes, review window and access limits. Pin a separate trusted handbook commit or bundle. From its root run `python tools/audit.py plan`. Keep that exact plan and snapshot identifier. Read [Start here](../../../handbooks/engineering/00%20Start%20here.md#chapters) and the selected chapters before judging their procedures.
+Identify the repository, revision, local changes, review window and access limits. Pin a separate trusted handbook commit or bundle. From its root run `python tools/audit.py plan`. Without Python use the chapter Audit links and the mechanism index as the plan. Keep that exact plan and snapshot identifier. Read Start here and the selected chapters before judging their procedures.
 
-Cover all ten chapters and every mechanism for a repository audit. A request for top findings limits only the summary. For a focused review state exclusions and use the same `--chapter N` reading numbers on both commands. Chapter 3 selects CH-07. For one ID alone, use its chapter inventory and report only that result without claiming chapter validation. Authorized reviewers can divide chapters with their checks. Agree on scope and revision and reconcile disagreements before combining results.
+Cover all ten chapters and forty mechanisms for a repository audit. A request for top findings limits only the summary. For a focused review state exclusions and use the same `--chapter N` reading numbers for `plan` and `check`. Chapter 3 selects CH-07. For one ID alone, use its chapter inventory and report only that result without claiming chapter validation. Authorized reviewers can divide chapters with their checks. Agree on scope and revision and reconcile disagreements before combining results.
 
 ## Follow the work before filling in results
 

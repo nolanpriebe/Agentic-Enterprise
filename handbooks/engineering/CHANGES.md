@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-Engineering audits now lead with a transformation roadmap, even before the first change. Each chapter names the capability to assess. The roadmap connects feature ownership, parallel work and independent verification to the next delegation decision. The assessment format and verdicts are unchanged.
+Engineering audits now lead with a transformation roadmap across all ten chapters and forty mechanisms, even before the first change. Follow a recommendation to a worked example and adapt its proof to local conditions. The assessment format and verdicts are unchanged.
 
 ## 1.0.0
 

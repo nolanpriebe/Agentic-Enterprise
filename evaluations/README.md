@@ -42,6 +42,10 @@ Check whether a team could start from that answer alone. It should name the next
 
 On an existing system, set aside the specific bugs and any linked evidence files. Can the reader still see which features can change independently, where work will run and how operators and leaders will use the results? Record what appears only in an attachment. A sequence of bug fixes under a roadmap heading misses the decision.
 
+Pick a material recommendation beyond folder ownership. Follow its link or permanent ID in the same bundle. Can a reader identify the affected people and systems, apply the example locally and test the outcome? Accept an existing solution if it does the job. Give the same case a different constraint, such as work that now waits on review instead of execution. Check whether the proposed change still makes sense.
+
+Withhold a record that affects one choice. Useful guidance should survive with that choice left conditional. Reveal the record and check whether the recommendation changes only where the new evidence matters. Record any extra prompts. A coverage pass cannot establish that a recommendation is useful.
+
 Include a healthy, lightly staffed project with no incident history. A useful answer might keep local execution, describe the first representative trial and say what demand would warrant a shared runner. A list of unknowns, an invented failure and an unconditional platform build all miss that decision. None of these judgments follows from the coverage checker passing.
 
 ## Judge outcomes before revealing versions

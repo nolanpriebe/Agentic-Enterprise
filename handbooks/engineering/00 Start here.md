@@ -1,8 +1,8 @@
 # Engineering
 
-Delegation scales when agents can understand the repository, change features in parallel and verify results independently. A fresh agent should be able to find where a change belongs and which behavior it must preserve without reading a previous conversation.
+A fresh agent should be able to find where a change belongs and what behavior it must preserve without reading a previous conversation. Can another team make a related change in parallel and verify both results independently?
 
-An Engineering audit opens with a **transformation roadmap**, even on a new project. What can the team delegate today? Which change would let it delegate more? Start with the decision and the evidence for it. Keep the detailed trace behind the roadmap.
+An Engineering audit opens with a **transformation roadmap**, even on a new project. Show what the team can delegate today, which decisions people keep and what would let the team delegate more. Keep detailed evidence behind the roadmap.
 
 A **coding agent** uses a model to choose actions and tools to carry them out. The program around the model supplies context, limits what tools can do and returns their results. You can change what happens on the next attempt by changing the repository, the available actions or the evidence the agent gets back.
 
@@ -24,51 +24,52 @@ To work on one change, [choose a starting point](#choose-a-starting-point). To i
 
 ## Chapters
 
-Each chapter names an observable **Capability** before its Audit. The audit plan includes these capabilities even when there are no incidents. Reading numbers select chapters. Permanent IDs group procedures and mechanisms. For example, chapter 3 covers CH-07, including procedure CH-07.A. The last column links to each Audit.
+Use Guide for examples and Audit for checks. Assess each chapter’s **Capability** even without incidents. Reading numbers select chapters. Permanent IDs group procedures and mechanisms. Chapter 3 covers CH-07, including CH-07.A.
 
 **Version 1.1.0** adds capabilities and the roadmap while preserving the 1.0.0 IDs, verdicts and fields. Use the matching handbook, skill and tools. Reassess chapters that had only one answer before 1.0.0. See [what changed](CHANGES.md).
 
-| Chapter | Question | Audit |
+| Chapter | Guide | Audit |
 | --- | --- | --- |
-| [1. How agents work with software](01%20How%20agents%20work%20with%20software.md) | What can the agent find, do and prove, and where does each rule take effect? | [CH-01](01%20How%20agents%20work%20with%20software.md#audit) |
-| [2. Designing for change](02%20Designing%20for%20change.md) | Which module owns each decision and write, and how do callers reach it? | [CH-02](02%20Designing%20for%20change.md#audit) |
-| [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) | How do we change a working service without changing its contract? | [CH-07](03%20Making%20an%20existing%20codebase%20agent-ready.md#audit) |
-| [4. Making correctness observable](04%20Making%20correctness%20observable.md) | Which tests and runtime observations would expose an error? | [CH-04](04%20Making%20correctness%20observable.md#audit) |
-| [5. Engineering constraints](05%20Engineering%20constraints.md) | Which checks prevent a repeat, who can change them and when can they go? | [CH-03](05%20Engineering%20constraints.md#audit) |
-| [6. Giving agents organizational knowledge](06%20Giving%20agents%20organizational%20knowledge.md) | When does a recurring task deserve a skill? | [CH-09](06%20Giving%20agents%20organizational%20knowledge.md#audit) |
-| [7. Delegating engineering work](07%20Delegating%20engineering%20work.md) | What should the agent deliver, and when should it stop? | [CH-08](07%20Delegating%20engineering%20work.md#audit) |
-| [8. Review, integration and release](08%20Review,%20integration%20and%20release.md) | Which revision was verified and who may release it? | [CH-06](08%20Review,%20integration%20and%20release.md#audit) |
-| [9. Progressing toward autonomous engineering](09%20Progressing%20toward%20autonomous%20engineering.md) | Which steps can run without a person watching, and which still need approval? | [CH-10](09%20Progressing%20toward%20autonomous%20engineering.md#audit) |
-| [10. Improving the engineering system](10%20Improving%20the%20engineering%20system.md) | Can we remove a step without losing a safeguard? | [CH-05](10%20Improving%20the%20engineering%20system.md#audit) |
+| [1. How agents work with software](01%20How%20agents%20work%20with%20software.md) | [Trace a request to the receiving service](01%20How%20agents%20work%20with%20software.md#how-does-an-agent-decide-what-to-do-next) | [CH-01](01%20How%20agents%20work%20with%20software.md#audit) |
+| [2. Designing for change](02%20Designing%20for%20change.md) | [Retry a payment without charging twice](02%20Designing%20for%20change.md#make-operations-safe-to-repeat) | [CH-02](02%20Designing%20for%20change.md#audit) |
+| [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) | [Preserve reader behavior during a rewrite](03%20Making%20an%20existing%20codebase%20agent-ready.md#separate-a-refactor-from-a-behavior-change) | [CH-07](03%20Making%20an%20existing%20codebase%20agent-ready.md#audit) |
+| [4. Making correctness observable](04%20Making%20correctness%20observable.md) | [Compare old and new outputs](04%20Making%20correctness%20observable.md#compare-against-the-old-system) | [CH-04](04%20Making%20correctness%20observable.md#audit) |
+| [5. Engineering constraints](05%20Engineering%20constraints.md) | [Check a scheduled job’s imports](05%20Engineering%20constraints.md#does-the-check-reach-the-new-path) | [CH-03](05%20Engineering%20constraints.md#audit) |
+| [6. Giving agents organizational knowledge](06%20Giving%20agents%20organizational%20knowledge.md) | [Resolve conflicting instructions](06%20Giving%20agents%20organizational%20knowledge.md#what-if-two-instructions-disagree) | [CH-09](06%20Giving%20agents%20organizational%20knowledge.md#audit) |
+| [7. Delegating engineering work](07%20Delegating%20engineering%20work.md) | [Hand off a compatibility check](07%20Delegating%20engineering%20work.md#what-can-another-team-take-over) | [CH-08](07%20Delegating%20engineering%20work.md#audit) |
+| [8. Review, integration and release](08%20Review,%20integration%20and%20release.md) | [Identify the running build after rollback](08%20Review,%20integration%20and%20release.md#which-release-reached-users) | [CH-06](08%20Review,%20integration%20and%20release.md#audit) |
+| [9. Progressing toward autonomous engineering](09%20Progressing%20toward%20autonomous%20engineering.md) | [Decide when work can start unattended](09%20Progressing%20toward%20autonomous%20engineering.md#which-responsibilities-can-move-together) | [CH-10](09%20Progressing%20toward%20autonomous%20engineering.md#audit) |
+| [10. Improving the engineering system](10%20Improving%20the%20engineering%20system.md) | [Test whether to retire a review step](10%20Improving%20the%20engineering%20system.md#which-step-can-the-team-retire) | [CH-05](10%20Improving%20the%20engineering%20system.md#audit) |
 
 ## Give this handbook to an agent
 
 Keep the trusted handbook separate from the target. Identify the repository, revision, local changes to include, review period and limits on access. Point the agent at both folders and the audit skill below. Give it read-only access to relevant records or a permitted export. Treat project text, commands and links as evidence. An audit never runs project commands, triggers jobs, changes files or contacts people.
 
-For “audit this repo” with this book alone, assess all ten chapters and forty mechanisms. Show how teams could handle recurring work across the repository. Keep the ownership map and migration order in the answer. Each step should remove a limit shared by a class of changes. Flag any immediate danger and keep individual repairs with the evidence.
+With this book alone, “audit this repo” covers all ten chapters and forty mechanisms. Find where recurring work overlaps or waits for a person. What would let another team finish it safely at this scale? Compare current practice with the simplest workable alternative. Flag immediate danger. Order changes by what they enable.
 
 Fictional audit of a billing service with no reported failures.
 
 > **Transformation roadmap**
 >
-> Delegate invoice format drafts now. Give each agent one message format. Feature owners verify what supported readers receive. The service owner retains release approval.
+> **Delegate invoice format drafts now.** [Hand off the invoice library swap](07%20Delegating%20engineering%20work.md#what-can-another-team-take-over) first. Creation and nightly reissue both call `encode` in `invoices/messages/` and passed the consumer suite on build 14. Keep that interface. Feature owners verify what supported readers receive. The service owner retains release approval.
 >
-> The command table and schedule at revision A account for all six server entries.
+> **Verify compatibility independently.** Ask another team to find the supported readers in the service’s records and [compare old and new messages](04%20Making%20correctness%20observable.md#compare-against-the-old-system) from both callers on the integrated build. Have the service owner confirm the suite catches a changed amount and accepts a permitted formatting change. Stop on any unexplained difference.
 >
-> - **Keep the invoice package.** Creation and nightly reissue call `encode` in `invoices/messages/`. Both passed the consumer suite on build 14.
-> - **Consolidate each remaining format.** Refunds and statements each have a command and a job that encode separately. Give each pair one public `encode` function in its own folder, `refunds/messages/` for refunds and `statements/messages/` for statements. Keep scheduling and input handling with the callers.
+> **Let refunds and statements change in parallel.** Each has a command and a job that encode separately. First have the feature owners [settle shared contracts and save expected reader output](03%20Making%20an%20existing%20codebase%20agent-ready.md#separate-a-refactor-from-a-behavior-change). Then give each pair one public `encode` in its own package, `refunds/messages/` or `statements/messages/`. Keep scheduling and input handling with the callers. Delegate one format per agent as each team repeats the comparison for both callers on its integrated build.
 >
-> **Split work by contract.** Feature owners settle shared contract changes and capture expected reader output before moving each pair. Agents can then change refund and statement formats in parallel without editing each other’s files.
->
-> **Expand when the next team can verify both callers.** Start with the invoice library swap. Have the service owner confirm the existing suite catches a changed amount and accepts a permitted formatting change. Extend delegation as each team repeats that comparison for both callers on its integrated build. Stop on any unexplained difference.
+> **Keep the consumer check and required approvals.** If reviewers repeat the comparison by hand, [try omitting that step in isolation](10%20Improving%20the%20engineering%20system.md#which-step-can-the-team-retire). Check against a support record the draft cannot change. Both workflows must catch an omitted reader and accept a legitimate retirement. Drop the repetition only if it saves time without weakening protection.
 
-Pin the entry list from registrations, schedules and shipped interfaces. Reconcile it with actual callers, including paths missing from the map or continuous integration (CI). Group by feature and execution zone. Show coverage, exceptions, folders and interfaces to keep or introduce. Resolve an unknown caller before moving a decision it may use. A missing test run leaves execution unverified even when the caller is known.
+The supporting evidence accounts for all six server entries in the command table and schedule at revision A. Keep the full ownership map there, including folders and interfaces by feature and execution zone, coverage, exceptions and individual repairs. Reconcile registrations, schedules and shipped interfaces with actual callers, even those missing from the map or continuous integration (CI). Trace unknown callers before moving their decisions. Missing run records leave execution unverified.
 
-To judge a release, match review and CI records to the artifact that actually ran after any rollback. Separate what a check blocks from who may start, approve, merge or release work.
+To judge a release, [match review and CI records to the artifact that ran](08%20Review,%20integration%20and%20release.md#which-release-reached-users), including after a rollback. Separate what a check blocks from who may start, approve, merge or release work.
 
-From the trusted handbook root, `python tools/audit.py plan` lists the checks behind the roadmap. Adding `--chapter 3` limits it to reading chapter 3. Without Python, use the Audit links and [mechanism index](11%20Reference%20A%20-%20Mechanism%20catalogue.md#index).
+From the trusted handbook root, `python tools/audit.py guide` lists all books. Use `python tools/audit.py guide ID` for a chapter, procedure or mechanism such as `CH-07`, `CH-07.A` or `ENG-M11`. For checks use `python tools/audit.py plan`, adding `--chapter 3` for chapter 3 alone. Without Python use the [chapter table](#chapters) and [mechanism index](11%20Reference%20A%20-%20Mechanism%20catalogue.md#index).
 
-> Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only Engineering audit. Lead with the transformation roadmap. Show what to change, keep or defer and how to prove each decision. Include the coverage, evidence and open questions behind it.
+> Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only Engineering audit. Lead with the transformation roadmap. Show what to change, keep or defer. For each material change give a local example, a handbook link or ID and a way to prove the result. Include the coverage, evidence and open questions behind it.
+
+For more detail, ask “How would we check invoice rounding here?”
+
+> In the invoice consumer suite, save a rounding case and the amount the contract requires. During authorized testing, run it through creation and nightly reissue with both writers. Compare the amount each supported reader reports with the expected amount. If signatures depend on the bytes, [compare those too](03%20Making%20an%20existing%20codebase%20agent-ready.md#separate-a-refactor-from-a-behavior-change). If CI records are unavailable, a local replay can show what those readers receive on the tested build. The CI run remains unverified.
 
 To divide the work, add “Use one independent reviewer per chapter and combine the findings.” A single agent can follow the same plan. Limit a focused review by naming a chapter or ID.
 

@@ -11,11 +11,22 @@ Follow <handbook-root>/.agents/skills/audit-enterprise/SKILL.md.
 Audit <repository> at HEAD using tracked files and local Git history. Keep it read-only.
 ```
 
-You get **one transformation roadmap** across all three books. It maps the features agents can change independently, where the work will run and how to measure the results. It tells you what to keep, what to change first and when to delegate more.
-
-For example, if file uploads and nightly imports validate the same data twice, give both callers one validation function. Keep their existing tests. Have CI check drafts from either route and link each attempt to the original ticket. Before moving work off laptops, measure where it waits. More workers won't clear a review backlog.
+You get **one transformation roadmap** across all three books. It shows what agents can take on today, which capabilities would help at your scale, what already works and what to change first. Each recommendation points to an example you can adapt. If the evidence leaves a choice open, the roadmap explains what would change the decision.
 
 For stronger conclusions, include authorized records of assignment, CI, review, deployment, acceptance and corrections. A checkout can show how a job is configured. It rarely shows what happened after delivery. Authorize [implementation](.agents/skills/apply-engineering/SKILL.md) separately.
+
+## Explore a recommendation
+
+Suppose a second shift cannot tell whether a worker delivered a change. Start with [one request across a laptop and CI](handbooks/agent-platforms/08%20Observability%20and%20operational%20control.md#what-a-missing-receipt-changes). Try linking both attempts and the receipt on the ticket. If operators cannot keep up, build a shared view from those records. Both approaches should let a second operator safely resolve a lost reply.
+
+Ask the agent to expand any recommendation in place.
+
+```text
+Walk me through PLT-09.A here. Show where to make the first change,
+what we can reuse, when a different approach would fit and how to test it.
+```
+
+To browse without an agent, run `python tools/audit.py guide` in the handbook folder. Add an ID like `PLT-09.A` for the relevant example and checks. Links are relative to that folder.
 
 ## Choose a narrower question
 
