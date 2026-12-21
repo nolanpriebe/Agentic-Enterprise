@@ -5,7 +5,7 @@ import json
 import re
 
 from .routing import books, revision
-from . import adoption, arena, handbook, identity, recovery, report, review, save
+from . import adoption, arena, consistency, handbook, identity, recovery, report, review, save
 
 
 def indexed(requested=None):
@@ -44,6 +44,28 @@ def compatible(items):
     return [item for item in accepted if item["status"] == "accepted"]
 
 
+def resumable(items):
+    """Reuse a pending vote only when its prior comparison still has an exact citation."""
+    done, rows = {}, {}
+    number = 0
+    for item in items:
+        if item["status"] == "incomplete":
+            continue
+        if item["status"] == "accepted":
+            check = item.get("consistency")
+            if not rows:
+                rows = dict(consistency.passages())
+            if (not consistency.verified(check, rows) or check["status"] != "distinct"
+                    or "passage" not in check):
+                continue
+            number += 1
+            for key, edit in consistency.pending_changes(item["proposal"], number):
+                if edit["change"]:
+                    rows[key] = edit["change"]
+        done[item["url"]] = item
+    return done
+
+
 def run(urls, state, prepare, vote, *, fresh=False):
     """Never reuse votes across a change of models, source set or handbook contents."""
     state.mkdir(parents=True, exist_ok=True)
@@ -57,8 +79,7 @@ def run(urls, state, prepare, vote, *, fresh=False):
             previous = json.loads(receipt.read_bytes()) if receipt.exists() and not fresh else {}
             if previous.get("status") == "stale" or previous.get("after", previous.get("before")) != before:
                 previous = {}
-            done = {item["url"]: item for item in previous.get("items", [])
-                    if item["status"] != "incomplete"}
+            done = resumable(previous.get("items", []))
             items = list(done.values())
             batch = dict(kind="replay", models=arena.MODELS, versions=versions,
                          before=before, status="running", items=items)
@@ -76,7 +97,8 @@ def run(urls, state, prepare, vote, *, fresh=False):
                 print("Resumed", done[url]["status"], flush=True)
                 continue
             check_revision()
-            item = review(url, prepare, vote)
+            pending_edits = [i["proposal"] for i in items if i["status"] == "accepted"]
+            item = review(url, prepare, vote, pending_edits)
             items.append(item)
             save(receipt, batch)
             report(item)

@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from http.client import HTTPException
 
 from .. import publication as handbook
-from . import adoption, arena, recovery, routing, sources, video
+from . import adoption, arena, consistency, recovery, routing, sources, video
 from .sources import public_post
 
 INBOX = handbook.ROOT / "research/inbox"
@@ -106,7 +106,10 @@ def frame(url):
         "For an edit omit status and give strings target, kind, operation, change, evidence, difference and test, "
         "each under 1000 characters. In difference identify the closest passage and the judgment that "
         "would change. In test give a realistic failure, evidence to inspect and a valid alternative "
-        "to leave alone. Prefer a shorter replacement. Choose kind clarify, narrow or verify for an "
+        "to leave alone. Keep only the new decision. Reuse governing rules instead of restating them, "
+        "especially permissions, approval and stop conditions. If you can remove a repeated explanation "
+        "while preserving the useful check, do so. Prefer a shorter replacement. "
+        "Choose kind clarify, narrow or verify for an "
         "existing decision. Use kind new only for an independent decision no existing check covers. "
         "Copy an exact bracketed target without the brackets. Use replace for chapter prose "
         "(07:35) and Audit fields (02:inspect). Only kind new may use after, on prose or an ENG-M "
@@ -199,7 +202,7 @@ def apply_vote(result, pending=None, receipt=None):
             result.update(status="incomplete", reason=str(exc)[:300])
 
 
-def review(url, prepare, vote):
+def review(url, prepare, vote, pending=()):
     try:
         proposal = prepare(url)
         result = routing.no_edit(proposal)
@@ -210,10 +213,18 @@ def review(url, prepare, vote):
             edits = adoption.reviewed_edits(proposal)
             domain = edits[0][0].path.parent.name
             approved = {k: proposal[k] for k in (*FIELDS, "domain", "edits", "comparison") if k in proposal}
-            print("Starting independent reviews", flush=True)
-            decision = vote(proposal)
-            result = {"votes": decision.get("votes"), "critique": decision.get("critique"),
-                      "proposal": approved, "domain": domain}
+            print("Checking for duplicate or conflicting guidance", flush=True)
+            check = consistency.check(proposal, pending)
+            result = {"domain": domain, "consistency": check}
+            if check["status"] == "distinct":
+                print("Starting independent reviews", flush=True)
+                # Share the actual passage, never another model's judgment.
+                context = {check["reference"]: check["passage"]}
+                decision = vote(dict(proposal, compare_with=context))
+                result.update(votes=decision.get("votes"), critique=decision.get("critique"), proposal=approved)
+            else:
+                result.update(status="covered" if check["status"] == "covered" else "research",
+                              reason=f"{check['reference']} {check['reason']}")
         if proposal.get("notes"):
             result["notes"] = proposal["notes"]
         if proposal.get("photos"):

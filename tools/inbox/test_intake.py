@@ -34,6 +34,10 @@ class BookFixture(unittest.TestCase):
         paths = {name: root / getattr(handbook, name).relative_to(handbook.ROOT)
                  for name in ("BOOK", "SKILL", "RESEARCH")}
         book = patch.multiple(handbook, ROOT=root, **paths)
+        checker = patch("tools.inbox.consistency.ask", return_value={
+            "status": "distinct", "reference": "engineering/01:1", "reason": "A new case."})
+        self.checker = checker.start()
+        self.addCleanup(checker.stop)
         book.start()
         self.addCleanup(book.stop)
         self.target, self.spot = next((key, spot) for key, spot in adoption.locations().items()
@@ -150,7 +154,8 @@ class IntakeTests(BookFixture):
             self.assertEqual(json.loads(next(state.glob("*.json")).read_text(encoding="utf8"))["proposal"], self.edit)
             self.assertEqual(handbook.read(self.spot.path).count(self.edit["change"]), 1)
         prepare.assert_called_once()
-        vote.assert_called_once_with(self.edit)
+        passage = handbook.read(next(handbook.BOOK.glob("01 *.md"))).splitlines()[0]
+        vote.assert_called_once_with(dict(self.edit, compare_with={"engineering/01:1": passage}))
 
     def test_inbox_ignores_known_links_and_unreadable_input(self):
         with TemporaryDirectory() as folder:

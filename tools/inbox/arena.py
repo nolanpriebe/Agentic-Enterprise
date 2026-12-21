@@ -187,7 +187,9 @@ def compare(proposal, run=ask):
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
         "Two yes votes apply this edit verbatim. Review the exact wording and placement. "
-        "Inspect adjacent guidance and related checks. Name the decision or evidence that would "
+        "Check the cited compare_with passage and adjacent rules for conflicts, including changed "
+        "permissions and stop conditions. A pending/ citation is another draft that might never "
+        "land. The edit must work with or without it. Name the decision or evidence that would "
         "change in a real audit. Would the old text already yield that result? Reject duplication, "
         "weaker replacements, or an addition where an existing paragraph could carry the lesson. "
         "For retire or supersede, challenge old and new advice symmetrically. Require observed outcomes "
