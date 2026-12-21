@@ -114,8 +114,11 @@ def reading_material(documents, prompt, evidence, images):
     return relevant
 
 
-def frame(url):
-    incoming = url
+class UnavailableSource(video.MissingEvidence):
+    """A different copy might supply the missing content."""
+
+
+def read_evidence(url):
     key = handbook.source_key(url)
     posts = public_post(url)
     if key[0] == "post":
@@ -141,6 +144,17 @@ def frame(url):
             images.append(sources.photo(link))
             photos.append({"label": f"photo {len(photos) + 1}", "source": post["url"]})
 
+    return url, posts, images, clips, photos
+
+
+def frame(url):
+    incoming = url
+    try:
+        url, posts, images, clips, photos = read_evidence(url)
+    except video.MissingEvidence as exc:
+        raise UnavailableSource(str(exc)) from exc
+    except (HTTPException, OSError) as exc:
+        raise UnavailableSource(type(exc).__name__) from exc
     spots = adoption.locations()
     # Preserve neighboring guidance, including tables that cannot themselves be edited.
     sections = {}
@@ -384,6 +398,8 @@ def review(url, prepare, vote, pending=()):
                                 for clip in proposal["videos"]]
     except video.MissingEvidence as exc:
         result = {"status": "incomplete", "reason": str(exc)}
+        if isinstance(exc, UnavailableSource):
+            result["source_unavailable"] = True
     except ValueError as exc:
         result = {"status": "incomplete", "reason": str(exc)[:300]}
     except (HTTPException, OSError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
@@ -434,21 +450,28 @@ def research(state):
     return {key: item for key, (_, item) in latest.items() if item.get("status") == "research"}
 
 
-def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False, revisit=False):
+def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False, revisit=False,
+            discover=False, refresh=False):
+    from . import discovery
+    if discover:
+        url = discovery.expand(url)
     key = identity(url)
     if handbook.lookup(url, handbook.read(handbook.RESEARCH)):
         return "duplicate"
     state.mkdir(exist_ok=True, parents=True)
     receipt = state / (key + ".json")
+    previous = {}
     try:
         with recovery.exclusive(receipt.with_suffix(".lock")):
             with recovery.writer(state):
                 if receipt.exists():
-                    status = json.loads(receipt.read_bytes())["status"]
+                    previous = json.loads(receipt.read_bytes())
+                    status = previous["status"]
                     if status in ("started", "incomplete"):
                         if not retry:
                             return "unfinished"
-                    elif not (revisit and status == "research"):
+                    elif not ((revisit and status == "research") or
+                              (refresh and status in ("skip", "collection"))):
                         return "duplicate"
                 elif retry or revisit:
                     return "unseen"
@@ -457,8 +480,21 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False,
                 except ValueError as exc:
                     raise RuntimeError(f"Fix the handbook before intake. {exc}") from exc
                 before = routing.revision()
-                save(receipt, {"url": url, "status": "started"})
+                resume = retry and previous.get("kind") == "collection"
+                if not resume:
+                    save(receipt, {"url": url, "status": "started"})
             print(f"Reading {urlsplit(url).hostname} ({key[:8]})", flush=True)
+            if (discover and not revisit) or resume:
+                try:
+                    batch = previous if resume else discovery.discover(url, state)
+                except (RuntimeError, ValueError, OSError, HTTPException, subprocess.SubprocessError) as exc:
+                    result = dict(url=url, status="incomplete", reason=str(exc)[:240])
+                    save(receipt, result)
+                    report(result)
+                    return "incomplete"
+                if batch:
+                    save(receipt, batch)
+                    return discovery.run(batch, state, lambda b: save(receipt, b), process)
             result = review(url, prepare, vote)
             with recovery.writer(state) as pending:
                 if routing.revision() != before:
@@ -481,11 +517,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--watch", action="store_true", help="Watch until .intake/STOP exists")
     mode.add_argument("--retry", action="store_true", help="Retry unfinished inbox links only")
+    mode.add_argument("--refresh", action="store_true", help="Recheck one skipped page or collection")
     mode.add_argument("--research", action="store_true", help="List unresolved links offline or revisit one URL")
     mode.add_argument("--replay", action="store_true", help="Revisit indexed sources, resuming by default")
     parser.add_argument("--plan", action="store_true", help="List replay inputs offline")
     parser.add_argument("--fresh", action="store_true", help="Start a new replay, ignoring checkpoints")
     args = parser.parse_args()
+    if args.refresh and not args.url:
+        parser.error("--refresh needs one URL")
     if (args.plan or args.fresh) and not args.replay:
         parser.error("--plan and --fresh require --replay")
     if args.watch and args.url:
@@ -550,7 +589,8 @@ def main():
                     if args.watch and (STATE / "STOP").exists():
                         return
                     try:
-                        status = process(url, STATE, retry=args.retry, revisit=args.research)
+                        status = process(url, STATE, retry=args.retry, revisit=args.research,
+                                         discover=not args.research, refresh=args.refresh)
                         if status == "duplicate":
                             print("Skipped known link", flush=True)
                         elif status == "busy":

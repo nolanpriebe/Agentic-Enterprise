@@ -11,7 +11,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
 from .. import publication as handbook
-from . import arena, article
+from . import arena, article, documents
 from .video import MissingEvidence, post_videos
 
 
@@ -147,6 +147,8 @@ def tree(url, prefix):
 
 def read(url):
     parts = urlsplit(url)
+    if material := documents.read(url):
+        return material
     if parts.hostname == "github.com":
         match = re.fullmatch(r"/([\w.-]+/[\w.-]+)(?:/(tree|blob)/([\w.-]+)(?:/(.*))?)?/?",
                              parts.path.rstrip("/"))

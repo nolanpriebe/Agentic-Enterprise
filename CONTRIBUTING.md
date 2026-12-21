@@ -14,7 +14,11 @@ When a decision changes, [compare the old and new guidance](evaluations/README.m
 
 ## Bring in a source
 
+Use an activated project environment with `python -m pip install -r tools/inbox/requirements.txt` for collections and documents. The reader uses installed Chrome on Windows. On other platforms install Chromium with `python -m playwright install chromium`. Use the same environment for the watcher.
+
 Submit a public link with `python tools/intake.py "URL"` or run `python tools/intake.py --watch` for folder drops. To revisit the indexed sources, preview them with `python tools/intake.py --replay --plan`, then omit `--plan` to run. [Intake](research/README.md#local-inbox) applies approved edits to this checkout. Commits and pushes stay separate.
+
+For an index or course, submit the public landing page. Intake checks visible navigation in an isolated browser, screens the collection and sends each selected source through ordinary review. It follows one level of materials. It skips known links and tries an alternate copy when evidence is missing. See the local receipt for the views opened, links screened and individual outcomes. Use `--retry "URL"` to resume unfinished reviews or `--refresh "URL"` to rediscover an old collection or previously skipped page. Both preserve completed child decisions.
 
 ## Change a handbook
 

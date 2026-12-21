@@ -67,7 +67,7 @@ def block_text(blocks, entities, media_ids):
     return body
 
 
-def fetch(url, limit):
+def fetch(url, limit, *, location=False, redirects=0):
     if os.getenv("CI") or os.getenv("HANDBOOK_OFFLINE"):
         raise MissingEvidence("Live intake disabled during verification")
     parts = urlsplit(url)
@@ -89,6 +89,12 @@ def fetch(url, limit):
             conn.request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
                          headers={"User-Agent": "Agentic-Enterprise/1.0"})
             with conn.getresponse() as response:
+                if redirects and response.status in (301, 302, 303, 307, 308) and response.getheader("Location"):
+                    return fetch(urljoin(url, response.getheader("Location")), limit, redirects=redirects-1)
+                if location:
+                    if response.status in (301, 302, 303, 307, 308) and response.getheader("Location"):
+                        return urljoin(url, response.getheader("Location"))
+                    return None
                 if response.status != 200:
                     return b""
                 data = response.read(limit + 1)
