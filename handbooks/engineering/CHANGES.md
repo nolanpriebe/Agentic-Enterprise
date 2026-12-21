@@ -4,6 +4,8 @@
 
 Engineering audits now map capabilities across ten chapters and forty mechanisms, then order changes by what they enable. Guide links open implementation examples. Detailed assessments are available on request with the same checks, fields and verdicts.
 
+The figures show where to enforce a settings rule, how two callers can share a feature owner and when an automated repair must stop for review.
+
 ## 1.0.0
 
 **Breaking change to the assessment format.** Each permanent chapter ID now groups separately identified procedures. Keep the ten chapter IDs and forty ENG-M IDs when tracing older findings. Use the current reading number for `--chapter`. Rebuild the plan with the matching skill and tools. Old one-answer chapter results cannot establish coverage under this format.

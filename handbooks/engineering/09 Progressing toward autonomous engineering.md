@@ -176,19 +176,19 @@ A feedback post, ticket, chat message, schedule or monitoring alert can start a 
 
 Route performance reports to baseline traces and [the benchmark checklist](13%20Reference%20C%20-%20Procedures%20and%20checklists.md#the-benchmark-checklist) (chapters 7 and 10). Two sightings cannot separate a slowdown from measurement noise. Use the performance comparison for both new and existing fixes. For a headless job, choose evidence of the actual effect, such as a stored record.
 
-The figure follows a new bug with a visible symptom. Resetting between two reproductions helps rule out stale state. For a transient symptom capture the whole interval, including the transition, so the reviewer can see what happened between still frames. A separate path handles an existing fix.
+Resetting between two reproductions helps rule out stale state. For a transient symptom capture the whole interval, including the transition, so the reviewer can see what happened between still frames.
 
-![In this example a new bug must reproduce twice before repair. Failed verification stops the draft.](figures/automation.png)
+![Reproduce the visible bug twice before repair. Hand a draft to a person only if both patched runs prove the fix.](figures/automation.svg)
 
-<sub>Source · [Engineering 9, issue automation](#how-does-an-issue-report-become-a-draft-fix) · Example for a new visible bug. This example requires two independent reproductions before repair.</sub>
+<sub>Source · [Engineering 9, issue automation](#how-does-an-issue-report-become-a-draft-fix) · Example for a new visible bug. The two-run rule applies to this procedure.</sub>
 
 | Stage | Evidence passed forward | Next stage | When to stop this path |
 |---|---|---|---|
-| Trigger | Issue report | Triage | Required configuration or access is missing. |
+| Trigger | Issue report | Triage | Stop before any write if required configuration or access is missing. |
 | Triage | Trusted bug marker and ticket link if available | Reproduce | Stop this path for a duplicate or a different class of report. Route a trusted performance marker to measurement. |
-| Reproduce | Screenshots or video of the exact symptom on two independent runs | Fix | The symptom appears fewer than twice. If a fix already exists, follow the existing-fix procedure below. |
-| Fix | Patch for the confirmed cause | Verify | The change is too risky, exceeds scope or lacks proof of the cause. |
-| Verify | Before-and-after evidence from the same environment | Draft change | Either patched run fails to prove the expected behavior. |
+| Reproduce | A reviewer confirms the exact symptom on two independent runs with a reset between them. Include screenshots or video. | Fix | Stop if someone claimed the fix or the symptom appears fewer than twice. If a fix already exists, [verify it separately](#verify-a-fix-that-already-exists). |
+| Fix | Patch for the confirmed cause | Verify | Keep the report without a patch if the change is too risky or any [repair condition](13%20Reference%20C%20-%20Procedures%20and%20checklists.md#fix-and-verify-a-confirmed-case) fails, including proof of cause, scope or budget. |
+| Verify | Before-and-after evidence from the same environment | Draft change | Either of two patched runs fails to show the expected behavior without the symptom. |
 | Draft change | Reproduction steps, cause, patch, test results and evidence | Human handoff | End the automated run here. |
 
 ### Which actions must the automation block?

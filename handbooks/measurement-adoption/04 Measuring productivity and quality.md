@@ -40,9 +40,18 @@ When rollout is already staggered, compare the change in early teams with the ch
 
 ## Find gains and losses hidden by totals
 
-Suppose a team finishes 64 of 80 routine cases and 8 of 20 hard ones successfully. Next month it finishes 18 of 20 routine cases and 40 of 80 hard ones. Success rises from 80% to 90% on routine work and from 40% to 50% on hard work. Yet the total falls from 72 to 58 successes in 100 cases because more work is hard.
+Both kinds of work improved. Why did the team complete fewer cases? Hard cases grew from one fifth of the queue to four fifths. To compare performance, apply both months’ success rates to the same mix of work. [Chapter 7](07%20Reporting%20impact%20and%20directing%20investment.md#check-the-forecast-against-the-next-period) checks that forecast against the next period.
 
-To separate performance from demand, apply both sets of rates to the same expected mix. With 50 cases of each kind, the earlier rates project 40 + 20 = 60 successes. The later rates project 45 + 25 = 70. Keep both estimates separate from actual deliveries. [Chapter 7](07%20Reporting%20impact%20and%20directing%20investment.md) follows the forecast into the next period.
+![Both success rates rose by ten percentage points. The larger share of hard cases pulled total successes from 72 down to 58.](figures/mix-shift-totals.svg)
+
+<sub>Source · [Workload mix example](#find-gains-and-losses-hidden-by-totals) · Two fictional months of 100 cases each. Equal shares are a projection.</sub>
+
+| Case group | Month 1 | Month 2 | Change |
+| --- | --- | --- | --- |
+| Routine cases (observed) | 64 of 80 (80%) | 18 of 20 (90%) | +10 percentage points |
+| Hard cases (observed) | 8 of 20 (40%) | 40 of 80 (50%) | +10 percentage points |
+| Pooled monthly total (observed) | 72 of 100 (72%) | 58 of 100 (58%) | −14 percentage points (mix shifted from 20 to 80 hard) |
+| Common 50/50 mix (projected) | 40 + 20 = 60 of 100 | 45 + 25 = 70 of 100 | +10 percentage points (estimate only) |
 
 Look for tradeoffs within a task too. At 14:44 in [Lauren Tan’s presentation](../../research/README.md#engineering-sources), the time to start the chat application fell from 2,304 to 1,395 milliseconds. The slide separates opening a long chat from a fresh start (cold) and opening it again (warm). Warm opening improved from 138 to 86 milliseconds. Cold opening took 165 milliseconds, up from 153. Idle memory rose from 488 to 545 MiB. The slide alone cannot tell us how much agents contributed. Before claiming a better experience, check which path users take and what happens on devices with little memory.
 

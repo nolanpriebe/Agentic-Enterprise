@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="622" viewBox="0 0 1000 622" role="img" aria-labelledby="title desc">
+  <title id="title">Why can only 7 of 10 services get a review?</title>
+  <desc id="desc">Illustrative weekly estimate at 1.8 hours per service. Pooled, 18 hours could cover 10 services. Ledger owners have 5.4 hours for six services, so three must wait. Other owners can review all four of theirs in 7.2 of their 12.6 hours. They cannot use the remaining 5.4 hours to approve ledger changes.</desc>
+  <defs>
+    <pattern id="waiting" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#fff5ed"/>
+      <path d="M0 0V14" stroke="#cc8362" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="622" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <g text-anchor="middle">
+      <text x="500" y="52" font-size="38" font-weight="bold">Why can only 7 of 10 services get a review?</text>
+      <text x="500" y="96">Illustrative week · 18 review hours available · Estimated 1.8 hours per service</text>
+    </g>
+
+    <!-- All bars use 70 units per service, including unused review capacity. -->
+    <text x="28" y="166" font-size="28" font-weight="bold">If pooled</text>
+    <text x="28" y="203">10 ready · 18 h</text>
+    <rect x="272" y="136" width="700" height="82" rx="4" fill="#e6f5f3" stroke="#11645f" stroke-width="2"/>
+    <text x="622" y="187" text-anchor="middle" font-size="29" font-weight="bold" fill="#064f4c">10 possible reviews</text>
+
+    <path d="M28 256H972" stroke="#a1b4c2" stroke-width="2"/>
+    <text x="28" y="303" font-size="29" font-weight="bold">Only the designated owners can approve each change</text>
+
+    <text x="28" y="368" font-size="28" font-weight="bold">Ledger owners</text>
+    <text x="28" y="405">6 ready · 5.4 h</text>
+    <text x="28" y="483" font-size="28" font-weight="bold">Other owners</text>
+    <text x="28" y="520">4 ready · 12.6 h</text>
+    <rect x="272" y="338" width="210" height="82" fill="#08645f"/>
+    <rect x="482" y="338" width="210" height="82" fill="url(#waiting)" stroke="#a34725" stroke-width="2"/>
+    <rect x="272" y="453" width="280" height="82" fill="#08645f"/>
+    <rect x="552" y="453" width="210" height="82" fill="#f5f8fb" stroke="#526c83" stroke-width="2" stroke-dasharray="8 5"/>
+    <g text-anchor="middle" font-size="27" font-weight="bold">
+      <text x="377" y="389" fill="#fff">3 reviews</text>
+      <rect x="503" y="355" width="168" height="48" rx="4" fill="#fff"/>
+      <text x="587" y="389" fill="#903813">3 must wait</text>
+      <text x="412" y="504" fill="#fff">4 reviews</text>
+      <text x="657" y="504">3 slots idle</text>
+    </g>
+    <text x="715" y="388" fill="#903813" font-weight="bold">5.4 h short</text>
+    <text x="785" y="503" font-weight="bold">5.4 h spare</text>
+    <text x="500" y="590" text-anchor="middle" fill="#064f4c" font-size="27" font-weight="bold">The spare hours cannot cover the three waiting ledger services.</text>
+  </g>
+</svg>

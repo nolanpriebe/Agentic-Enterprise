@@ -4,7 +4,7 @@
 
 Audits now map capabilities and order changes in a transformation roadmap. The chapter guide links decisions to worked examples. Detailed assessments are available on request with the same procedure IDs, verdicts and assessment format.
 
-Chapter 8 shows how to connect local and hosted work for operators and team leads. A separate example explains how to act when a source stops updating.
+The diagrams distinguish hosting from supervision, show who can publish or pause work and trace a draft through independent checks. Chapters 6–8 show how to recover after a lost reply, plan for review and rollout after a worker finishes, and see local and hosted work together.
 
 ## 1.0.0
 

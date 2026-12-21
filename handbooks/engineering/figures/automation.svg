@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="936" viewBox="0 0 1000 936" role="img" aria-labelledby="title desc">
+  <title id="title">When can automation draft a bug fix?</title>
+  <desc id="desc">Example for a new visible bug. Check access and triage the report. Route performance reports and existing fixes separately. Stop if someone claimed the fix. Have a reviewer confirm the exact symptom twice with a reset. Repair only a confirmed cause within the approved limits. Verify both patched runs in the same environment before handing a draft to a person.</desc>
+  <rect width="1000" height="936" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <g text-anchor="middle">
+      <text x="500" y="50" font-size="37" font-weight="bold">When can automation draft a bug fix?</text>
+      <text x="500" y="93">Example for a new, visible bug · Continue only with the evidence shown.</text>
+    </g>
+
+    <!-- Each downward arrow carries the evidence needed at the next step. -->
+    <g fill="#f5f8fb" stroke="#70889a" stroke-width="2">
+      <rect x="26" y="139" width="432" height="68" rx="9"/>
+      <rect x="26" y="267" width="432" height="68" rx="9"/>
+      <rect x="26" y="395" width="432" height="68" rx="9"/>
+      <rect x="26" y="553" width="432" height="68" rx="9"/>
+      <rect x="26" y="681" width="432" height="68" rx="9"/>
+    </g>
+    <g font-size="28" font-weight="bold">
+      <text x="50" y="183">Check setup and access</text>
+      <text x="50" y="311">Triage the report</text>
+      <text x="50" y="439">Reproduce, reset, repeat</text>
+      <text x="50" y="597">Fix the confirmed cause</text>
+      <text x="50" y="725">Verify in the same setup</text>
+    </g>
+    <path d="M63 208V253 M63 336V381 M63 464V539 M63 622V667 M63 750V825" stroke="#235878" stroke-width="3"/>
+    <path d="M54 248L63 265L72 248Z M54 376L63 393L72 376Z M54 534L63 551L72 534Z M54 662L63 679L72 662Z M54 820L63 837L72 820Z" fill="#235878"/>
+    <text x="88" y="246">Read the issue report.</text>
+    <text x="88" y="374">Triage confirms a new bug report.</text>
+    <text x="88" y="500">A reviewer confirms the same</text>
+    <text x="88" y="531">symptom on both runs.</text>
+    <text x="88" y="660">Patch</text>
+    <text x="88" y="786">Both patched runs show</text>
+    <text x="88" y="817">the expected result.</text>
+
+    <!-- Stop conditions apply to the stage beside them. -->
+    <path d="M459 173H515 M459 301H515 M459 429H515 M459 587H515 M459 715H515" stroke="#984114" stroke-width="3" stroke-dasharray="6 5"/>
+    <path d="M515 163V183 M515 291V311 M515 419V439 M515 577V597 M515 705V725" stroke="#984114" stroke-width="5"/>
+    <g font-weight="bold" fill="#883914">
+      <text x="540" y="160">Stop before any write</text>
+      <text x="540" y="288">Leave this path</text>
+      <text x="540" y="416">Stop before editing</text>
+      <text x="540" y="574">Keep the report without a patch</text>
+      <text x="540" y="702">Do not open a draft</text>
+    </g>
+    <text x="540" y="195">Required setup or access is missing.</text>
+    <text x="540" y="323">Duplicate or another type of report.</text>
+    <text x="540" y="354">Route performance to measurement.</text>
+    <text x="540" y="451">Someone claimed the fix or fewer</text>
+    <text x="540" y="482">than two runs show the bug.</text>
+    <text x="540" y="513">Existing fix? Verify it separately.</text>
+    <text x="540" y="609">The cause is unproven or the fix</text>
+    <text x="540" y="640">exceeds scope, risk or budget limits.</text>
+    <text x="540" y="737">Either run lacks proof that the</text>
+    <text x="540" y="768">symptom is gone.</text>
+
+    <rect x="26" y="839" width="948" height="74" rx="9" fill="#e6f5f3" stroke="#11645f" stroke-width="3"/>
+    <text x="500" y="886" font-size="29" text-anchor="middle" font-weight="bold" fill="#064f4c">Hand the draft and evidence to a person. Stop here.</text>
+  </g>
+</svg>

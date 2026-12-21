@@ -38,7 +38,22 @@ To browse without an agent, run `python tools/audit.py guide` in the handbook fo
 
 ## Try one change
 
-**Existing repository.** Pick a feature with several callers. Can each one use the [same public interface](.github/eng-m11.svg) to reach the code that owns the rule?
+**Existing repository.** Pick a feature with several callers. Can each one use the same public interface to reach the code that owns the rule?
+
+<details>
+<summary>Which billing callers share an encoder?</summary>
+
+![Keep the invoice encoder. Give refunds and statements their own shared encoder per format.](.github/eng-m11.svg)
+
+<sub>Source · [Engineering, example roadmap for a billing service](handbooks/engineering/00%20Start%20here.md#example-roadmap-for-a-billing-service) · One folder per format. Callers keep input handling and scheduling.</sub>
+
+| Server callers | Public `encode` operation | Change |
+| --- | --- | --- |
+| Invoice creation and nightly reissue | `invoices/messages/` | Keep the existing interface. |
+| Refund command and job | `refunds/messages/` | Route both through one proposed interface. |
+| Statement command and job | `statements/messages/` | Route both through one proposed interface. |
+
+</details>
 
 **New repository.** Define the first user action, one working example and one that must fail. Decide what enforces the rule and what the first run must show.
 
@@ -48,13 +63,18 @@ To browse without an agent, run `python tools/audit.py guide` in the handbook fo
 <a href="handbooks/engineering/01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/enforcement-dark.svg">
-    <img src="handbooks/engineering/figures/enforcement.png" alt="Removing direct access can enforce a settings rule. Types and value tests can miss where the value came from. Required checks and human approval can block a merge.">
+    <img src="handbooks/engineering/figures/enforcement.svg" alt="A direct read can return the right timeout. Removing the feature’s environment access closes that shortcut.">
   </picture>
 </a>
 
-<sub>Source · [Engineering 1, enforcement levels](handbooks/engineering/01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most) · The handbook distinguishes structure from types in Lauren Tan’s codebase layer.</sub>
+<sub>Source · [Engineering 1, settings example](handbooks/engineering/01%20How%20agents%20work%20with%20software.md#where-does-a-rule-actually-hold) · Only settings may read environment variables.</sub>
 
-A test can confirm the right timeout even when the code bypasses settings. The host can require approval, but a reviewer can miss that shortcut. Check enforcement on each path. Decide separately who starts, verifies and approves the work.
+| How the feature gets the timeout | Can a value test pass? | After removing direct access (L1) |
+| --- | --- | --- |
+| Settings reads the environment and supplies the timeout. | Yes | The allowed path still works. |
+| The feature reads the environment itself. | Yes | The feature cannot make that read. |
+
+The host can require approval, but a reviewer can miss that shortcut. Check enforcement on each path. Decide separately who starts, verifies and approves the work.
 
 </details>
 

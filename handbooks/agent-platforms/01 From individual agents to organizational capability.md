@@ -34,17 +34,16 @@ The second row deserves attention even if no other team files issues. If persona
 
 In the migration used throughout this book, a company wants to replace a serialization library across 100 services. Consumers must still read the messages and get the same rounding. A developer can check one patch locally. As more owners participate, they need a common way to see which services have a draft, which need help and which are safe to start.
 
-![A person can supervise a local or hosted run. Unattended jobs need limits and a stop that work after sign-off. All three submit drafts for service review.](figures/local-to-shared.svg)
+![An engineer can supervise local or hosted work. Scheduled jobs need independent controls. The service owner decides on release in all three cases.](figures/local-to-shared.svg)
 
-<sub>Source · [Serialization library migration](#plt-05) · Three hypothetical deployments for the same change</sub>
+<sub>Source · [Choose where to run](#choose-where-to-run) · Three ways to submit a draft in the fictional library migration.</sub>
 
-| Where the work runs | Who starts and stops it | What reaches the service team |
+| Where the work runs | Who controls the work | Who submits and checks the draft |
 | --- | --- | --- |
 | Developer laptop | The engineer can start or stop the local agent program (the harness) in a separate checkout. | The engineer inspects the patch and submits the draft. |
 | Hosted on demand | The engineer starts a disposable runner and can cancel it from the host. | The runner can post a draft to the assigned repository. |
 | Unattended hosted job | A schedule or event queues work. An authorized operator can pause it. A controller enforces limits and stops queued and active jobs. | Each isolated job can post a draft only to its assigned repository. |
-
-In all three deployments the code host records each draft revision. CI checks it using scripts and rounding fixtures maintained by the service team. The service owner decides whether to release it.
+| All three | The service owner retains the release decision. | The code host records each draft revision. CI tests it using scripts and rounding fixtures maintained by the service team. |
 
 In the terms of Engineering chapter 1, either interactive setup can support stage 1, where a person verifies the work, or stage 2, where the person watches the agent verify it. The scheduled job can reach stage 3 when a trusted event starts the work and the isolated job verifies it before human review. Moving to a host never grants stage 4 self-merge. The six enforcement levels describe safeguards that can operate at any of these stages.
 

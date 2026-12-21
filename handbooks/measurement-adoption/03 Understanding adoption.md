@@ -12,19 +12,20 @@ Choose the eligible work before opening the activity logs. Decide what counts as
 
 Take all domestic requests received in the pilot week. Give each original return one row. A customer with two separate returns counts twice. Use the return authorization to link a correction in a new conversation to the original request. If the authorization comes later, preserve the intake ID and record the match. Leave uncertain links open.
 
-![Keep all 40 requests. Combine local and hosted activity by request ID and match sends and corrections separately.](figures/eligible-requests.svg)
+![The same 18 assisted requests represent 90% of the 20 offered help and 45% of all 40 eligible requests.](figures/eligible-requests.svg)
 
-<sub>Source · [Returns desk pilot](#mea-01) · One fictional week of domestic returns</sub>
+<sub>Source · [Returns desk pilot](#start-from-the-queue) · One fictional week of domestic returns.</sub>
 
 | Records by original request ID | What to count |
 | --- | --- |
 | Queue, offer and team | Keep all 40 eligible requests, including those with no reply. Staff could request a draft on 20. Group by offer, team and task type. |
 | Local and hosted attempts | Eight requests had local help and 14 had hosted help. Four used both. Count 8 + 14 − 4 = 18 assisted requests. |
-| Send records | Staff replied within 24 hours on 18 of 20 requests with an offer and 16 of 20 without one. That makes 34 of 40 on time. |
+| Uptake and coverage | Staff used help on 18 of 20 offers (90% uptake). That covers 18 of 40 eligible requests (45% coverage). |
+| Send records | Staff replied within 24 hours on 18 of 20 requests with an offer and 16 of 20 without one. That makes 34 of 40 on time (6 missed). |
 | Use and delivery among the 20 offers | 17 assisted and timely, one assisted but late, one timely without help, one neither assisted nor timely. |
 | Correction records | Three of the 34 timely replies needed correction within seven days, all in the group offered help. |
 
-The desk offered help on half the work. **Uptake** was 18 of 20 offers, or 90%. **Coverage** was 18 of 40 eligible requests, or 45%, limited by the pilot design. The two counts of 18 differ by a draft stalled in review and a timely manual reply. Six requests missed the deadline across the desk.
+The pilot design capped coverage at 50%. Even the identical counts of 18 assisted requests and 18 timely replies hide a difference. One assisted draft stalled in review, and one manual reply went out on time.
 
 Staff chose which requests received offers. If they favored orders that looked easy, 90% uptake may tell you little about the other half of the queue. Compare offered and withheld work by difficulty and shift before predicting use elsewhere. Keep eligible cases in view even when staff chose a script or declined help.
 

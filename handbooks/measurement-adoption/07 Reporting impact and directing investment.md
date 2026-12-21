@@ -16,16 +16,18 @@ In the fictional returns pilot, staff paired requests on the same shift by desti
 
 Choose follow-up long enough for the recipient to encounter the error. Customers usually ship within a week. The desk checked whether instructions went out within 24 hours of receipt and needed any routing correction in the next seven days.
 
-![Of 20 requests per group, the group offered help had 18 timely replies and the usual process had 16. Excluding replies needing correction within seven days leaves 15 versus 16.](figures/seven-day-reversal.svg)
+![The group offered help led 18 to 16 on timely replies. Three corrections left it behind 15 to 16 after seven days.](figures/seven-day-reversal.svg)
 
-<sub>Source · [Replacement instructions pilot](#mea-04) · Hypothetical groups with seven days of follow-up</sub>
+<sub>Source · [Returns desk pilot](#give-mistakes-time-to-surface) · Fictional groups of 20. Staff chose which request in each pair received an offer.</sub>
 
-| Pilot group | Sent within 24 hours | Timely replies needing correction within seven days | On time without a recorded correction |
+| Group | Sent within 24 hours | Corrected within seven days | On time without correction |
 | --- | --- | --- | --- |
-| Offered help | 18 of 20 | 3 of 18 | 15 of 20 |
-| Usual process | 16 of 20 | 0 of 16 | 16 of 20 |
+| Offered help | 18 of 20 | 3 of 18 timely replies | 15 of 20 |
+| Usual process | 16 of 20 | 0 of 16 timely replies | 16 of 20 |
 
-All ten single-destination replies in each group qualified. For returns split across warehouses, five of eight timely replies with an offer held up, against all six timely replies under the usual process. With just 20 selected requests per group, one correction among the usual group's timely replies would erase the overall difference. Investigate the repeated error. Staff traced all three corrections to the original agent drafts and sent replies. Both versions omitted one of the two required warehouses in each case.
+All ten single-destination replies in each group qualified. Among orders split across warehouses, five of eight timely replies with an offer held up, compared with all six timely replies under the usual process.
+
+With just 20 selected requests per group, one correction among the usual group's timely replies would erase the overall difference. Investigate the repeated error. Staff traced all three corrections to the original agent drafts and sent replies. Both versions omitted one of the two required warehouses in each case.
 
 The [18 requests on which staff used help](03%20Understanding%20adoption.md#start-from-the-queue) and the 18 timely replies in the offer group overlap on just 17 requests. Only the individual records establish which drafts needed correction. Neither group has a shipment count here. Check warehouse receiving records before claiming correct delivery.
 

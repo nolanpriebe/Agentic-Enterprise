@@ -1,98 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="670" viewBox="0 0 960 670" role="img" aria-labelledby="title desc">
-  <title id="title">Which returns received help and which got a timely reply?</title>
-  <desc id="desc">Keep one row for each of 40 eligible returns. Combine eight local and fourteen hosted requests, counting the four that used both once. Match replies and corrections separately. Of twenty offers, seventeen requests had both help and a timely reply, one had help only, one had a timely reply only and one had neither. Sixteen more replies were on time without an offer. Of the thirty-four timely replies, three in the offered group needed correction within seven days.</desc>
-  <rect width="960" height="670" fill="#fff"/>
-  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45" font-size="21">
-    <!-- Each summary uses original request IDs. Neither feed defines eligibility. -->
-    <rect x="22" y="22" width="282" height="153" rx="9" fill="#f4f6f9" stroke="#a2afbc" stroke-width="2"/>
-    <rect x="322" y="22" width="316" height="153" rx="9" fill="#eef5fb" stroke="#809fbb" stroke-width="2"/>
-    <rect x="656" y="22" width="282" height="153" rx="9" fill="#eef8f6" stroke="#539188" stroke-width="2"/>
-    <g text-anchor="middle">
-      <g font-weight="700" font-size="23">
-        <text x="163" y="60">Returns queue</text>
-        <text x="480" y="60" fill="#254e70">Agent activity</text>
-        <text x="797" y="60" fill="#005e58">Replies to customers</text>
-      </g>
-      <text x="163" y="97">40 eligible requests</text>
-      <text x="163" y="126">20 with an offer</text>
-      <text x="163" y="153">20 without</text>
-      <text x="480" y="97">8 local + 14 hosted</text>
-      <text x="480" y="126">− 4 that used both</text>
-      <text x="480" y="153" font-weight="700" fill="#254e70">18 assisted</text>
-      <text x="797" y="97">34 sent within 24 hours</text>
-      <text x="797" y="126">3 of those corrected</text>
-      <text x="797" y="153">within seven days</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="618" viewBox="0 0 1000 618" role="img" aria-labelledby="title desc">
+  <title id="title">How can uptake be 90% and coverage 45%?</title>
+  <desc id="desc">One fictional week at the returns desk. Each square represents one eligible request. Agents helped draft replies for 18 of the 20 requests offered help. Another 20 received no offer, so those same 18 represent 45 percent of all 40 requests. Match by original request ID and count the four requests with both local and hosted help only once.</desc>
+  <rect width="1000" height="618" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" text-anchor="middle" fill="#17324a">
+    <text x="500" y="51" font-size="38" font-weight="bold">How can uptake be 90% and coverage 45%?</text>
+    <text x="500" y="97">Fictional week at the returns desk · Each square is one eligible request.</text>
+
+    <g font-size="27" font-weight="bold">
+      <text x="500" y="162">20 with an offer</text>
+      <text x="500" y="330">20 without an offer</text>
     </g>
-    <path d="M163 175V209 M480 175V209 M797 175V209" stroke="#305977" stroke-width="3"/>
-    <path d="M163 220l-7-14h14Z M480 220l-7-14h14Z M797 220l-7-14h14Z" fill="#305977"/>
-    <rect x="22" y="221" width="916" height="96" rx="9" fill="#213e59"/>
-    <g text-anchor="middle" fill="#fff">
-      <text x="480" y="262" font-size="26" font-weight="700">Keep one row per original request ID</text>
-      <text x="480" y="295">Match each summary to the queue. All 40 stay, including unanswered requests.</text>
+    <!-- Each request appears once. Both brackets include the same 18 filled squares. -->
+    <g fill="#08645f">
+        <rect x="304" y="185" width="30" height="30" rx="4"/>
+        <rect x="344" y="185" width="30" height="30" rx="4"/>
+        <rect x="384" y="185" width="30" height="30" rx="4"/>
+        <rect x="424" y="185" width="30" height="30" rx="4"/>
+        <rect x="464" y="185" width="30" height="30" rx="4"/>
+        <rect x="504" y="185" width="30" height="30" rx="4"/>
+        <rect x="544" y="185" width="30" height="30" rx="4"/>
+        <rect x="584" y="185" width="30" height="30" rx="4"/>
+        <rect x="624" y="185" width="30" height="30" rx="4"/>
+        <rect x="664" y="185" width="30" height="30" rx="4"/>
+        <rect x="304" y="226" width="30" height="30" rx="4"/>
+        <rect x="344" y="226" width="30" height="30" rx="4"/>
+        <rect x="384" y="226" width="30" height="30" rx="4"/>
+        <rect x="424" y="226" width="30" height="30" rx="4"/>
+        <rect x="464" y="226" width="30" height="30" rx="4"/>
+        <rect x="504" y="226" width="30" height="30" rx="4"/>
+        <rect x="544" y="226" width="30" height="30" rx="4"/>
+        <rect x="584" y="226" width="30" height="30" rx="4"/>
     </g>
-    <!-- Columns represent requests within the offered group, in illustrative order. -->
-    <text x="29" y="367" font-size="25" font-weight="700">20 requests with an offer</text>
-    <text x="931" y="366" text-anchor="end">Each column is one request. Filled means yes.</text>
-    <rect x="741" y="388" width="61" height="99" rx="8" fill="#ffefdf" stroke="#ae5727" stroke-width="2"/>
-    <g font-size="22" font-weight="700">
-      <text x="29" y="426" fill="#254e70">Agent helped</text>
-      <text x="29" y="467" fill="#005e58">Reply within 24 h</text>
-      <text x="931" y="426" fill="#254e70" text-anchor="end">18</text>
-      <text x="931" y="467" fill="#005e58" text-anchor="end">18</text>
+    <g fill="#fff" stroke="#70889a" stroke-width="2.5">
+        <rect x="624" y="226" width="30" height="30" rx="4"/>
+        <rect x="664" y="226" width="30" height="30" rx="4"/>
+        <rect x="304" y="353" width="30" height="30" rx="4"/>
+        <rect x="344" y="353" width="30" height="30" rx="4"/>
+        <rect x="384" y="353" width="30" height="30" rx="4"/>
+        <rect x="424" y="353" width="30" height="30" rx="4"/>
+        <rect x="464" y="353" width="30" height="30" rx="4"/>
+        <rect x="504" y="353" width="30" height="30" rx="4"/>
+        <rect x="544" y="353" width="30" height="30" rx="4"/>
+        <rect x="584" y="353" width="30" height="30" rx="4"/>
+        <rect x="624" y="353" width="30" height="30" rx="4"/>
+        <rect x="664" y="353" width="30" height="30" rx="4"/>
+        <rect x="304" y="394" width="30" height="30" rx="4"/>
+        <rect x="344" y="394" width="30" height="30" rx="4"/>
+        <rect x="384" y="394" width="30" height="30" rx="4"/>
+        <rect x="424" y="394" width="30" height="30" rx="4"/>
+        <rect x="464" y="394" width="30" height="30" rx="4"/>
+        <rect x="504" y="394" width="30" height="30" rx="4"/>
+        <rect x="544" y="394" width="30" height="30" rx="4"/>
+        <rect x="584" y="394" width="30" height="30" rx="4"/>
+        <rect x="624" y="394" width="30" height="30" rx="4"/>
+        <rect x="664" y="394" width="30" height="30" rx="4"/>
     </g>
-    <g>
-      <g id="assisted">
-        <rect x="236" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="266" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="296" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="326" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="356" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="386" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="416" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="446" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="476" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="506" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="536" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="566" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="596" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="626" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="656" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="686" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="716" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="746" y="407" width="21" height="21" rx="4" fill="#2d5c85"/>
-        <rect x="776" y="407" width="21" height="21" rx="4" fill="#fff" stroke="#778da0" stroke-width="2"/>
-        <rect x="806" y="407" width="21" height="21" rx="4" fill="#fff" stroke="#778da0" stroke-width="2"/>
-      </g>
-      <g id="timely">
-        <rect x="236" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="266" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="296" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="326" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="356" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="386" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="416" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="446" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="476" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="506" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="536" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="566" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="596" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="626" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="656" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="686" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="716" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="746" y="448" width="21" height="21" rx="4" fill="#fff" stroke="#778da0" stroke-width="2"/>
-        <rect x="776" y="448" width="21" height="21" rx="4" fill="#006e68"/>
-        <rect x="806" y="448" width="21" height="21" rx="4" fill="#fff" stroke="#778da0" stroke-width="2"/>
-      </g>
+
+    <path d="M280 133H257V270H280 M257 202H237" fill="none" stroke="#08645f" stroke-width="3"/>
+    <g fill="#08645f">
+      <text x="129" y="158" font-size="30" font-weight="bold">Uptake</text>
+      <text x="129" y="222" font-size="57" font-weight="bold">90%</text>
+      <text x="129" y="264" font-size="28">18 of 20</text>
     </g>
-    <path d="M236 486V496H737V486" stroke="#6e8ba4" stroke-width="2" fill="none"/>
-    <text x="486" y="525" text-anchor="middle" font-weight="700">17 had both</text>
-    <path d="M772 488V502" stroke="#ae5727" stroke-width="2"/>
-    <text x="771" y="525" text-anchor="middle" fill="#873917" font-weight="700">1 help only, 1 on time only</text>
-    <path d="M22 559H938" stroke="#b3c5d4" stroke-width="2"/>
-    <text x="29" y="600" font-size="24" font-weight="700">20 requests without an offer</text>
-    <text x="931" y="600" text-anchor="end" fill="#005e58" font-size="23" font-weight="700">16 replies within 24 hours</text>
-    <text x="29" y="640">All three corrections to timely replies were in the group with offers.</text>
+    <path d="M720 133H743V438H720 M743 285H763" fill="none" stroke="#17324a" stroke-width="3"/>
+    <text x="871" y="241" font-size="30" font-weight="bold">Coverage</text>
+    <text x="871" y="305" font-size="57" font-weight="bold">45%</text>
+    <text x="871" y="347" font-size="28">18 of 40</text>
+
+    <rect x="213" y="461" width="25" height="25" rx="4" fill="#08645f"/>
+    <text x="252" y="483" text-anchor="start">Agent helped draft</text>
+    <rect x="548" y="461" width="25" height="25" rx="4" fill="#fff" stroke="#70889a" stroke-width="2.5"/>
+    <text x="588" y="483" text-anchor="start">No agent help</text>
+
+    <path d="M28 512H972" stroke="#a1b4c2" stroke-width="2"/>
+    <text x="500" y="551">Count each original request ID once, even if both systems helped.</text>
+    <text x="500" y="592" font-size="28" font-weight="bold">8 local + 14 hosted − 4 in both = 18 assisted requests</text>
   </g>
 </svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="752" viewBox="0 0 1000 752" role="img" aria-labelledby="title desc">
+  <title id="title">Why the pooled total fell when both groups improved</title>
+  <desc id="desc">Each month has 100 cases. In month 1, 80 routine cases succeed at 80 percent (64 of 80) and 20 hard cases succeed at 40 percent (8 of 20), giving 72 of 100 overall. In month 2, routine rises to 90 percent (18 of 20) and hard rises to 50 percent (40 of 80), yet the pooled total falls to 58 of 100 because hard cases grew from 20 to 80. Applying both sets of rates to a common 50-50 mix projects 60 of 100 for month 1 rates (40 routine plus 20 hard) versus 70 of 100 for month 2 rates (45 routine plus 25 hard), kept separate from actual deliveries.</desc>
+  <defs>
+    <pattern id="hatch-mix" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#e8f1f8"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#85a2ba" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="752" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <text x="28" y="50" font-size="35" font-weight="bold">Why the pooled total fell when both groups improved</text>
+    <text x="28" y="86" fill="#3f586e">100 cases per month · Column width = case share · Height = success rate</text>
+
+    <!-- Color-independent legend -->
+    <rect x="28" y="108" width="26" height="22" rx="3" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <text x="64" y="128" fill="#064f4c">Routine cases</text>
+    <rect x="260" y="108" width="26" height="22" rx="3" fill="url(#hatch-mix)" stroke="#245679" stroke-width="2"/>
+    <text x="296" y="128">Hard cases</text>
+    <line x1="468" y1="119" x2="516" y2="119" stroke="#17324a" stroke-width="3.5" stroke-dasharray="9 6"/>
+    <text x="528" y="128">Overall success rate</text>
+
+    <!-- Shared y-axis (0% at y=436, 100% at y=196 -> 240px height) -->
+    <g stroke="#d6e0e8" stroke-width="2">
+      <line x1="100" y1="196" x2="480" y2="196"/>
+      <line x1="100" y1="316" x2="480" y2="316"/>
+      <line x1="100" y1="436" x2="480" y2="436"/>
+      <line x1="560" y1="196" x2="940" y2="196"/>
+      <line x1="560" y1="316" x2="940" y2="316"/>
+      <line x1="560" y1="436" x2="940" y2="436"/>
+    </g>
+    <g text-anchor="end" fill="#3f586e">
+      <text x="88" y="205">100%</text>
+      <text x="88" y="325">50%</text>
+      <text x="88" y="445">0%</text>
+    </g>
+
+    <!-- Month 1: 80 routine (304px) at 80% (192px) + 20 hard (76px) at 40% (96px) -->
+    <text x="100" y="178" font-size="27" font-weight="bold">Month 1</text>
+    <text x="480" y="178" text-anchor="end" font-size="27" font-weight="bold">72 of 100</text>
+    <rect x="100" y="244" width="304" height="192" fill="#d4eeea" stroke="#11645f" stroke-width="2.5"/>
+    <rect x="404" y="340" width="76" height="96" fill="url(#hatch-mix)" stroke="#245679" stroke-width="2.5"/>
+    <g text-anchor="middle" fill="#064f4c">
+      <text x="252" y="338" font-size="28" font-weight="bold">80%</text>
+      <text x="252" y="372">64 of 80</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="442" y="298" font-weight="bold">40%</text>
+      <text x="442" y="328">8/20</text>
+    </g>
+    <!-- Pooled line at 72% (y = 436 - 172.8 = 263) -->
+    <line x1="100" y1="263" x2="480" y2="263" stroke="#17324a" stroke-width="3.5" stroke-dasharray="9 6"/>
+    <text x="476" y="252" text-anchor="end" font-weight="bold">72%</text>
+    <text x="100" y="470" fill="#064f4c">80 routine</text>
+    <text x="480" y="470" text-anchor="end">20 hard</text>
+
+    <!-- Month 2: 20 routine (76px) at 90% (216px) + 80 hard (304px) at 50% (120px) -->
+    <text x="560" y="178" font-size="27" font-weight="bold">Month 2</text>
+    <text x="940" y="178" text-anchor="end" font-size="27" font-weight="bold" fill="#8f3113">58 of 100 (−14)</text>
+    <rect x="560" y="220" width="76" height="216" fill="#d4eeea" stroke="#11645f" stroke-width="2.5"/>
+    <rect x="636" y="316" width="304" height="120" fill="url(#hatch-mix)" stroke="#245679" stroke-width="2.5"/>
+    <g text-anchor="middle" fill="#064f4c">
+      <text x="598" y="264" font-weight="bold">90%</text>
+      <text x="598" y="352">18/20</text>
+    </g>
+    <!-- White pill behind text over hatched bar for clean contrast -->
+    <rect x="720" y="332" width="136" height="84" rx="6" fill="#fff"/>
+    <g text-anchor="middle">
+      <text x="788" y="366" font-size="28" font-weight="bold">50%</text>
+      <text x="788" y="400">40 of 80</text>
+    </g>
+    <!-- Pooled line at 58% (y = 436 - 139.2 = 297) -->
+    <line x1="560" y1="297" x2="940" y2="297" stroke="#17324a" stroke-width="3.5" stroke-dasharray="9 6"/>
+    <text x="936" y="286" text-anchor="end" font-weight="bold" fill="#8f3113">58%</text>
+    <text x="560" y="470" fill="#064f4c">20 routine</text>
+    <text x="940" y="470" text-anchor="end">80 hard</text>
+
+    <!-- Common 50/50 mix projection, clearly separated from actual deliveries above -->
+    <rect x="28" y="502" width="944" height="226" rx="9" fill="#f9fbfd" stroke="#70889a" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="52" y="542" font-size="26" font-weight="bold">Projected successes with 50 routine and 50 hard cases each month</text>
+
+    <!-- Scale: x=240..760 (520px = 100 cases -> 5.2px per case) -->
+    <text x="52" y="608" font-weight="bold">Month 1 rates</text>
+    <rect x="240" y="574" width="208" height="46" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <rect x="448" y="574" width="104" height="46" fill="url(#hatch-mix)" stroke="#245679" stroke-width="2"/>
+    <text x="344" y="606" text-anchor="middle" font-weight="bold" fill="#064f4c">40</text>
+    <rect x="476" y="581" width="48" height="32" rx="4" fill="#fff"/>
+    <text x="500" y="606" text-anchor="middle" font-weight="bold">20</text>
+    <text x="568" y="606" font-weight="bold">60 of 100</text>
+
+    <text x="52" y="676" font-weight="bold">Month 2 rates</text>
+    <rect x="240" y="642" width="234" height="46" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <rect x="474" y="642" width="130" height="46" fill="url(#hatch-mix)" stroke="#245679" stroke-width="2"/>
+    <text x="357" y="674" text-anchor="middle" font-weight="bold" fill="#064f4c">45</text>
+    <rect x="515" y="649" width="48" height="32" rx="4" fill="#fff"/>
+    <text x="539" y="674" text-anchor="middle" font-weight="bold">25</text>
+    <text x="620" y="674" font-weight="bold" fill="#064f4c">70 of 100 (+10 pts)</text>
+  </g>
+</svg>

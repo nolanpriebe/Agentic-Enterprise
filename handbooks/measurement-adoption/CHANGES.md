@@ -4,6 +4,8 @@
 
 Audits now map delegation capabilities and order changes in a transformation roadmap. Worked examples show how to compare outcomes. Detailed assessment is available on request with the same procedures and verdicts.
 
+The figures in chapters 3–7 compare uptake with coverage, changes in the mix of work, the cost of lasting results, review capacity by owner and results after corrections.
+
 ## 1.0.0
 
 This major version marks a **breaking change to the assessment format**. It signals neither empirical maturity nor a publication tag. The seven permanent MEA IDs remain in the same reading order. Each now covers an inventory and separate procedures with evidence for the work examined. Earlier chapter verdicts cannot establish coverage of these procedures. Keep old reports with their original version and reassess with the matching book, skill and tools.

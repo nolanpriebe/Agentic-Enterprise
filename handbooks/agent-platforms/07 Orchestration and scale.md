@@ -68,9 +68,21 @@ Review ends before some defects appear. If a rollout depends on live outcomes, d
 
 In the migration pilot, freeze the list of 100 services and verify eligibility for each of the first ten before admission. The other 90 may remain unclassified until the team needs to forecast reuse or extend the rollout.
 
-Reserve one of ten places for each service **before accepting it into the wave**. Keep that place through drafting, review, release and observation. A replacement worker uses the same service's place. Eight services under observation leave room for at most two more. If two other services are already drafting, none can start.
+Reserve one of ten places for each service **before accepting it into the wave**. Eight services under observation leave room for at most two more. If two other services are already drafting, none can start.
 
-Completing review frees review time for other work. The remaining 90 services still wait for the first wave's seven-day results and the campaign owner's decision. Missing evidence keeps the decision open. The controller automatically holds new admissions when a second distinct release in this wave rolls back. Any operator can pause earlier. Only the campaign owner can authorize a restart. See [Run the pause from the evidence](08%20Observability%20and%20operational%20control.md#run-the-pause-from-the-evidence) for the work that can still be in flight.
+![Worker capacity returns on exit, review capacity when review closes. The service still occupies a rollout place through seven days of observation.](figures/migration-reservations.svg)
+
+<sub>Source · [Migration pilot](#bound-the-number-of-releases-still-under-observation) · One successful service in the first wave, shown by stage.</sub>
+
+| Resource or decision | What happens in this pilot |
+| --- | --- |
+| Admission | Reserve the worker, review capacity and rollout place together. |
+| Worker | The run occupies a worker until it exits. |
+| Review | Count the promised draft once through requested revisions. Free review capacity when review closes. |
+| Rollout place | Keep one of ten places through drafting, review, release and seven days of observation. A replacement worker uses the same service’s place. |
+| Next group | The remaining 90 services wait until all ten outcomes are known and the campaign owner agrees to proceed. |
+
+Missing evidence keeps the decision open. The controller automatically holds new admissions when a second distinct release in this wave rolls back. Any operator can pause earlier. Only the campaign owner can authorize a restart. See [Run the pause from the evidence](08%20Observability%20and%20operational%20control.md#run-the-pause-from-the-evidence) for the work that can still be in flight.
 
 [Continue to chapter 8](08%20Observability%20and%20operational%20control.md) →
 

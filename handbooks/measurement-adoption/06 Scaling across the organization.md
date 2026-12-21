@@ -51,13 +51,17 @@ At a returns desk, expanding to international orders may introduce customs check
 
 A trial can borrow an expert for every hard case. Several teams cannot each borrow the same hour. Count time the receiving team spends seeking help and the time the lending team gives up. Check whether urgent fixes, other reviews or support requests waited longer.
 
-In a separate planning exercise, suppose the [18 weekly review hours](05%20The%20economics%20of%20agent%20work.md) belong to two groups that cannot approve each other's changes. At 1.8 review hours per service attempted, a proposed batch of ten services fits on paper.
+In a separate planning exercise, suppose the [18 weekly review hours](05%20The%20economics%20of%20agent%20work.md#price-the-real-alternative) belong to two groups that cannot approve each other's changes. At 1.8 review hours per service attempted, a proposed batch of ten services fits on paper.
 
-| Owner group | Services ready for review | Hours available | Services the group can review |
-| --- | --- | --- | --- |
-| Ledger services | 6 | 5.4 | 3 |
-| Other services | 4 | 12.6 | 4 |
-| Together | 10 | 18 | 7 |
+![The two teams have time for ten reviews in total. Only seven can proceed because three need the ledger team.](figures/review-capacity-by-owner.svg)
+
+<sub>Source · [Weekly review capacity](#check-whether-both-teams-can-run-at-once) · Fictional estimate at 1.8 hours per review. Each team approves its own changes.</sub>
+
+| Review team | Ready | Hours available | Review slots | Can review this week |
+| --- | --- | --- | --- | --- |
+| Ledger | 6 | 5.4 | 3 | 3 of 6 |
+| Other services | 4 | 12.6 | 7 | 4 of 4 |
+| Total | 10 | 18 | 10 | 7 of 10 |
 
 Three ledger services would wait despite 5.4 unused hours elsewhere. These estimates describe a week's review capacity. They tell us neither how many agents can run at once nor how many drafts can safely wait.
 

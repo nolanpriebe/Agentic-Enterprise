@@ -39,11 +39,15 @@ Separate charges that change with the decision from existing commitments. Anothe
 
 Value staff time in the fictional migration at $100 per hour. On every route count a first release only if it stays deployed for seven days and the consumer reads the messages with the agreed rounding. All successes below have confirmed reads. For each service attempted, include every worker attempt, review and repair in its cost. If none qualify, report the spend and zero results. Leave unit cost undefined.
 
-| Option | First releases that held | Total staff hours and additional fees | Cost per lasting upgrade |
-| --- | --- | --- | --- |
-| Previous manual work | 11 of 12 | 66 hours and $0 | 6 hours at $100 = $600 |
-| First agent wave | 8 of 10 | 44 hours and $400 | 5.5 hours at $100 plus $50 = $600 |
-| Script on simpler services | 6 of 6 | 15 hours and $0 | 2.5 hours at $100 = $250 |
+![Drafting time fell by 60%. Fees offset the staff time saved, leaving both routes at $600 per lasting upgrade.](figures/cost-per-lasting-upgrade.svg)
+
+<sub>Source · [Migration cost example](#price-the-real-alternative) · Custom encoders at $100 per staff hour. The script in the table handled simpler work.</sub>
+
+| Option | Hours per service attempted | First releases that held | Total staff hours and additional fees | Cost per lasting upgrade |
+| --- | --- | --- | --- | --- |
+| Previous manual work (custom encoders) | 3.0 draft, 1.5 review, 0.5 release, 0.5 repair (5.5 h) | 11 of 12 | 66 hours and $0 | 6 hours at $100 = $600 |
+| First agent wave (custom encoders) | 1.2 draft, 1.8 review, 0.5 release, 0.9 repair (4.4 h) | 8 of 10 | 44 hours and $400 | 5.5 hours at $100 plus $50 = $600 |
+| Script on simpler services (outside the 100) | 2.5 h total (not comparable to custom encoders) | 6 of 6 | 15 hours and $0 | 2.5 hours at $100 = $250 |
 
 The [manual baseline](02%20Establishing%20a%20baseline.md#comparable-baseline) cost $6,600. In the agent wave, staff spent 12 hours drafting, 18 reviewing, five releasing and nine repairing. Repair includes restoring service after the two failures. A replacement can complete the migration after its own verified window. Keep the original rollback in this comparison.
 

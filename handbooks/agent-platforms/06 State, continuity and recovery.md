@@ -31,16 +31,16 @@ A later worker can use the summary to find the last step, then reload current po
 
 The [inbox reader in chapter 3](03%20Designing%20agent%20workloads.md) keeps the scan position and report assignments in protected history. An overlapping schedule can find the existing assignment. This prevents two starts but still leaves a problem if the worker loses its reply.
 
-An agent on a laptop files an issue for report 81. The tracker creates issue 542, but the connection drops before the agent sees the number. A hosted worker files issue 543. Both workers were trying to finish the same action, `report-81/create-issue`. This example assumes a unique report number. Include the inbox when numbers repeat. Replying to the reporter would be a different action.
+An agent on a laptop files an issue for report 81. The connector saves a stable reference, the **action ID** `report-81/create-issue`, in protected history and sends it with the request. This example assumes a unique report number. Include the inbox when numbers repeat. Replying to the reporter would be a different action.
 
-![The tracker creates issue 542 but its reply is lost. Filing again creates duplicate 543. Matching the reference lets the hosted worker reuse 542.](figures/issue-recovery.svg)
+![The tracker stores the action ID with issue 542. After a lost reply, a matching lookup avoids creating duplicate 543.](figures/issue-recovery.svg)
 
-<sub>Source · [Report 81 handoff](#plt-02) · Hypothetical outcomes after a lost reply</sub>
+<sub>Source · [Report 81 handoff](#recover-a-lost-reply) · Two possible outcomes after the tracker creates an issue and its reply is lost.</sub>
 
 | What the replacement finds | What to do |
 | --- | --- |
-| The laptop timed out while filing an issue for report 81 | Look up the reference in the tracker. Filing again without checking can create duplicate 543. |
-| The tracker links `report-81/create-issue` to issue 542 in the intended project and the request matches | Reuse 542. Continue only with work still authorized. |
+| The laptop timed out after sending the action ID with the request for report 81 | Look up the saved action ID in the tracker. Filing again without checking can create duplicate 543. |
+| The tracker stored `report-81/create-issue` with issue 542 in the intended project and the request matches | Reuse 542. Continue only with work still authorized. |
 | Every earlier send definitively failed or was canceled without effect and none can still arrive | Resolve the cause before reserving another authorized try. |
 | The search is empty and the first request could still finish | Hold the write unless the destination guarantees a single effect for another submission of this request. |
 | The task stopped or used its last attempt | Reconcile the result through authorized reads. Neither worker starts another try. |

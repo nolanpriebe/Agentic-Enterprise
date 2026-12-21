@@ -73,11 +73,21 @@ The application consists of features. The **platform** in `platform/` is reusabl
 
 ## How do I add a feature?
 
-A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Both teams have passing tests. Trace both paths at 99, 100 and 101 points before changing anything. Confirm the intended threshold with the owner and verify both paths after the fix.
+A customer gets conflicting delivery offers at exactly 100 points. Both teams have passing tests. Trace both paths at 99, 100 and 101 points before changing anything. Confirm the intended threshold with the owner and verify both paths after the fix.
 
 **One folder per feature in each zone where it runs.** For each entry in the [repository inventory](01%20How%20agents%20work%20with%20software.md#how-do-you-assess-the-whole-repository), follow every distinct decision to its owning folder, public interface and local test. Several commands can reach one decision. A single command can also dispatch to several independent features. A shared root alone establishes no ownership.
 
-If checkout and email each compute eligibility in the same zone, move the rule and its boundary tests into a dedicated delivery folder. Keep presentation with each caller. If `packages/delivery/` already owns the rule, keep it and route only the bypassing caller through its entry point (M13). Across zones, have the authoritative owner return the decision through a contract. Keep each zone’s part of the feature in its own folder.
+![Checkout and email disagree at 100 points. Both can ask one delivery package to decide eligibility.](figures/delivery.svg)
+
+<sub>Source · [Engineering 2, free delivery](#how-do-i-add-a-feature) · Proposed ownership for two callers in the same execution zone.</sub>
+
+| Part of the feature | Separate decisions at 100 points | With one owner in `packages/delivery/` |
+| --- | --- | --- |
+| Checkout | Offers free delivery. | Asks the public interface for eligibility and displays the result. |
+| Weekly email | Asks the customer to earn one more point. | Asks the same interface for eligibility and writes the message. |
+| Delivery rule | Each caller applies its own threshold. | The package owns the confirmed rule and tests it at 99, 100 and 101 points. |
+
+If `packages/delivery/` already owns the rule, keep it and route only the bypassing caller through its entry point (M13). Across zones, have the authoritative owner return the decision through a contract. Keep each zone’s part of the feature in its own folder.
 
 Scattered ownership is a layout gap even when the outputs agree. Move one decision at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
 

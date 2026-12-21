@@ -22,11 +22,11 @@ A worker can report success after posting to the wrong branch or lose its connec
 
 A **controller** is the code outside the agent that starts, limits and stops work. A **harness** is the program that runs the agent loop. It chooses context, calls the model, validates proposed tool calls, invokes tools and returns observations for the next turn. A **tool** performs a defined operation, such as reading a file or running tests. A **connector** translates an allowed operation into a request to an external service under the right identity.
 
-Follow a draft through the connector, then imagine the worker disappears before the reply arrives. The verifier can still find the action through run history. It has its own read access to the destination.
+Trace a pause to both the worker and the connector. A submission sent before the pause can still reach the code host. The verifier has its own read access to check the result.
 
-![The connector checks proof and saves a pending action before publishing a draft. An independent verifier can recover the result after worker failure.](figures/platform-architecture.svg)
+![A pause stops the worker and withdraws the connector’s grant. The verifier can still check the code host for drafts.](figures/platform-architecture.svg)
 
-<sub>Source · [Serialization library migration](#plt-06) · Hypothetical design using existing delivery systems</sub>
+<sub>Source · [Reference architecture](#a-reference-architecture) · Proposed controls for a hosted migration with draft access.</sub>
 
 | Connection | What crosses the boundary |
 | --- | --- |
@@ -35,9 +35,9 @@ Follow a draft through the connector, then imagine the worker disappears before 
 | Controller, run history and isolated worker | Check current task state, remaining limits and review capacity before starting. Save attempt and version records outside the worker. Send blocked tasks and evidence to the service owner. |
 | Harness and model API | Send selected context and tool results through a metered endpoint. The model proposes an action. The harness checks whether it can invoke that tool. |
 | Tools and workspace | Tools edit and test the private checkout and return results to the harness. The worker gives the connector a candidate ID. A protected job checks that exact candidate and supplies proof independently. |
-| Worker through repository connector | The connector checks the current grant, run, branch and proof. It sends the draft and action ID to the code host. A stop blocks new writes. |
+| Worker through repository connector | The connector checks the current grant, run, branch and proof. It sends the draft and action ID to the code host. On pause, the controller withdraws the grant and the connector blocks new writes. |
 | Connector to run history | Before sending, save the pending action ID, task, attempt, target and candidate. Record the reply or uncertainty independently of the worker. Return the result or timeout to the worker if it is still there. |
-| Code host, CI and release system | Match the task and attempt to the candidate revision, pull request, merged revision and deployment. CI checks the posted revision. The service owner controls release. |
+| Code host, CI and release system | The host records the draft revision and action ID. Match the task and attempt to the candidate revision, pull request, merged revision and deployment. CI checks the posted revision. The service owner controls release. |
 | Read-only verifier to controller | Match the action ID from run history to destination records, checks and deployments, even after a stop. Review delays and rollbacks can slow or pause admission. Missing proof leaves the result open. |
 
 The worker box groups processes by assignment. The build runs with fewer privileges than the harness. [Chapter 4](04%20Building%20the%20execution%20environment.md#give-each-process-only-the-access-it-needs) shows which process can reach each service.
@@ -99,7 +99,21 @@ With a separate queue, a crash after saving a task can leave it without a notifi
 
 ## Make the tool boundary concrete
 
-A protected job runs the trusted consumer checks on candidate `c2` and stores the result under that revision and check version. A later CI run on the posted draft cannot substitute for this precondition. The model can propose `open_draft(candidate="c2")`. It does not need to supply a repository, grant or approval flag. Here is one possible implementation in the protected connector. The run identity comes from the authenticated connection. The model cannot choose it.
+A protected job runs the trusted consumer checks on candidate `c2` and stores the result under that revision and check version. A later CI run on the posted draft cannot substitute for this precondition. The model can propose `open_draft(candidate="c2")`. It does not need to supply a repository, grant or approval flag.
+
+![The connector gets independent proof and waits for run history to save the pending action ID before sending the draft.](figures/draft-submission.svg)
+
+<sub>Source · [Draft submission](#make-the-tool-boundary-concrete) · One successful first send with the worker still running.</sub>
+
+| Handoff in order | What permits the next step |
+| --- | --- |
+| Starting condition | The connector has read run history and confirmed no earlier send for this action ID. An unreadable history puts the write on hold. |
+| Worker and protected job to repository connector | The worker supplies the candidate ID. The protected job independently supplies proof for that candidate. The connector checks the run, grant, branch and proof. |
+| Connector to run history | Save the pending action ID with the attempt, target and candidate. Wait for confirmation. If the save fails, hold the write. |
+| Connector to code host | Recheck current authority at dispatch. Send the draft and action ID only while authorized. |
+| Code host to connector | The host returns the draft receipt. The connector records it in run history and returns it to the worker. |
+
+Here is one possible implementation in the protected connector. The run identity comes from the authenticated connection. The model cannot choose it.
 
 ```python
 def open_draft(run, candidate):

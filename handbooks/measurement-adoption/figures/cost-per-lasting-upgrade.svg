@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="722" viewBox="0 0 1000 722" role="img" aria-labelledby="title desc">
+  <title id="title">Less drafting time, same cost per lasting upgrade</title>
+  <desc id="desc">Fictional migration with staff valued at $100 per hour and the same ordinary build allowance across routes. Per service attempted, manual work on 12 services took 3.0 hours drafting, 1.5 reviewing, 0.5 releasing and 0.5 repairing (5.5 hours total). Agent drafts on 10 services cut drafting by 60 percent to 1.2 hours, but reviewing rose 20 percent to 1.8 hours, releasing stayed 0.5 hours and repairing rose to 0.9 hours (4.4 hours total). Dividing full staff cost plus additional fees by first releases that held seven days with confirmed consumer use ties both routes at $600: manual work had 11 of 12 hold ($6,600 divided by 11), while agent drafts had 8 of 10 hold ($4,400 staff plus $400 fees divided by 8, or $550 staff plus $50 fees).</desc>
+  <defs>
+    <pattern id="hatch-cost" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#fdf0ea"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#d48468" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="722" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <text x="28" y="48" font-size="33" font-weight="bold">Less drafting time, same cost per lasting upgrade</text>
+    <text x="28" y="84" fill="#3f586e">Illustrative migration · $100 per staff hour · No extra charge for ordinary builds</text>
+
+    <!-- Panel 1: Hours per service attempted (104px = 1.0 hour, origin x=256) -->
+    <text x="28" y="132" font-size="26" font-weight="bold">Staff hours per service attempted</text>
+
+    <!-- Legend for stages -->
+    <rect x="28" y="152" width="24" height="22" rx="3" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <text x="62" y="172" fill="#064f4c">Draft</text>
+    <rect x="164" y="152" width="24" height="22" rx="3" fill="#245679"/>
+    <text x="198" y="172">Review</text>
+    <rect x="328" y="152" width="24" height="22" rx="3" fill="#f5f8fb" stroke="#70889a" stroke-width="2"/>
+    <text x="362" y="172">Release</text>
+    <rect x="502" y="152" width="24" height="22" rx="3" fill="url(#hatch-cost)" stroke="#a13c1a" stroke-width="2"/>
+    <text x="536" y="172" fill="#8f3113">Repair</text>
+
+    <!-- Gridlines for 0, 2, 4, 6 hours (104px/h) -->
+    <g stroke="#d6e0e8" stroke-width="2">
+      <line x1="256" y1="194" x2="256" y2="352"/>
+      <line x1="464" y1="194" x2="464" y2="352"/>
+      <line x1="672" y1="194" x2="672" y2="352"/>
+      <line x1="880" y1="194" x2="880" y2="352"/>
+    </g>
+
+    <!-- Manual bar: 3.0 (312px) + 1.5 (156px) + 0.5 (52px) + 0.5 (52px) = 5.5 h (572px -> x=828) -->
+    <text x="28" y="218" font-weight="bold">Manual</text>
+    <text x="28" y="252" fill="#3f586e">12 attempted</text>
+    <rect x="256" y="198" width="312" height="54" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <rect x="568" y="198" width="156" height="54" fill="#245679" stroke="#245679" stroke-width="2"/>
+    <rect x="724" y="198" width="52" height="54" fill="#f5f8fb" stroke="#70889a" stroke-width="2"/>
+    <rect x="776" y="198" width="52" height="54" fill="url(#hatch-cost)" stroke="#a13c1a" stroke-width="2"/>
+    <text x="412" y="234" text-anchor="middle" font-weight="bold" fill="#064f4c">3.0</text>
+    <text x="646" y="234" text-anchor="middle" font-weight="bold" fill="#fff">1.5</text>
+    <text x="750" y="234" text-anchor="middle">0.5</text>
+    <rect x="779" y="208" width="46" height="34" rx="4" fill="#fff"/>
+    <text x="802" y="234" text-anchor="middle" font-weight="bold" fill="#8f3113">0.5</text>
+    <rect x="838" y="208" width="70" height="34" fill="#fff"/>
+    <text x="844" y="234" font-weight="bold">5.5 h</text>
+
+    <!-- Agent bar: 1.2 (125px) + 1.8 (187px) + 0.5 (52px) + 0.9 (94px) = 4.4 h (458px -> x=714) -->
+    <text x="28" y="302" font-weight="bold">Agent drafts</text>
+    <text x="28" y="336" fill="#3f586e">10 attempted</text>
+    <rect x="256" y="282" width="125" height="54" fill="#d4eeea" stroke="#11645f" stroke-width="2"/>
+    <rect x="381" y="282" width="187" height="54" fill="#245679" stroke="#245679" stroke-width="2"/>
+    <rect x="568" y="282" width="52" height="54" fill="#f5f8fb" stroke="#70889a" stroke-width="2"/>
+    <rect x="620" y="282" width="94" height="54" fill="url(#hatch-cost)" stroke="#a13c1a" stroke-width="2"/>
+    <text x="318" y="318" text-anchor="middle" font-weight="bold" fill="#064f4c">1.2</text>
+    <text x="474" y="318" text-anchor="middle" font-weight="bold" fill="#fff">1.8</text>
+    <text x="594" y="318" text-anchor="middle">0.5</text>
+    <rect x="641" y="292" width="52" height="34" rx="4" fill="#fff"/>
+    <text x="667" y="318" text-anchor="middle" font-weight="bold" fill="#8f3113">0.9</text>
+    <text x="730" y="318" font-weight="bold">4.4 h</text>
+
+    <g text-anchor="middle" fill="#3f586e">
+      <text x="256" y="382">0 h</text>
+      <text x="464" y="382">2 h</text>
+      <text x="672" y="382">4 h</text>
+      <text x="880" y="382">6 h</text>
+    </g>
+    <text x="28" y="420" fill="#3f586e">Drafting took 60% less time. Review and repair each took longer.</text>
+
+    <!-- Panel 2: Cost per lasting upgrade (1px = $1, origin x=256, $600 at x=856) -->
+    <path d="M28 442H972" stroke="#c9d6e0" stroke-width="2"/>
+    <text x="28" y="480" font-size="26" font-weight="bold">Cost per successful upgrade after seven days</text>
+
+    <g stroke="#d6e0e8" stroke-width="2">
+      <line x1="256" y1="500" x2="256" y2="653"/>
+      <line x1="456" y1="500" x2="456" y2="652"/>
+      <line x1="656" y1="500" x2="656" y2="652"/>
+    </g>
+    <line x1="856" y1="500" x2="856" y2="652" stroke="#17324a" stroke-width="2.5" stroke-dasharray="7 5"/>
+
+    <!-- Manual lasting: 11/12 held -> $600 -->
+    <text x="28" y="528" font-weight="bold">Manual</text>
+    <text x="28" y="562" fill="#3f586e">11 of 12 held</text>
+    <rect x="256" y="508" width="600" height="52" fill="#11645f"/>
+    <text x="556" y="543" text-anchor="middle" font-weight="bold" fill="#fff">6 staff hours ($600) · No extra fees</text>
+    <text x="872" y="543" font-size="27" font-weight="bold">$600</text>
+
+    <!-- Agent lasting: 8/10 held -> $550 staff + $50 fees = $600 -->
+    <text x="28" y="612" font-weight="bold">Agent drafts</text>
+    <text x="28" y="646" font-weight="bold" fill="#8f3113">8 of 10 held</text>
+    <rect x="256" y="592" width="550" height="52" fill="#11645f"/>
+    <rect x="806" y="592" width="50" height="52" fill="#ffdeb1" stroke="#a13c1a" stroke-width="2"/>
+    <text x="531" y="627" text-anchor="middle" font-weight="bold" fill="#fff">5.5 staff hours ($550)</text>
+    <text x="872" y="627" font-size="27" font-weight="bold">$600</text>
+    <path d="M831 644V664" stroke="#a13c1a" stroke-width="2.5"/>
+    <text x="856" y="691" text-anchor="end" font-weight="bold" fill="#8f3113">Additional fees per upgrade · $400 ÷ 8 = $50</text>
+
+
+  </g>
+</svg>

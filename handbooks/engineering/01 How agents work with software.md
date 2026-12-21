@@ -39,13 +39,13 @@ Address a serious fault immediately, even on its first occurrence. Then group re
 
 For each rule, name a concrete violation and the closest valid case. The six levels describe **how the system responds**. [Lauren Tan’s five layers](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=143s) start with the codebase. This handbook splits that layer into structure and types. You can then tell whether the caller lacks an operation or the compiler rejects its input. Look first for controls that work when someone forgets the rule. A retrofit can make a structural change expensive. Judge effort locally and decide separately who supervises the work. In the figure, only the settings module may read environment variables. The timeout can be correct even when its source violates that rule.
 
-![Only settings may read the environment. L1 can remove access. L2 and L4 can check a timeout without proving its source. L3 checks can miss aliases. L5 guides the agent. L6 approval can block a merge but miss the read.](figures/enforcement.png)
+![Removing the feature’s direct access prevents a bypass that a timeout value test can miss.](figures/enforcement.svg)
 
-<sub>Source · [Engineering 1, enforcement levels](#which-repeated-mistake-costs-you-the-most) · Handbook adaptation of the five layers above. Check coverage and blocking behavior on each path.</sub>
+<sub>Source · [Engineering 1, settings example](#where-does-a-rule-actually-hold) · L1 removes the shortcut for the web feature.</sub>
 
 | Level | How it works | Limit of the guarantee |
 |---|---|---|
-| L1 Structure | Design the API, set module boundaries and give each piece of state one owner. | The feature receives the timeout without access to the environment. Check for other handles. |
+| L1 Structure | Design the API, set module boundaries and give each piece of state one owner. | The feature gets the timeout from settings without access to the environment. Check for other handles. |
 | L2 Types | Have the compiler require a duration. | A checked duration can still come from a direct read. Casts can evade the check. |
 | L3 Static checks | Check code, dependencies or change metadata against a fixed rule. | A required lint check can block a merge but miss an alias or excluded script. |
 | L4 Tests and verification | Run tests, formal checks or the product itself. | A required test can block a merge. A correct timeout can conceal a direct read. |

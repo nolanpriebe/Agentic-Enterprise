@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="907" viewBox="0 0 1000 907" role="img" aria-labelledby="title desc">
+  <title id="title">What must happen before a draft is sent?</title>
+  <desc id="desc">Run history confirms no previous send for this action ID. A worker identifies the candidate. A protected job supplies proof for that candidate directly to the repository connector. The connector checks the run, grant, branch and proof. Run history must save the pending action ID before the connector can send. The connector rechecks authority at dispatch. It saves the host’s reply and returns it to the worker.</desc>
+  <rect width="1000" height="907" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a" text-anchor="middle">
+    <text x="500" y="51" font-size="37" font-weight="bold">What must happen before a draft is sent?</text>
+    <text x="500" y="93">Starting condition · The connector found no prior send in run history.</text>
+
+    <g fill="#f5f8fb" stroke="#70889a" stroke-width="2">
+      <rect x="16" y="128" width="154" height="86" rx="8"/>
+      <rect x="187" y="128" width="172" height="86" rx="8"/>
+      <rect x="386" y="128" width="208" height="86" rx="8" fill="#e6f5f3" stroke="#11645f"/>
+      <rect x="622" y="128" width="182" height="86" rx="8"/>
+      <rect x="830" y="128" width="154" height="86" rx="8"/>
+    </g>
+    <g font-size="26" font-weight="bold">
+      <text x="93" y="164">Isolated</text>
+      <text x="93" y="195">worker</text>
+      <text x="273" y="164">Protected</text>
+      <text x="273" y="195">job</text>
+      <text x="490" y="164" fill="#064f4c">Repository</text>
+      <text x="490" y="195" fill="#064f4c">connector</text>
+      <text x="713" y="164">Run</text>
+      <text x="713" y="195">history</text>
+      <text x="907" y="164">Code</text>
+      <text x="907" y="195">host</text>
+    </g>
+    <path d="M93 215V881 M273 215V339 M490 215V881 M713 215V815 M907 215V751" stroke="#a1b4c2" stroke-width="2" fill="none"/>
+
+    <!-- The candidate and the independent evidence take different paths. -->
+    <path d="M93 276H478 M273 338H478" stroke="#235878" stroke-width="3"/>
+    <path d="M471 267L489 276L471 285Z M471 329L489 338L471 347Z" fill="#235878"/>
+    <text x="383" y="261">Candidate ID</text>
+    <text x="383" y="323">Proof for that ID</text>
+    <rect x="286" y="362" width="408" height="52" rx="7" fill="#e6f5f3" stroke="#11645f" stroke-width="2"/>
+    <text x="490" y="397" fill="#064f4c" font-weight="bold">Check run, grant, branch, proof</text>
+
+    <!-- Wait for the durable record before dispatch. -->
+    <text x="602" y="457">Save pending</text>
+    <text x="602" y="487">action ID</text>
+    <path d="M490 502H701 M713 563H502" stroke="#235878" stroke-width="3"/>
+    <path d="M694 493L712 502L694 511Z M509 554L491 563L509 572Z" fill="#235878"/>
+    <text x="602" y="548">Saved</text>
+    <rect x="286" y="587" width="408" height="52" rx="7" fill="#e6f5f3" stroke="#11645f" stroke-width="2"/>
+    <text x="490" y="622" fill="#064f4c" font-weight="bold">Recheck authority at dispatch</text>
+
+    <path d="M490 692H895 M907 751H502 M490 813H701 M490 875H105" fill="none" stroke="#235878" stroke-width="3"/>
+    <path d="M888 683L906 692L888 701Z M509 742L491 751L509 760Z M694 804L712 813L694 822Z M112 866L94 875L112 884Z" fill="#235878"/>
+    <rect x="550" y="650" width="300" height="36" fill="#fff"/>
+    <text x="700" y="677">Draft for this candidate + action ID</text>
+    <text x="602" y="736">Draft receipt</text>
+    <text x="602" y="798">Save receipt</text>
+    <text x="292" y="860">Return receipt</text>
+  </g>
+</svg>

@@ -1,53 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
-  <title id="title">A lost reply leaves issue 542 in the tracker</title>
-  <desc id="desc">The laptop files an issue for report 81. The tracker creates issue 542, but the reply never reaches the laptop. A hosted worker that files again creates a duplicate, issue 543. Looking up report-81/create-issue in the intended project confirms that the worker can reuse issue 542.</desc>
-  <rect width="960" height="430" fill="#ffffff"/>
-  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45">
-    <text x="36" y="51" font-size="32" font-weight="700">A lost reply leaves issue 542 in the tracker</text>
-    <path d="M36 76H924 M36 243H924" stroke="#c5d1d9" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="631" viewBox="0 0 1000 631" role="img" aria-labelledby="title desc">
+  <title id="title">A lost reply can hide a successful write</title>
+  <desc id="desc">The connector saves the action ID in protected history. For report 81 the laptop sends the action ID report-81/create-issue. The tracker stores it with issue 542 but the reply is lost. A hosted worker that files again without checking creates duplicate 543. Looking up that action ID in the intended project and matching the request lets the worker reuse 542.</desc>
+  <rect width="1000" height="631" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <g text-anchor="middle">
+      <text x="500" y="52" font-weight="bold" font-size="38">A lost reply can hide a successful write</text>
+      <text x="500" y="96">The laptop’s connector saves the action ID in run history before sending.</text>
+    </g>
 
-    <g font-size="24" font-weight="700">
-      <text x="36" y="154">Laptop</text>
-      <text x="924" y="154" text-anchor="end">Tracker</text>
+    <g fill="#f5f8fb" stroke="#70889a" stroke-width="2">
+      <rect x="26" y="136" width="220" height="166" rx="9"/>
+      <rect x="713" y="136" width="261" height="166" rx="9"/>
     </g>
-    <g font-size="21">
-      <text x="36" y="185">Sees a timeout</text>
-      <text x="924" y="185" text-anchor="end">Creates issue 542</text>
-    </g>
-    <g text-anchor="middle" font-size="21">
-      <text x="470" y="117">File an issue for report 81</text>
-      <path d="M231 132H701" stroke="#192f45" stroke-width="3"/>
-      <path d="M709 132l-16 -8v16Z" fill="#192f45"/>
-      <circle cx="231" cy="132" r="5" fill="#192f45"/>
-      <g fill="#a03826">
-        <path d="M709 176H335" stroke="#a03826" stroke-width="3" stroke-dasharray="9 7"/>
-        <circle cx="709" cy="176" r="5"/>
-        <path d="M311 168l16 16m0 -16l-16 16" stroke="#a03826" stroke-width="4"/>
-        <text x="518" y="208" font-weight="700">Reply lost</text>
+    <g text-anchor="middle">
+      <g font-size="29" font-weight="bold">
+        <text x="136" y="181">Laptop</text>
+        <text x="843" y="181">Tracker</text>
+      </g>
+      <text x="136" y="225">Files an issue</text>
+      <text x="136" y="258">for report 81</text>
+      <text x="843" y="225">Stores the action ID</text>
+      <text x="843" y="258">with issue 542</text>
+
+      <text x="480" y="160">Create issue with action ID</text>
+      <text x="480" y="193" font-weight="bold">report-81/create-issue</text>
+      <path d="M247 208H700" stroke="#235878" stroke-width="3"/>
+      <path d="M693 198L711 208L693 218Z" fill="#235878"/>
+      <g fill="#91371f">
+        <path d="M712 248H327" fill="none" stroke="#a14027" stroke-width="3.5" stroke-dasharray="10 7"/>
+        <path d="M297 237L319 259 M297 259L319 237" stroke="#a14027" stroke-width="5"/>
+        <text x="498" y="289" font-weight="bold">Reply lost · Laptop times out</text>
       </g>
     </g>
 
-    <text x="36" y="342" font-size="24" font-weight="700">Hosted worker</text>
-    <path d="M214 334H246Q258 334 258 322V303Q258 291 270 291H293
-             M246 334Q258 334 258 346V365Q258 377 270 377H293"
-          fill="none" stroke="#74889a" stroke-width="3"/>
-    <g fill="#a03826">
-      <circle cx="293" cy="291" r="5"/>
-      <text x="312" y="284" font-size="23" font-weight="700">Files again</text>
-      <text x="312" y="312" font-size="20">Assumes the write failed</text>
-      <path d="M578 291H638" stroke="#a03826" stroke-width="2"/>
-      <path d="M646 291l-14 -7v14Z"/>
-      <text x="669" y="284" font-size="23" font-weight="700">Creates issue 543</text>
-      <text x="669" y="312" font-size="20">Two issues for report 81</text>
-    </g>
-    <g fill="#006e68">
-      <circle cx="293" cy="377" r="5"/>
-      <text x="312" y="370" font-size="23" font-weight="700">Matches the reference</text>
-      <text x="312" y="398" font-size="19" font-family="Consolas, 'Courier New', monospace">report-81/create-issue</text>
-      <path d="M578 377H638" stroke="#006e68" stroke-width="2"/>
-      <path d="M646 377l-14 -7v14Z"/>
-      <text x="669" y="370" font-size="23" font-weight="700">Reuses issue 542</text>
-      <text x="669" y="398" font-size="20">One issue for report 81</text>
+    <path d="M26 340H974" stroke="#a1b4c2" stroke-width="2"/>
+    <text x="500" y="391" font-size="30" font-weight="bold" text-anchor="middle">The hosted worker can recover the ID from run history</text>
+    <path d="M500 419V606" stroke="#a1b4c2" stroke-width="2"/>
+    <g text-anchor="middle">
+      <g font-size="28" font-weight="bold">
+        <text x="254" y="456" fill="#91371f">Files again without checking</text>
+        <text x="746" y="456" fill="#064f4c">Checks that ID in the tracker</text>
+      </g>
+      <text x="254" y="500">The worker assumes the first</text>
+      <text x="254" y="532">request failed.</text>
+      <text x="746" y="500">The intended project and request</text>
+      <text x="746" y="532">both match issue 542.</text>
+      <g font-size="29" font-weight="bold">
+        <text x="254" y="587" fill="#91371f">Creates duplicate issue 543</text>
+        <text x="746" y="587" fill="#064f4c">Reuses issue 542</text>
+      </g>
     </g>
   </g>
 </svg>

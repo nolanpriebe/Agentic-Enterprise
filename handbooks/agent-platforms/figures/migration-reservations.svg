@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="594" viewBox="0 0 1000 594" role="img" aria-labelledby="title desc">
+  <title id="title">What stays reserved when a worker finishes?</title>
+  <desc id="desc">Illustrative migration of one service. Reserve worker capacity, review capacity and a rollout place together at admission. The worker is free on exit. Keep the review reservation through revisions until review closes. Keep the service’s rollout place through release and seven days of observation. Wait for all ten outcomes and the campaign owner’s decision before widening the rollout.</desc>
+  <rect width="1000" height="594" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#17324a">
+    <g text-anchor="middle">
+      <text x="500" y="50" font-size="37" font-weight="bold">What stays reserved when a worker finishes?</text>
+      <text x="500" y="95">Migration example · Each bar spans the stages covered by one reservation.</text>
+    </g>
+
+    <!-- The endpoints mark events in one successful run. -->
+    <g text-anchor="middle" font-weight="bold">
+      <text x="225" y="162">Service</text>
+      <text x="225" y="193">admitted</text>
+      <text x="388" y="162">Worker</text>
+      <text x="388" y="193">exits</text>
+      <text x="551" y="162">Review</text>
+      <text x="551" y="193">closes</text>
+      <text x="714" y="193">Release</text>
+      <text x="877" y="162">7 days of</text>
+      <text x="877" y="193">follow-up</text>
+    </g>
+    <path d="M225 211V458 M388 211V458 M551 211V458 M714 211V311 M714 368V458 M877 211V458" stroke="#95aab9" stroke-width="2"/>
+    <g font-weight="bold" font-size="26">
+      <text x="27" y="267">Worker</text>
+      <text x="27" y="348">Review</text>
+      <text x="27" y="429">Rollout place</text>
+    </g>
+    <g fill="#e6f5f3" stroke="#11645f" stroke-width="2.5">
+      <rect x="225" y="230" width="163" height="56" rx="4"/>
+      <rect x="225" y="311" width="326" height="56" rx="4"/>
+      <rect x="225" y="392" width="652" height="56" rx="4"/>
+    </g>
+    <g fill="#064f4c" text-anchor="middle" font-weight="bold">
+      <text x="306" y="267">1 run</text>
+      <text x="388" y="348">1 draft and its revisions</text>
+      <text x="551" y="429">1 of 10 places, even if the worker changes</text>
+    </g>
+    <text x="407" y="267">Worker free</text>
+    <text x="570" y="348">Review time free</text>
+    <path d="M26 487H974" stroke="#a1b4c2" stroke-width="2"/>
+    <g text-anchor="middle">
+      <text x="500" y="530" font-size="28" font-weight="bold">The next group still waits.</text>
+      <text x="500" y="568">All ten outcomes must be known and the campaign owner must agree to proceed.</text>
+    </g>
+  </g>
+</svg>
