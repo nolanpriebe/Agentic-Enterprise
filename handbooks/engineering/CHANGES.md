@@ -1,5 +1,13 @@
 # Engineering changes
 
+## 1.0.0
+
+**Breaking change to the assessment format.** Each permanent chapter ID now groups separately identified procedures. Keep the ten chapter IDs and forty ENG-M IDs when tracing older findings. Use the current reading number for `--chapter`. Rebuild the plan with the matching skill and tools. Old one-answer chapter results cannot establish coverage under this format.
+
+Assessments now reconcile independent inventories, account for the items each procedure covers and distinguish unverified evidence from a confirmed gap. The opening chapters separate enforcement levels from supervision stages and follow a change through its callers, state, checks and actual result. Start here distinguishes first use, new projects and work that agents already perform.
+
+The version marks the format break. It does not establish empirical maturity or indicate that a release was tagged.
+
 ## 0.5.1
 
 The ten chapters now follow a change from design through release and improvement. Chapter 4 includes testing and formal verification. Chapter 10 covers benchmarks and regression checks. Clarified when two features may call the same owner. All 40 mechanism IDs and ten chapter checks retain their decisions.

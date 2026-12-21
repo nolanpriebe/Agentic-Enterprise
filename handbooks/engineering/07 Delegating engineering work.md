@@ -4,9 +4,23 @@
 
 [Contents](00%20Start%20here.md) · [CH-08](#audit) · [8. Review, integration and release](08%20Review,%20integration%20and%20release.md) →
 
-Give the agent one service and a finish condition it can verify. For example, wrap the legacy serializer, switch libraries against the agreed fixtures, then remove the old provider. Make each step reversible. Keep changes to protected rules separate and follow the owner approval process in chapter 5.
+Delegation works when another engineer can tell what the worker may change, how to judge the result and where to take over. Give the worker the smallest assignment that produces an independently verifiable result.
 
-Stop and save the reproduction commands if rounding changes unexpectedly or the consumer contract is missing. Run additional services in parallel, each in an isolated workspace, only after the first service passes its checks and holds up after release.
+In the fictional migration, freeze the list of 100 targets. Verify eligibility for the ten pilot services before admitting them. Check each encoder, supported readers, saved examples and release owner. Start with one service. For example, wrap the legacy serializer, switch libraries against the agreed fixtures, then remove the old provider when rollback and support commitments permit. Make each step reversible. Keep changes to protected rules separate and follow the owner approval process in chapter 5.
+
+Stop and save the reproduction commands if rounding changes unexpectedly or the consumer contract is missing. Here the first service passes its checks and consumers read its messages correctly for seven days. That result covers one encoder and the inputs it saw. Isolate concurrent work on the other nine. The remaining 90 can stay unclassified during the pilot. Classify them before forecasting reuse or extending the rollout.
+
+## What can another team take over?
+
+The first service may pass because its maintainer silently chose the oldest supported reader. Before handing the next service to a worker, give it the same goal and let it find the reader from the service's own support record. Compare its selection and results with the maintainer's. A mismatch identifies the knowledge still trapped in the conversation.
+
+| Assignment | Work to delegate | Boundary of the assignment |
+| --- | --- | --- |
+| Investigate compatibility | Identify writers, readers and missing fixtures in each service. | Return evidence and unresolved owners. Leave the checkout alone. |
+| Prepare a change | Run a repeatable rewrite in one authorized workspace and compare consumer output at rounding boundaries. | Return a diff and failed as well as passing cases. Stop on an unexplained difference. |
+| Repeat across services | Reuse the rewrite and comparison command with each service's declared inputs. | Each owner decides exceptions and release timing. Route a shared schema change to its owner before continuing dependent work. |
+
+Advance one responsibility at a time. A successful rewrite proves little about choosing compatible versions or approving a release. If only one service needs a change, finish there. Add coordination only when several owners need the same result.
 
 ## What should the prompt say?
 
@@ -38,7 +52,7 @@ Use the answers to sharpen the request without expanding its scope. When an expe
 
 ### Steer by naming a practice
 
-“Continue” keeps the current task. Say “new task” to change subjects.
+On resumption, restate any change in scope. A request to continue does not reset limits or authorize the next stage.
 
 To change course, restate the goal (“Reproduce it. Wait for review before fixing it.”) or name a section below. Ask which decision changed and what evidence supports it.
 
@@ -53,10 +67,10 @@ To change course, restate the goal (“Reproduce it. Wait for review before fixi
 In the first message, state the goal and the smallest change that meets it, then proceed. Lead each report with what changes for the person.
 
 - Label each claim **measured**, **inferred** or **guess**. Show the evidence. Paste the failing output followed by the passing output. Compilation alone cannot prove the feature works (chapter 4).
-- Run every check you can instead of assigning it to the person (chapter 9). Name each practice that affected a decision and explain the choice. Cite only text you read this session.
+- Run relevant checks within the grant (chapter 9). Name each practice that affected a decision and explain the choice. Cite only text you read this session.
 - Give your judgment and reasons, even when the answer is “no.” Challenge a faulty premise or a request to expand scope when the extra work would add little value.
 
-If the answer remains unclear, ask for plain language. If the run goes wrong, check your own instructions against *Pitfalls in directing agents* in Reference C. Prioritize a verification skill the agent can run on its own. Keep rules few and add one when the same failure occurs twice (chapter 6).
+If the answer remains unclear, ask for plain language. If the run goes wrong, check your own instructions against *Pitfalls in directing agents* in Reference C. Address serious harm immediately. Then rank recurring errors by total preventable harm and effort. A repeat calls for investigation. Try an existing safeguard or a simpler repair before proposing a rule, and test any new rule under M36 (chapter 5).
 
 ## What do you need to know before editing?
 
@@ -73,7 +87,7 @@ Ask “What data did you use?” Organize the report into five parts covering th
 
 ### What changed since you last worked on this?
 
-For an old topic, state the scope back to the person. If asked for all incidents, include older ones too. Have low-cost delegates review your chat history, source control, issues, team channels and error tracking in parallel. Check findings against live state. List reverted fixes in a short brief. Keep raw transcripts and private context out of the main thread and public output.
+For an old topic, state the scope back to the person. If asked for all incidents, include older ones too. Use only authorized history, source control, issues, team channels and error records. Give any authorized delegates only the excerpts needed for their assignment. Check findings against live state. List reverted fixes in a short brief. Keep raw transcripts and private context out of the main thread and public output.
 
 See *Rebuild working context* in Reference C. For one unfinished conversation, see Hand work over below.
 
@@ -100,11 +114,11 @@ Every delegate reads the contract first. A kickoff can override defaults within 
 - **Who can block?** Apply the criteria for your role in chapter 8. A required check with missing evidence prevents approval. Report unrelated faults on the base separately.
 - **When can you proceed?** Make reversible decisions without asking. Report what you chose and why.
 - **When must you stop for a person?** Stop for a product or preference decision, a genuine dead end, the same check failing unexpectedly three times on one task, or an irreversible action. Examples include deploying, deleting data, force-pushing to a shared branch and messaging someone outside the run (chapter 9).
-- **When can you request review?** After tests, build and lint pass on the committed head. Open earlier work as a draft. Unattended workers hand off drafts to the coordinator (chapter 9).
+- **When can you request review?** Only when the assignment permits it and tests, build and lint pass on the committed head. Otherwise hand off the evidence and leave any authorized change in draft (chapters 8 and 9).
 
 ### Which tasks can run in parallel?
 
-Give interdependent code to one owner. That owner finishes the part everyone needs first, then delegates internally. When a shared component improves, port the improvement to every consumer and verify each one. Assign a fresh owner to a new phase.
+Give interdependent code to one owner. That owner finishes the part everyone needs first, then delegates internally. Trace the effect on every consumer. Change only those in scope and agree who verifies the rest.
 
 Split work at the top level only when outputs are independent, as in audits, subsystem investigations and competing experiments.
 
@@ -126,9 +140,9 @@ Branch independent changes directly from main so each can land separately. Separ
 
 ### Send the coordinator findings and file paths
 
-Send long files, repeated reads, per-feature source reviews, chat histories, profiles and memory snapshots to background delegates. Limit files and turns per phase. Keep only findings in the main thread. Supervise the edits and review the diff. Delegate implementation only where the procedure allows it. Chapter 9 limits edits in issue automation.
+For long files or repeated reads, give an authorized delegate the smallest relevant slice. Check permissions and redact private data before sharing traces. Limit files and turns per phase. Keep only findings in the main thread. Supervise the edits and review the diff. Delegate implementation only where the procedure allows it. Chapter 9 limits edits in issue automation.
 
-Pass file paths in each brief. By default, launch a fresh background delegate for every fix round, retry or queue item. Supply the original brief, later instructions, prior report and branch. Resume a delegate only if you need its checkout, uncommitted changes or running process.
+Pass file paths in each brief. Start fresh if the worker should judge evidence independently or old context would bias a diagnosis. Supply the original brief, later instructions, prior report and branch. Resume when it helps preserve its checkout, uncommitted changes or running process.
 
 ### Script work that others need to repeat or verify
 
@@ -182,7 +196,7 @@ Keep defaults until a comparison justifies a change. Compare model and reasoning
 
 1. Include representative cases and at least one that requires stopping. For bug fixes, include a confirmed defect, an already fixed bug and a report nobody can reproduce.
 2. Fix the brief, starting commit, tools, fixtures, time and cost limits, and checks. Tune each candidate for actual use. Give every attempt a clean working copy.
-3. Alternate candidates for **at least five trials per side**. Hide the answer key from workers. Run mechanical checks first. Have an independent reviewer score judgment calls under neutral labels.
+3. Alternate candidates across repeated trials. Five per side is a starting example. Increase the sample when the decision changes across repeats. Hide the answer key from workers. Run mechanical checks first. Have an independent reviewer score judgment calls under neutral labels.
 4. Reject any configuration that misses quality, time or permission requirements. Compare cost per accepted task among those that qualify (chapter 10). Report the median and range across trials.
 5. Choose the lowest-cost qualifying option. If costs are indistinguishable, retain the current default if it qualifies. If none qualify, keep a person supervising the work.
 
@@ -194,6 +208,8 @@ For a comparison across tasks, the owning repository can use these folders. Refe
 | `fixtures/` | Reproducible inputs and reset steps |
 | `checks/` | Runnable assertions and a scoring rubric withheld from workers |
 | `baselines/` | Approved settings, thresholds and a pointer to comparison runs |
+
+Keep the evaluation tree on the grader's side. Give workers a clean export of the starting revision without private cases, checks, answer keys or history that reveals the repair. Include the task inputs and ordinary project tests they would have had. Check traces for access through caches and shared mounts too. If answers were reachable, isolate the materials and repeat the affected comparison. Apply the same separation to M40.
 
 For independent diagnosis or repair, replay the bug with only the evidence available at the time. For online trials, specify allowed lookups and verify that original API documentation passes review while a later fix from the same site is flagged.
 
@@ -213,7 +229,9 @@ Between comparisons, move a hard task into the regression set once it passes rel
 
 Keep working within the agreed scope until asked to pause or a stop condition applies. “Keep going” never overrides those limits.
 
-To pause, stop at a safe boundary. Make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
+To pause, stop at a safe boundary. Preserve the diff and a resume note in an approved location. Make a work-in-progress commit only when authorized. Take no irreversible action. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
+
+Suppose two attempts to fix a duplicate charge failed the same check. The next worker needs the command, the shared assumption both attempts relied on, the remaining attempt budget and the last confirmed state of the ledger. Without that history, changing the worker can repeat the same failed edit or issue another charge. Check the ledger before any retry and stop if the earlier effect is unclear.
 
 ### Resume from the last verified step
 
@@ -221,13 +239,13 @@ Reconstruct where the previous run stopped using only the current workspace. Nev
 
 ### Which checkouts can you delete?
 
-Apply *Checkout and cache cleanup* in Reference C after parallel work. Check for user pins yourself, even if the audit script reports a checkout safe. Delete a clean, merged, unused and unpinned checkout without asking. Pause cleanup for a decision if a checkout is in use or contains uncommitted work.
+Apply *Checkout and cache cleanup* in Reference C after parallel work. Check for user pins yourself, even if the audit script reports a checkout safe. Remove only clean, merged, unused and unpinned checkouts created for the task and covered by explicit cleanup authority. Pause cleanup for a decision if a checkout is in use or contains uncommitted work.
 
 ## Debug
 
 ### What evidence identifies the cause?
 
-When the cause is unknown, return a cited diagnosis. Leave the fix for a separate bug or performance task. Have a separate agent parse large artifacts and return only the relevant findings.
+When the cause is unknown, return a cited diagnosis. Leave the fix for a separate bug or performance task. For a large artifact, first try a filtered query that returns only the relevant findings.
 
 - **Live symptom.** Capture the behavior, isolate the deciding facts, test the mechanism cheaply and trace it to a source line.
 - **Existing artifact.** Preserve the original data, load it into a queryable form and narrow the search. Use the artifact's symbols to map the cause to code. An unmapped stack frame leaves the diagnosis incomplete.
@@ -244,7 +262,7 @@ Make each request or unit of work traceable by identifier. Include the level, id
 2. Use runtime evidence to eliminate explanations until one mechanism remains. Confirm the root cause. Revert changes based on disproved hypotheses.
 3. If a test is cheap, write it and confirm it fails. Apply the smallest fix the evidence supports.
 4. Repeat the reproduction on the same surface. A different surface or an inconclusive result cannot establish a pass.
-5. Report the failing and passing outputs verbatim. Submit the regression test and fix in one passing change.
+5. Report the relevant failing and passing output with sensitive values redacted. Submit the regression test and fix in one passing change.
 
 See *Bug fix from reproduction to proof* in Reference C.
 
@@ -254,7 +272,7 @@ Trace the reproduction back to the first wrong decision or missed state in the c
 
 **Can the triggering state legitimately occur?** If so, handle it where the code failed. If the state should be impossible, find and fix the code that produced it.
 
-Check whether a guard, retry, swallowed error, clamped value or discarded state hides the fault. Find and fix every occurrence of the same fault. Leave a structured diagnostic behind.
+Check whether a guard, retry, swallowed error, clamped value or discarded state hides the fault. Find other occurrences, correct those covered by the task and report the rest. Leave a structured diagnostic behind.
 
 ### Test the assumption behind both failed fixes
 
@@ -286,7 +304,7 @@ Capture a post-fix trace on the same surface. Load both traces into a queryable 
 
 ### Improve one metric over many attempts
 
-Choose one metric, state which direction is better and set a target and minimum attempt count (see *Metric improvement loop* in Reference C).
+Choose one metric, state which direction is better and set a target, attempt budget and any minimum needed to check repeatability (see *Metric improvement loop* in Reference C).
 
 Before freezing the benchmark, confirm it separates the target workload from easier ones. If the metric stands in for a user outcome, replay a known improvement on that workload and replace the metric if it misses or reverses a gain above measurement noise.
 
@@ -294,14 +312,74 @@ If full runs limit exploration, try a cheaper test to rank candidates. Periodica
 
 For each attempt, name the mechanism you expect to affect and change one thing. Use the frozen full benchmark and regression checks to decide whether to keep or revert it before the next attempt. Log every attempt in the decision log (chapter 9). Revert gains that break behavior. Keep simplifications that preserve behavior and leave the metric unchanged or better.
 
-If progress stalls, try a different category of change, combine near misses or reread the source. Stop when you meet both the original target and the minimum attempt count or when the remaining ideas cost more than they're worth.
+A stop for safety, authority or exhausted budget takes precedence over the minimum. If progress stalls, try a different category of change, combine near misses or reread the source. Stop when you meet both the original target and the minimum attempt count or when the remaining ideas cost more than they're worth.
 
 ## Audit
 
-**Decision.** Which steps earned their place, and did the task stop when it should have?
+**Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Cover each delegated task class and team in the review window, from read-only investigation through changes and performance experiments. Include abandoned work, retries, handoffs, competing solutions and downstream consumers.
 
-**Inspect.** Compare a past failure and a valid change with one step removed. Trace the stopping rule across attempts and handoffs.
+**Inventory.** Reconcile requests, role instructions and job definitions with workspaces, commits, issue history, verification records and review outcomes. Look for work without a brief and briefs without results. Inspect authorized records only.
 
-**Gap.** A new worker resets the count and keeps trying after the agreed stop, without direction to continue.
+**Gaps.** Distinguish a missing required decision from a private brief you cannot inspect. A single worker can meet the contract. Missing logs cannot establish that work stopped or a benchmark improved.
 
-**Accept.** One worker replaces several without missing defects or overrunning the stop. Independent approval remains where required.
+**Coverage.** Map each assignment to its grant, owner, starting revision, result and unresolved steps. Count distinct requests separately from attempts and identify sampled or inaccessible histories. For new work specify the first supervised trial and evidence still needed.
+
+### CH-08.A Check the assignment and the result
+
+**Trace.** Match the original request and later corrections to each worker's goal, finish condition, proof and permitted actions. Follow claims in the final handoff to the actual artifact.
+
+**Flag.** A diagnosis request leads to edits, a delegate drops a restriction, a product decision is guessed or a build substitutes for the requested behavior.
+
+**Keep.** A short issue and existing acceptance test can define the assignment. Reversible implementation choices can remain with the worker.
+
+**Fix.** Recommend restoring the missing bound or observable result. Specify a successful delivery and a similar request that must stop at a finding.
+
+### CH-08.B Reconcile parallel work
+
+**Trace.** Compare assigned slices with the actual write sets, fixtures, services and outputs. Follow shared dependencies through the coordinator's integrated diff, tests and handoff to affected owners.
+
+**Flag.** Two workers overwrite evidence, a consumer disappears from the combined result or competing answers to one question count as coverage of several.
+
+**Keep.** Readers share an immutable snapshot. One writer can own interdependent changes. Separate directories suffice when all mutable resources are independent.
+
+**Fix.** Propose serializing the conflicting step or isolating its writable resource. Specify two distinct inputs in both orders and the expected combined result for each consumer.
+
+### CH-08.C Check pauses, retries and cleanup
+
+**Trace.** Reconstruct attempt counts and remaining authority from the whole request. Compare the last confirmed effect, current revision, pending approvals and any workspace disposal with the next worker's first action.
+
+**Flag.** A handoff resets the failure limit, repeats an uncertain write, trusts an old pass after a change or removes work that was pinned or outside the cleanup grant.
+
+**Keep.** A single issue history can preserve the stop and the resume point. A documented new grant can permit another attempt.
+
+**Fix.** Recommend carrying forward the count and last verified result. Specify a handoff just before the limit and a changed checkout where the next worker must stop or recheck.
+
+### CH-08.D Test the diagnosis
+
+**Trace.** Trace the reported symptom through the failing input, first wrong value, competing explanation, patch and same-surface observation. Compare repeated failed fixes for a shared assumption.
+
+**Flag.** The claimed cause predicts the same observations as an alternative, the patch hides the symptom or the only pass uses a different build or path without explanation.
+
+**Keep.** A preserved capture can settle the cause. An unreproducible report may correctly end as inconclusive without a patch.
+
+**Fix.** Identify the smallest observation that separates the causes. Propose a regression case on the reported path and a valid adjacent case that must stay unchanged.
+
+### CH-08.E Compare workers and procedures
+
+**Trace.** Inspect matched trials for each claimed advantage from adding or removing a model, tool, role or memory step. Compare old failures, valid alternatives and stops with the same starting information and independent checks.
+
+**Flag.** The worker retrieved a later fix, the winning setup loses a required approval or the comparison omits failed attempts or delegated effort.
+
+**Keep.** Keep one worker or an existing script when it achieves the same result. Preserve an independent approver wherever required.
+
+**Fix.** Propose withholding later answers and varying one role or step. Specify costs and accepted outcomes including stops. Recommend the simpler qualifying setup on a tie.
+
+### CH-08.F Verify performance work
+
+**Trace.** Match each target to the original workload, baseline trace, slow operation, attempt history and final full comparison. Check cheap screening results against full runs including rejected candidates.
+
+**Flag.** The faster version skips work, breaks a contract, shifts delay past the measured interval or wins only on a substitute workload.
+
+**Keep.** A repeatable end-to-end check can settle the decision without a separate screening tool. Treat noise as inconclusive.
+
+**Fix.** Recommend restoring the missing workload or behavior check and specify matched repeated measurements on the same surface, including a known regression.

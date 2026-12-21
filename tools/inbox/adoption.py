@@ -28,9 +28,18 @@ def locations():
         raw = path.read_bytes()
         revision = sha256(raw).hexdigest()
         text = raw.decode("utf8")
-        if path.parent != handbook.BOOK or chapter != "11":
-            chapter = handbook.audit_key(path, text)
         lines = text.splitlines()
+        if path.parent != handbook.BOOK or chapter != "11":
+            for owner, title, fields in handbook.audit_sections(path, text):
+                if not title:
+                    chapter = owner
+                for field, (i, value) in fields.items():
+                    key = f"{owner}:{field}"
+                    if key in spots:
+                        raise ValueError(f"Duplicate audit target {key}")
+                    spots[key] = Spot(path, i, value, title or "Audit", revision, f"**{field.title()}.** ")
+            # Never offer an audit paragraph or procedure heading as ordinary prose.
+            lines = lines[:lines.index("## Audit")]
         section = path.stem
         mechanism = None
         fenced = False
@@ -44,12 +53,6 @@ def locations():
                 match = re.match(r"### M(\d+)\. ", line)
                 mechanism = "ENG-M" + match[1] if match else None
                 continue
-            if section == "Audit" and chapter != "11":
-                for field in handbook.AUDIT_FIELDS:
-                    prefix = f"**{field.title()}.** "
-                    if line.startswith(prefix):
-                        spots[f"{chapter}:{field}"] = Spot(path, i, line[len(prefix):], section, revision, prefix)
-                continue
             if chapter == "11":
                 if not mechanism or not line.startswith("**Proof.**"):
                     continue
@@ -60,10 +63,14 @@ def locations():
                 key = f"{chapter}:{i+1}"
             # The generated reference, image, caption and table travel with the lead.
             last = None
-            if i + 2 < len(lines) and re.fullmatch(r"\*See \[.+\]\(figures/intake-[0-9a-f]{16}\.svg\)\*", lines[i+2]):
-                last = i + 8  # Table header after three blank-separated lines.
+            lead = lines[i+2] if i + 2 < len(lines) else ""
+            if re.fullmatch(r"\*See \[.+\]\(figures/intake-[0-9a-f]{16}\.svg\)\*", lead):
+                last = i + 8  # Table header after the reference, image and caption.
+            elif lead.startswith("!["):
+                last = i + 6  # Authored figures can omit the generated reference.
+            if last is not None:
                 if last >= len(lines) or not lines[last].startswith("|"):
-                    raise ValueError("Missing intake figure table")
+                    raise ValueError("Missing figure table")
                 while last + 1 < len(lines) and lines[last+1].startswith("|"):
                     last += 1
             spots[key] = Spot(path, i, line, section, revision, figure_end=last)
@@ -83,6 +90,8 @@ def validate(spot, edit):
                 or spot.prefix or edit["target"].startswith("ENG-M")):
             raise ValueError("Only standalone chapter prose can be retired")
         return
+    if spot.prefix and kind == "new":
+        raise ValueError("A new decision cannot replace an existing audit field")
     if change == spot.current:
         raise ValueError("Paragraph already present")
     if operation == "after" and (spot.prefix or kind != "new"):
@@ -94,6 +103,7 @@ def validate(spot, edit):
     parts = change.split("\n\n") if isinstance(change, str) else []
     if (not parts or len(parts) > limit or len(change) > 1000
             or any(not p or not p[0].isalpha() or not p.isprintable() for p in parts)
+            or (spot.prefix and "**" in change)
             or re.search(r"[<>\[\]|;]|```|://", change)):
         raise ValueError(f"Expected up to {limit} plain paragraphs separated by blank lines")
 

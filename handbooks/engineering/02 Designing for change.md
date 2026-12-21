@@ -4,20 +4,22 @@
 
 [Contents](00%20Start%20here.md) · [CH-02](#audit) · [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) →
 
-Business rules and shared tools change for different reasons. If the free delivery threshold changes, the team should edit one feature. If a serialization library changes, it should be possible to replace the library in its registered module without editing every business rule.
+If checkout and a weekly email disagree about free delivery, an agent asked to repair checkout can make every local test pass and leave the email wrong. A maintainer needs to find who decides eligibility and how every caller reaches that decision. When several agents work at once, they also need to know which files and stored values they can change independently.
 
-An agent adding a screen should be able to copy the nearest feature’s layout, add files in one folder and pass the build without editing a shared list. Make the folder tree show where code belongs and the build reject misplaced dependencies.
+A **feature** is a capability someone uses, such as checking eligibility for free delivery. A **module** owns a decision behind a public interface. A **zone** groups code with the same execution constraints, such as the browser or a server. One feature can span several zones. Keep a home for its work in each and decide which one has authority to make the business decision.
+
+Start with one user action. Trace its entry point through calls and messages to the resulting state. Then work back from that state to every writer and reader. Use the same exercise on the first planned action of a new project. The design below is a concrete way to make those paths visible. Keep equivalent boundaries and naming conventions that already work.
 
 ## Which checks should run first?
 
 Write one boundary map listing execution zones, their folders, the layers in each zone and the references each layer allows (M14, M5). Check for references between zones first.
 
-- **New codebase.** Create the map, `platform/` and the feature scaffold before the first feature. Enforce the [day-one checks](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines.
+- **New codebase.** Map the first feature and its permitted dependencies. Start applicable [day-one checks](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) with empty baselines. Add a platform layer when shared infrastructure needs a home. A single process can start with one zone.
 - **Existing codebase.** Build the dependency graph. Run each check in observe mode first. When switching it to enforce mode, record existing violations as its baseline and fail only on new ones (M31, chapter 5).
 
-Next, enforce one folder per feature (M11) and one entry point per module (M1). Register durable values and their owners, beginning with values involved in past incidents (M16). Parse outside data into domain types (M9). Register the first API agents misused twice and name its replacement (M20).
+Next, enforce one folder per feature (M11) and one entry point per module (M1). Register durable values and their owners, beginning with values involved in past incidents (M16). Parse outside data into domain types (M9). Investigate repeated API misuse. If a simpler interface still leaves the unsafe call available, test the restriction and its replacement before registering it (M20, M36).
 
-Use build rules or language visibility controls wherever possible. Otherwise run a lint or graph check on every change. Reference A gives build specifications for M1 through M22. Use the terms below consistently in skills, rules and messages. Reference B has the full glossary and repository tree.
+Use [L1 structure](01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most) such as build targets or language visibility controls wherever possible. Where the language still permits a forbidden reference, require an L3 lint or graph check on every route to merge. Reference A gives build specifications for M1 through M22. Use the terms below consistently in skills, rules and messages. Reference B has the full glossary and repository tree.
 
 ## Which modules may depend on each other?
 
@@ -30,6 +32,20 @@ Zones communicate through one contract file per pair in a shared declarations fo
 - If two zones need the same pure helper, such as a validator, an owner may approve one shared folder of pure code. It must pass M8.
 - If the language requires a type and its constructor to live together, keep a domain folder inside each zone (M9).
 
+### Where cross-zone contracts belong
+
+A browser requests an export, the server checks permission and a worker builds the file. The server owns the decision to admit an export. A disabled button helps the user, but a caller can send the same request without the button. Test denial at the server and check that no job appears.
+
+| Exchange | Share | Keep local |
+| --- | --- | --- |
+| Browser to server | Request fields, response variants and export ID | Display choices in the browser, authorization and job creation on the server |
+| Server to worker | Versioned job message, completion and failure messages | Queue handling in infrastructure, file format in the worker feature |
+| Worker back to server | Result keyed by export ID | One owner on the server checks whether completion still applies before updating status |
+
+Keep transport and generic codecs in the platform. Put the message declarations where each party can use them without importing the other’s implementation. When a declaration changes, test a new writer against every reader version still in service. A package-local rename should leave all three builds and the messages unchanged.
+
+Resolve aliases, generated imports and re-exports before deciding which zone a reference reaches. A direct type import violates the separation above even if the compiler erases it. A claim about a slow screen needs a runtime observation of work on that screen.
+
 ### Reject cycles and unlisted references
 
 A **layer** ranks code within a zone and determines which dependencies it may use. Fail the build on any module cycle or reference the boundary map omits. Where the build supports dependencies between units, declare the same edges there.
@@ -41,14 +57,17 @@ Use this map as a default.
 | Generated root | Features, adapters, the platform |
 | Features | Platform modules, ports, shared declarations |
 | Adapters | Ports, platform modules, shared declarations |
+| Ports | Shared declarations |
 | Platform | Only itself |
 | Shared declarations | Nothing |
 
-Move shared infrastructure down a layer. Keep business policy with its feature. For an in-process callback, have the higher layer register a typed contribution at startup. The lower layer never imports the higher one. Use a port for a remote dependency (M7).
+A mail port can use a shared message ID in its signature. Importing the mail feature into that port would reverse the dependency. Keep the implementation in an adapter.
+
+Move shared infrastructure down a layer. Keep business policy with its feature. For an in-process callback, have the higher layer register a typed contribution at startup. The lower layer never imports the higher one. For a remote dependency, define a small interface that you can supply with a network client or a test implementation. This is a [port](#which-dependencies-need-a-port) (M7).
 
 ### Build the platform without the application
 
-The application consists of features. The **platform** in `platform/` supports every feature. Remove the application from the platform build and run the platform tests against a fixture application. Both must pass. Platform code may learn about features only through values the generated root supplies at startup. Keep every feature name out of platform code.
+The application consists of features. The **platform** in `platform/` is reusable code beneath those features. It need not run agents or host jobs. Remove the application from the platform build and run the platform tests against a fixture application. Both must pass. Platform code may learn about features only through values the generated root supplies at startup. Keep every feature name out of platform code.
 
 *Reference A* — M14. Execution zones in top-level folders · M5. Boundary map with direction and cycle check · M6. Platform never references the application
 
@@ -56,7 +75,7 @@ The application consists of features. The **platform** in `platform/` supports e
 
 A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Both teams have passing tests. Trace both paths at 99, 100 and 101 points before changing anything. Confirm the intended threshold with the owner and verify both paths after the fix.
 
-**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Within one zone, checkout and email can both call that package. Neither caller owns the eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
+**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Within one zone, checkout and email can both call that package through approved edges (M13). Across zones, have the owner return the decision through a contract. Neither caller owns the eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
 
 A loose collection of files across layers is a layout gap even when today’s output is correct. For each feature, name its owning folder or report that it has none.
 
@@ -64,7 +83,7 @@ Move one feature at a time and prove each old entry point still works. Apply the
 
 ### Create the whole folder with one command
 
-Use **Feature folder layout** in Reference C as the scaffold template. The command must produce a folder that passes every check before anyone edits it. Include a manifest, entry point, surface lock, interface test and reserved files for any contributions.
+Use [Feature folder layout](13%20Reference%20C%20-%20Procedures%20and%20checklists.md#feature-folder-layout) in Reference C as the scaffold template. The command must produce a folder that passes every check before anyone edits it. Include a manifest, entry point, surface lock, interface test and reserved files for any contributions.
 
 Reject a missing required file or an unknown child. Also reject loose source files in the features folder, nested features and ownerless folders such as `utils`, `helpers`, `common`, `misc` or `lib`.
 
@@ -74,9 +93,11 @@ A second caller does not change who owns the rule. Approve cross-feature depende
 
 Give each kind of contribution (command, screen, scheduled job, settings section or event) one reserved file name and one typed platform contract. The generator discovers every contribution by name and builds the root. Put any global order key, such as menu position, in the reserved file.
 
-Never edit the generated root by hand or maintain a separate list of features. Only human owners edit shared roots such as global settings. Leave them untouched during feature work.
+Trace a new command through discovery to the built product. Give two contributions the same command name in an isolated fixture. The build should reject the collision and report both sources. Under M12, never edit the generated root by hand or maintain a separate list of features. Only human owners edit shared roots such as global settings. Leave them untouched during feature work.
 
-**Stop if no reserved file fits.** A new kind of contribution requires a platform change and its own design record.
+In a project with an explicit registry, check that simultaneous additions survive integration and that missing or duplicate entries fail. Retain a reliable registry if generation would solve no observed problem.
+
+**Stop if no reserved file fits under M12.** A new kind of contribution requires a platform change and its own design record.
 
 ### Can one feature call another?
 
@@ -111,9 +132,9 @@ Keep decisions in pure functions under `core/`. They cannot read the clock, draw
 
 Imagine deleting a wrapper. Keep it if callers would repeat its logic, and delete the pass-through if they can call the target directly (M3). Check one-caller wrappers, single-implementation adapters and forwarding methods.
 
-A wrapper supplying a default argument changes the parameters and earns its place. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 5).
+Keep a wrapper that supplies a safe default callers would otherwise have to choose. A different spelling of the same call rarely helps. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 5).
 
-Can a new reader trace a value to its source and identify what can change it in under 30 seconds? If they cannot, cut forwarding calls and narrow the scope of state.
+Can a new reader trace a value to its source and identify what can change it without opening every caller? If they cannot, cut forwarding calls and narrow the scope of state.
 
 Prefer a return value over mutation, then a local over a field, a field over module state and module state over a global. Derive values from their source and state each invariant once at the boundary.
 
@@ -150,7 +171,7 @@ Chapter 4 covers keeping adapters in agreement and limiting test doubles to decl
 
 ### When should an agent audit seams?
 
-Schedule regular audits. Also run one before a large feature and when a boundary baseline stops shrinking for four weeks (suggested interval). Have the agent rank fake, missing, leaky or misplaced seams and support each finding with a path, graph edge or command output. The agent changes nothing. A human chooses which findings to act on.
+Inspect seams before a large feature or when a boundary baseline stops shrinking. Schedule another pass only if changes warrant it. Have the agent rank fake, missing, leaky or misplaced seams and support each finding with a path, graph edge or command output. The agent changes nothing. A human chooses which findings to act on.
 
 *Reference A* — M7. Two-adapter rule for ports · M10. Seam and boundary audit
 
@@ -175,14 +196,16 @@ Retry the same request after a crash at each step. Check that it takes effect on
 
 1. Read the actual state, compare it with the goal and apply only the difference.
 2. Make stale locks, temporary files, partial records and abandoned job claims recognizable on the next run.
-3. Write files to a temporary path and rename them into place so readers see either the old value or the new one.
+3. For a single file on a system that supports atomic replacement, write to a temporary path on the same filesystem and replace the old file. This protects readers from partial data. Two writers can still lose an update.
 4. If leftovers affect the result, add a step that reconciles them with the goal.
+
+An order attempt needs an identity that survives the first send. Save it before charging. If the response disappears, use the provider’s existing duplicate protection for that identity or reconcile with its records. If neither can establish the outcome, stop for a person. A lock on the local file cannot tell you whether the provider charged the customer. A fresh purchase gets a fresh identity even when the amount and customer match.
 
 ### Where should repeated facts and code live?
 
 **Repeated facts (M18).** Generate every file that repeats a fact from its single source. Name the source in a header line. Edit only the source, regenerate and fail the build on drift. Fix timestamps or unstable ordering in the generator. Never exempt the file.
 
-**Repeated code (M19).** Move a block into its owner and call it from both modules. If it has no owner, choose a feature for business logic or a named platform module for infrastructure. Migrate all copies in the same change through approved dependencies. For boilerplate, test setup and data tables, share the structure where individual lines naturally repeat.
+**Repeated code (M19).** Ask whether a change to one copy requires the same change to the other. Similar text in unrelated policies can diverge legitimately. For the same rule, move the block into its owner and call it from both modules. If it has no owner, choose a feature for business logic or a named platform module for infrastructure. Migrate all copies in the same change through approved dependencies. For boilerplate, test setup and data tables, share the structure where individual lines naturally repeat.
 
 *Reference A* — M16. One writer per durable value · M18. Generated artifacts with drift check · M19. Duplicate-block ratchet
 
@@ -221,7 +244,7 @@ Inside the boundary, trust the model and skip repeat validation. Never assert a 
 
 ### Use types to rule out invalid states
 
-Give user IDs and order IDs distinct types even if both use the same primitive. The compiler should reject a user ID passed as an order ID. Leave collections without domain meaning unwrapped. Hot paths and tiny scripts may qualify for exceptions.
+At L2, give user IDs and order IDs distinct types even if both use the same primitive. The compiler should reject a user ID passed as an order ID. Leave collections without domain meaning unwrapped. Hot paths and tiny scripts may qualify for exceptions.
 
 Represent alternatives as explicit variants, giving each only the fields valid for that case. Handle every variant and ban catch-all branches over state types so a missing case fails the build.
 
@@ -239,16 +262,98 @@ Two flags allow four combinations. If some are impossible, model the valid state
 | Ad hoc mutations | A reducer that takes state and event and returns the next state |
 | Repeated scans or lookups | An index, queue or normalized collection suited to the access pattern |
 
-Keep clear, local code simple when the data shape is unlikely to grow. Skip abstractions that add indirection without removing branches or invalid states. For genuinely independent flags, choose names outside the paired-flag lint’s list of status-like names.
+Keep clear, local code simple when the data shape is unlikely to grow. Skip abstractions that add indirection without removing branches or invalid states. For independent flags, show that all combinations are valid and correct a lint rule that rejects them.
 
 *Reference A* — M9. Parse at the boundary into domain types · M17. Closed state variants
 
+[Contents](00%20Start%20here.md) · Continue reading [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) →
+
 ## Audit
 
-**Decision.** Does each feature have one owning folder per execution zone, and do all callers use its public interface?
+**Scope.** Assess each feature in each execution zone and the shared modules or contracts it depends on. Include noninteractive and administrative entry points, generated code, state and external dependencies at the target revision.
 
-**Inspect.** List features from routes, commands, screens and jobs. Trace each to a folder, entry point and test. Check a second caller of the same rule.
+**Inventory.** Build the feature list from routes, screens, commands, jobs, exports and subscriptions. Reconcile with package and build graphs, registrations, schema changes, storage clients and actual tests. Work back from unexplained writers, packages and shipped commands to missing features.
 
-**Gap.** A feature is scattered across generic files with no owning folder, or a job repeats a rule outside that folder.
+**Gaps.** Separate a reachable violation from an unresolved dynamic reference or inaccessible consumer. Apply adopted restrictions where they govern. On a new project inspect the scaffold and first declared paths. Mark unobserved discovery and runtime behavior unverified.
 
-**Accept.** Both paths use the same delivery package. Its folder owns the decision and its tests. Renaming it would add no protection.
+**Coverage.** For each feature and zone give the entry points, owning folder or confirmed absence, callers, test and affected dependencies or state. Attach shared evidence once to all covered paths. Keep exceptions and unknown edges visible. Use [M1–M22](11%20Reference%20A%20-%20Mechanism%20catalogue.md#index) for individual proofs.
+
+### CH-02.A Find every owner and caller
+
+**Trace.** Follow each user decision to its public entry point, implementing folder and test (M11). Compare all callers, including scheduled and secondary paths, with the approved dependencies (M13).
+
+**Flag.** A feature is scattered across unrelated handlers without an owning folder, a caller bypasses the entry point or two callers disagree at a boundary.
+
+**Keep.** A dedicated package qualifies. Two screens can share one rule even in a single process. Report missing layout separately from observed wrong behavior.
+
+**Fix.** Put one decision behind its owner. For a threshold of 100, compare all callers at 99, 100 and 101 against the agreed outcome and retain the working package.
+
+### CH-02.B Check execution boundaries
+
+**Trace.** Resolve imports, aliases, re-exports, types and generated references by build target. Follow cycles and restricted operations transitively. Compare with allowed edges, execution constraints and a platform-only build (M5, M6, M14, M15).
+
+**Flag.** A feature name is required to build shared infrastructure, a restricted path reaches blocking I/O or a direct cross-zone dependency bypasses the contract.
+
+**Keep.** Independent targets and shared declarations can enforce L1 separation. A forbidden type dependency alone establishes no runtime slowdown.
+
+**Fix.** Move the shared declaration or reverse the offending edge. For a missed import, propose [the paired private and public calls](05%20Engineering%20constraints.md#does-the-check-reach-the-new-path) on the affected build. Require the contract and platform fixture to keep working.
+
+### CH-02.C Check what the product registers
+
+**Trace.** Compare source contributions with generated or explicit registrations and the built command, job or screen list. Inspect collisions, additions from parallel changes and owners of shared files (M12).
+
+**Flag.** A valid addition disappears, overwrites another or requires unauthorized changes to a shared root.
+
+**Keep.** Retain discovery by convention or an equivalent registry that detects omissions and conflicts. Distinguish a stricter adopted M12 convention.
+
+**Fix.** Check the registration boundary. Propose two distinct additions that must both appear and a duplicate name that must fail with both origins.
+
+### CH-02.D Test the public interface from a caller’s view
+
+**Trace.** Compare exports, parameters, setup, ordering, error handling and test imports with the previous interface. Follow forwarding layers and any path from pure logic to state or I/O (M1–M4, M8).
+
+**Flag.** Callers depend on internals, repeat the same hidden sequence or need a live service to evaluate a local calculation.
+
+**Keep.** Retain a wrapper that owns defaults, validation or a public contract. Size and caller counts alone cannot settle whether it helps.
+
+**Fix.** Hide one private dependency or move a repeated obligation inside. Verify the public example and behavior still work and a new private import fails.
+
+### CH-02.E Locate external dependencies and workarounds
+
+**Trace.** Resolve package and API references to actual providers, adapters and callers. Inspect production and test wiring, shared contract results and the failure behind each restricted retry or wait (M7, M10, M20–M22).
+
+**Flag.** Callers bypass an approved provider, an unused adapter creates a fictitious choice or a timing workaround masks an unobserved failure.
+
+**Keep.** A local computation needs no port. A contract-tested substitute can count as a second adapter. Keep a bounded retry that handles a known transient error.
+
+**Fix.** Route the offending use through the working owner or remove a redundant layer. Verify success, a delayed response and visible final failure at the caller.
+
+### CH-02.F Follow state across overlapping attempts
+
+**Trace.** Work back from each table, key, file, cache and long-lived object to all writers, including repair scripts. Inspect ownership, concurrent writes, crash recovery and destination receipts (M16).
+
+**Flag.** A second writer bypasses the decision, one worker loses another’s update or a retry can repeat a settled effect.
+
+**Keep.** Retain disjoint state or enforced serialization for a shared invariant. Two deliberate orders with identical contents can require two effects.
+
+**Fix.** Isolate independent writes or persist the identity of one attempt. Check interruption after dispatch, retry of that attempt and a distinct equal request against the resulting records.
+
+### CH-02.G Check inputs and legal transitions
+
+**Trace.** Follow external fields from files, arguments, rows and messages through validation, typed construction and every transition. Inspect unchecked casts and fallback branches (M9, M17).
+
+**Flag.** An unchecked input can create a forbidden state or a new variant silently takes a default action.
+
+**Keep.** Retain independent flags when every combination is meaningful. An exhaustive state and event table can test transitions where L2 types cannot.
+
+**Fix.** Validate at the first boundary or make the invalid combination unrepresentable. Verify rejection of malformed data and correct handling of each valid variant.
+
+### CH-02.H Identify facts that must change together
+
+**Trace.** Compare repeated constants, templates, generated outputs and similar blocks with their sources and change histories. Inspect regeneration inputs and drift checks (M18, M19).
+
+**Flag.** A policy fix must be copied by hand, a stale generated value ships or the same workaround spreads between modules.
+
+**Keep.** Retain independent rules with coincidentally equal values and stable boilerplate that carries no common decision.
+
+**Fix.** Move the shared fact to its owner. Vary it once and confirm every dependent result changes, unrelated behavior stays stable and manual divergence is detected.

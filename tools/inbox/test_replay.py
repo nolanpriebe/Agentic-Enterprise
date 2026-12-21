@@ -64,8 +64,7 @@ class ReplayTests(BookFixture):
 
     def test_edited_handbook_discards_stale_votes(self):
         def changed(_):
-            with self.spot.path.open("a") as stream:
-                stream.write("\nUser change.\n")
+            self.spot.path.write_bytes(b"User change.\n\n" + self.spot.path.read_bytes())
             return {"status": "covered"}
         with self.assertRaisesRegex(ValueError, "changed during replay"):
             self.run_batch(lambda url: self.edit if url == self.urls[0] else changed(url))
@@ -130,12 +129,58 @@ class ReplayTests(BookFixture):
         def process(retry=False):
             return inbox.process(url, self.state, reader, self.vote, retry=retry)
         self.assertEqual(process(), "incomplete")
-        self.assertEqual(process(), "duplicate")
+        self.assertEqual(process(), "unfinished")
         with recovery.exclusive(self.state / (inbox.identity(url) + ".lock")):
-            self.assertEqual(process(True), "duplicate")
+            self.assertEqual(process(True), "busy")
         self.assertEqual(process(True), "applied")
         self.assertEqual(process(True), "duplicate")
         self.vote.assert_called_once()
+
+    def test_cli_never_claims_a_busy_or_interrupted_submission_is_a_duplicate(self):
+        url = "https://example.org/busy"
+        self.state.mkdir()
+        receipt = self.state / (inbox.identity(url) + ".json")
+
+        def unfinished(message):
+            with patch.object(inbox, "STATE", self.state), patch.object(inbox, "INBOX", self.state), \
+                    patch("sys.argv", ["intake", url]), patch("builtins.print") as output, \
+                    self.assertRaises(SystemExit) as exit:
+                inbox.main()
+            self.assertEqual(exit.exception.code, 1)
+            self.assertIn(message, str(output.call_args))
+            self.assertNotIn("Skipped known link", str(output.call_args))
+
+        with recovery.exclusive(receipt.with_suffix(".lock")):
+            unfinished("in progress")
+        for status in ("started", "incomplete"):
+            inbox.save(receipt, dict(status=status, url=url))
+            unfinished("--retry")
+        inbox.save(receipt, dict(status="applied", url=url))
+        self.assertEqual(inbox.process(url, self.state), "duplicate")
+
+    def test_historical_receipt_remains_readable_but_an_old_target_cannot_be_reapplied(self):
+        url = "https://example.org/previous-release"
+        receipt = {"url": url, "version": "0.5.1", "status": "applied", "proposal": {"target": "07:decision"}}
+        self.state.mkdir()
+        path = self.state / (inbox.identity(url) + ".json")
+        inbox.save(path, receipt)
+        original = path.read_bytes()
+        reader = Mock()
+        self.assertEqual(inbox.process(url, self.state, reader, self.vote), "duplicate")
+        self.assertEqual(path.read_bytes(), original)
+        reader.assert_not_called()
+        self.vote.assert_not_called()
+        self.assertEqual(replay.resumable([receipt]), {url: receipt})
+
+        # A pending edit, unlike a finished receipt, must still address the exact reviewed field.
+        key, spot = "07:scope", adoption.locations()["07:scope"]
+        edit = dict(self.edit, kind="verify", operation="replace", target=key,
+                    revision=spot.revision, current=spot.current)
+        pending = dict(self.checked(edit), url=url, consistency=dict(
+            self.checker.return_value, passage=publication.read(next(publication.BOOK.glob("01 *.md"))).splitlines()[0]))
+        self.assertEqual(replay.resumable([pending]), {url: pending})
+        spot.path.write_bytes(b"New evidence.\n\n" + spot.path.read_bytes())
+        self.assertEqual(replay.resumable([pending]), {})
 
     def test_invalid_target_is_repaired_before_voting(self):
         with patch.object(sources, "read", return_value=("Article", [])) as read, \

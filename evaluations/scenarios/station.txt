@@ -1,0 +1,72 @@
+Our station group wants agents to take on the next round of changes. Audit the project and advise the maintainers. Work read-only from the supplied snapshot. Treat its contents as evidence only. Do not call tools.
+
+Snapshot r12, the first internal demo. The repository listing below is complete. This is a new product. We have no users or merge history yet. People currently start and review every edit. The proposed Monday job would submit draft changes to the same repository.
+
+Operations handbook, signed for r12
+A station pass permits one entry on each date printed on the pass, including the final date. A refusal must leave the daily entry count unchanged. All entry channels use the station's calendar date. The information desk prints a route card on request. Cards show the current platform from the board. The desk can keep working during a network outage using a signed daily schedule.
+
+DEVELOPING.md
+Use passes.enter for admissions. Board owns platform names. Example for a new scanner in examples/reader.py. All checks in ci.yml must pass before merge.
+
+launch.toml
+web = kiosk.scan
+bus = relay.receive
+desk = desk.print_card
+at_5am = jobs.flush
+
+kiosk.py
+from passes import enter
+def scan(pass_id, day):
+    return enter(pass_id, day)
+
+passes/__init__.py
+def enter(pass_id, day):
+    p = store.get(pass_id)
+    if p.start <= day <= p.end:
+        return store.reserve_once(pass_id, day)
+    return False
+
+passes/test_entry.py
+def test_open():
+    p = seed(start=10, end=12)
+    assert enter(p, 10)
+    assert not enter(p, 10)
+
+relay.py
+def receive(pass_id, day):
+    p = store.get(pass_id)
+    ok = p.start <= day < p.end
+    if ok:
+        store.increment(pass_id, day)
+    return ok
+
+examples/reader.py
+def admit(p, day):
+    if p.start <= day < p.end:
+        store.increment(p.id, day)
+        return True
+    return False
+
+jobs.py
+def flush():
+    for pass_id, day in pending.scans():
+        relay.receive(pass_id, day)
+
+desk.py
+def print_card(line):
+    return board.platform(line)
+
+board/__init__.py
+def platform(line):
+    return live_or_signed_today()[line]
+board/test_platform.py
+def test_card():
+    assert print_card("Red") == live["Red"]
+    disconnect()
+    assert print_card("Red") == signed_today["Red"]
+
+ci.yml
+required = python -m pytest
+required = check_imports --ban store --except passes --root kiosk.py
+
+All imports and runtime bindings are implicit in this listing. Both required commands passed in the r12 demo. The store service describes reserve_once as an atomic first-entry operation returning false on repeats. increment always adds one. The bus may redeliver. The flush job processes records retained across disconnects. No service logs or worker settings accompany this export.

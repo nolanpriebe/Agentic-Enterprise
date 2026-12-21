@@ -121,11 +121,11 @@ class EditorialTests(BookFixture):
                          {self.target: "A\n\nB\n\nC\n\nD"}, {self.target: False}):
             self.editor.side_effect = lambda *args, **options: response
             self.assertEqual(inbox.review(URL, lambda _: self.edit, self.vote)["status"], "incomplete")
-        spot = adoption.locations()["02:inspect"]
-        field = dict(self.edit, target="02:inspect", operation="replace", kind="verify",
+        spot = adoption.locations()["02:inventory"]
+        field = dict(self.edit, target="02:inventory", operation="replace", kind="verify",
                      current=spot.current, revision=spot.revision)
         with self.assertRaises(ValueError):
-            editorial.rewrite(field, {"02:inspect": self.text})
+            editorial.rewrite(field, {"02:inventory": self.text})
         self.assertEqual(self.spot.path.read_bytes(), self.before)
 
     def test_writer_can_split_the_prose_while_keeping_the_approved_figure(self):

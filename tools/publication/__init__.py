@@ -1,8 +1,11 @@
 """Read and check handbooks using only the Python standard library."""
 import argparse
+from collections import deque
 import json
 from pathlib import Path
 import re
+from string import ascii_uppercase
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qsl, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -24,9 +27,9 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
-def version(book=None):
+def version(book=None, *, load=read):
     book = book or BOOK
-    value = read(book / "VERSION").strip()
+    value = load(book / "VERSION").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", value):
         raise ValueError(f"Use major.minor.patch for the {book.name} VERSION")
     return value
@@ -113,11 +116,13 @@ def bundle(slug="engineering"):
                    (p.suffix in {".md", ".png", ".svg"} or p.name == "VERSION")] + [RESEARCH] + scripts)
 
 
-AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
+# Keep the existing chapter JSON contract for consumers of earlier catalogs.
+AUDIT_FIELDS = {"scope": "decision", "inventory": "inspect", "gaps": "gap", "coverage": "accept"}
+PROCEDURE_FIELDS = ("trace", "flag", "keep", "fix")
 
 
 def chapter_audits():
-    """Read the same four fields a person sees, keyed by permanent CH suffix in reading order."""
+    """Read Engineering coverage parents by permanent CH suffix in reading order."""
     return book_audits()
 
 
@@ -130,11 +135,61 @@ def audit_key(path, text):
     return anchors[0][-2:] if prefix == "CH" else anchors[0].upper()
 
 
-def book_audits(slug="engineering"):
-    """Read the chapter checks directly from their owning handbook."""
-    book = book_path(slug)
+def audit_sections(path, text):
+    """Yield each owner, title and its exact editable fields in the closing Audit."""
+    chapter = audit_key(path, text)
+    parent = "CH-" + chapter if chapter.isdigit() else chapter
+    lines = text.splitlines()
+    if lines.count("## Audit") != 1:
+        raise ValueError(f"{path.name}: expected one Audit section")
+    start = lines.index("## Audit")
+    if any(re.match(r"### [A-Z]+-\d+\.[A-Z]\b", line) for line in lines[:start]):
+        raise ValueError(f"{path.name}: put every procedure under Audit")
+    blocks = deque()
+    for i in range(start + 1, len(lines)):
+        if not lines[i].strip():
+            continue
+        if lines[i - 1].strip():
+            raise ValueError(f"{path.name}:{i+1}: separate single-line Audit paragraphs with blank lines")
+        blocks.append((i, lines[i]))
+
+    def fields(owner, names):
+        result = {}
+        for name in names:
+            prefix = f"**{name.title()}.** "
+            if not blocks:
+                raise ValueError(f"{owner}: missing {name} field")
+            number, line = blocks.popleft()
+            value = line.removeprefix(prefix).strip()
+            if (not line.startswith(prefix) or not value
+                    or re.search(r"\*\*(Scope|Inventory|Gaps|Coverage|Trace|Flag|Keep|Fix|Decision|Inspect|Gap|Accept)\.\*\*", value)):
+                raise ValueError(f"{path.name}:{number+1}: expected one {name} field for {owner}")
+            result[name] = (number, value)
+        return result
+
+    yield chapter, "", fields(parent, AUDIT_FIELDS)
+    count = 0
+    while blocks:
+        number, line = blocks.popleft()
+        heading = re.fullmatch(r"### ([A-Z]+-\d{2}\.[A-Z]) (\S.*)", line)
+        if count >= len(ascii_uppercase):
+            raise ValueError(f"{parent}: procedure suffixes must be A through Z")
+        key = f"{parent}.{ascii_uppercase[count]}"
+        if not heading or heading[1] != key:
+            raise ValueError(f"{path.name}:{number+1}: expected ### {key} followed by a title")
+        yield key, heading[2].strip(), fields(key, PROCEDURE_FIELDS)
+        count += 1
+    if count < 2:
+        raise ValueError(f"{parent}: expected at least two procedures")
+
+
+def audits(slug="engineering"):
+    """Read coverage parents and their procedures together in reading order."""
+    return _parse_audits(slug, sorted(book_path(slug).glob("[0-9][0-9]*.md")), read)
+
+
+def _parse_audits(slug, chapters, load):
     id_prefix = PREFIXES.get(slug)
-    chapters = sorted(book.glob("[0-9][0-9]*.md"))
     # Engineering has four numbered appendices. In the other books every chapter owns a check.
     if id_prefix and len(chapters) < 2:
         raise ValueError(f"{slug}: expected Start here and at least one audit chapter")
@@ -144,46 +199,61 @@ def book_audits(slug="engineering"):
         raise ValueError(f"{slug}: expected one numbered file each from 00 to {last:02}")
     if id_prefix and chapters[0].name != "00 Start here.md":
         raise ValueError(f"{slug}: expected 00 Start here.md")
-    result = {}
+    result, tests = {}, {}
     for path in chapters[1:chapter_count + 1]:
-        text = read(path)
-        chapter = audit_key(path, text)
-        if chapter in result:
-            raise ValueError(f"{path.name}: duplicate audit ID {chapter}")
-        if text.count("\n## Audit\n") != 1:
-            raise ValueError(f"{path.name}: expected one Audit section")
-        block = text.split("\n## Audit\n")[1].split("\n## ")[0]
-        fields = {}
-        for key in AUDIT_FIELDS:
-            prefix = f"**{key.title()}.** "
-            matches = [line[len(prefix):].strip() for line in block.splitlines() if line.startswith(prefix)]
-            if len(matches) != 1 or not matches[0]:
-                raise ValueError(f"{path.name}: expected one {key} field")
-            fields[key] = matches[0]
-        if id_prefix and len([line for line in block.splitlines() if line.strip()]) != len(fields):
-            raise ValueError(f"{path.name}: keep each Audit field on one line")
-        result[chapter] = fields
+        for owner, title, fields in audit_sections(path, load(path)):
+            if owner in result or owner in tests:
+                raise ValueError(f"{path.name}: duplicate audit ID {owner}")
+            if title:
+                tests[owner] = {"title": title, **{k: v for k, (_, v) in fields.items()}}
+            else:
+                result[owner] = {AUDIT_FIELDS[k]: v for k, (_, v) in fields.items()}
     prefix = f"{id_prefix}-" if id_prefix else ""
     if set(result) != {f"{prefix}{n:02}" for n in range(1, chapter_count + 1)}:
         raise ValueError(f"{slug}: restore the uninterrupted set of permanent audit IDs")
-    return result
+    return result, tests
 
 
-def _checked_catalog(slug):
-    book = book_path(slug)
-    data = {"version": version(book)}
-    if slug == "engineering":
-        data["mechanisms"] = mechanisms()
-    else:
-        data["book"] = slug
-        if not (book / "CHANGES.md").is_file():
-            raise ValueError(f"{slug}: missing CHANGES.md")
-    data["chapters"] = book_audits(slug)
-    files = set(bundle(slug))
-    for path in files:
+def book_audits(slug="engineering"):
+    """Read coverage parents with the established JSON keys in reading order."""
+    return audits(slug)[0]
+
+
+def procedures(slug="engineering"):
+    """Read independently testable procedures in chapter and paragraph order."""
+    return audits(slug)[1]
+
+
+def _snapshot(slug):
+    files = {}
+    for path in bundle(slug):
         if not path.is_file():
             raise ValueError(f"{slug}: missing {path}")
-    _check_links(files, files)
+        files[path] = path.read_bytes()
+    return files
+
+
+def _checked_catalog(slug, files=None):
+    book = book_path(slug)
+    if files is None:
+        files = _snapshot(slug)
+
+    def load(path):
+        if path not in files:
+            raise ValueError(f"{slug}: missing {path.name}")
+        return files[path].decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+
+    numbered = sorted(p for p in files if p.parent == book and p.match("[0-9][0-9]*.md"))
+    data = {"version": version(book, load=load)}
+    chapters, tests = _parse_audits(slug, numbered, load)
+    if slug == "engineering":
+        data["mechanisms"] = catalog(load(numbered[11]))
+    else:
+        data["book"] = slug
+        if book / "CHANGES.md" not in files:
+            raise ValueError(f"{slug}: missing CHANGES.md")
+    data["chapters"], data["procedures"] = chapters, tests
+    _check_links(files, files, load)
     return data
 
 
@@ -217,11 +287,11 @@ def _check_figures(path, text):
             raise ValueError(f"{where}: add a blank line then a text table with a header, separator and data")
 
 
-def _check_links(paths, portable=None):
+def _check_links(paths, portable=None, load=read):
     for path in sorted(paths):
         if path.suffix != ".md":
             continue
-        text = read(path)
+        text = load(path)
         if path.match("[0-9][0-9] *.md"):
             _check_figures(path, text)
         links = re.findall(r"\]\(([^)\n]+)\)", text)
@@ -236,7 +306,7 @@ def _check_links(paths, portable=None):
             if not target.is_relative_to(ROOT) or not target.exists():
                 raise ValueError(f"{path.relative_to(ROOT)} has a broken local link to {link}")
             if fragment:
-                dest = read(target)
+                dest = load(target)
                 anchors = re.findall(r'<a id="([^"]+)">', dest)
                 anchors += [re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
                             for title in re.findall(r"(?m)^#+ (.+)$", dest)]
@@ -247,9 +317,8 @@ def _check_links(paths, portable=None):
 def _check_all():
     checked = {slug: _checked_catalog(slug) for slug in BOOKS if book_path(slug).is_dir()}
     for book in sorted(BOOK.parent.iterdir()):
-        if book.is_dir() and book != BOOK and book.name not in PREFIXES:
-            version(book)
-            _check_links(book.rglob("*.md"))
+        if book.is_dir() and book.name not in BOOKS:
+            raise ValueError(f"Unregistered handbook: {book.name}")
     _check_links(ROOT.glob("*.md"))
     _check_links((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
     return checked
@@ -262,17 +331,24 @@ def check(slug=None):
     return data.get("mechanisms", data["chapters"])
 
 
-def pack(path, slug="engineering"):
-    check(slug)
-    files = bundle(slug)
+def pack(path=None, slug="engineering"):
+    # Validate and publish the same bytes even if an editor saves during the build.
+    files = _snapshot(slug)
+    data = _checked_catalog(slug, files)
+    if path is None:
+        path = ROOT / "dist" / f"{slug}-{data['version']}.zip"
+    members = {p.relative_to(ROOT).as_posix(): content for p, content in files.items()}
     path.parent.mkdir(parents=True, exist_ok=True)
-    with ZipFile(path, "w") as z:
-        for src in files:
-            name = src.relative_to(ROOT).as_posix()
-            z.writestr(ZipInfo(name), src.read_bytes(), compress_type=ZIP_DEFLATED)
-    with ZipFile(path) as z:
-        if z.testzip() is not None or len(z.namelist()) != len(files):
-            raise ValueError("Package verification failed")
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / "book.zip"
+        with ZipFile(staged, "w") as z:
+            for name, content in members.items():
+                z.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)
+        with ZipFile(staged) as z:
+            if z.namelist() != list(members) or any(z.read(k) != v for k, v in members.items()):
+                raise ValueError("Package verification failed")
+        staged.replace(path)
+    return path
 
 
 def main():
@@ -293,9 +369,7 @@ def main():
         else:
             print("No URL match. Check for reuploads and review the evidence before adoption.")
     elif args.action == "pack":
-        path = ROOT / "dist" / f"{args.book}-{version(book_path(args.book))}.zip"
-        pack(path, args.book)
-        print(path)
+        print(pack(slug=args.book))
     elif args.action == "catalog":
         print(json.dumps(_checked_catalog(args.book), indent=2))
     else:
@@ -305,7 +379,8 @@ def main():
         for slug, data in checked.items():
             name = "Engineering" if slug == "engineering" else slug
             count = len(data.get("mechanisms", data["chapters"]))
-            print(f"{name} {data['version']}: {count} IDs checked. Portable links resolve.")
+            print(f"{name} {data['version']}: {count} IDs checked. "
+                  f"{len(data['procedures'])} procedures checked. Portable links resolve.")
 
 
 if __name__ == "__main__":

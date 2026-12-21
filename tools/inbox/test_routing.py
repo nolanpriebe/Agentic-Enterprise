@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 from tools import inbox, publication
 from . import adoption, arena, recovery, replay, sources, video
-from .test_intake import BookFixture, MAJORITY
+from .test_intake import BookFixture, MAJORITY, example_audit
 
 URL = "https://example.org/trial"
 PLATFORM = "agent-platforms"
@@ -28,16 +28,15 @@ class RoutingTests(BookFixture):
             (skill / "SKILL.md").write_text("Check " + slug)
             for n in range(1, 5):
                 (book / f"0{n} Case.md").write_text(
-                    f'<a id="{prefix}-0{n}"></a>\n\nOne run moved hosts.\n\n## Audit\n\n'
-                    '**Decision.** Can it move?\n\n**Inspect.** Read the log.\n\n'
-                    '**Gap.** Two results.\n\n**Accept.** One result.\n')
+                    f'<a id="{prefix}-0{n}"></a>\n\nOne run moved hosts.\n\n'
+                    + example_audit(f"{prefix.upper()}-0{n}"))
 
     def test_extending_one_handbook_keeps_intake_and_audits_in_sync(self):
         book = publication.book_path(PLATFORM)
-        text = publication.read(book / "04 Case.md").replace("plt-04", "plt-05")
+        text = publication.read(book / "04 Case.md").replace("plt-04", "plt-05").replace("PLT-04", "PLT-05")
         (book / "05 Case.md").write_text(text, encoding="utf-8")
         self.assertIn("PLT-05", publication.book_audits(PLATFORM))
-        self.assertIn("PLT-05:inspect", adoption.locations())
+        self.assertIn("PLT-05:inventory", adoption.locations())
         self.assertEqual(len(publication.book_audits(MEASUREMENT)), 4)
 
     def test_moving_a_check_preserves_its_intake_key(self):
@@ -46,8 +45,8 @@ class RoutingTests(BookFixture):
         one, two = publication.read(first), publication.read(second)
         first.write_text(two)
         second.write_text(one)
-        self.assertEqual(adoption.locations()["PLT-01:inspect"].path, second)
-        self.assertEqual(adoption.locations()["PLT-02:inspect"].path, first)
+        self.assertEqual(adoption.locations()["PLT-01:inventory"].path, second)
+        self.assertEqual(adoption.locations()["PLT-02:inventory"].path, first)
 
     def edit_for(self, key, change):
         spot = adoption.locations()[key]
@@ -57,12 +56,12 @@ class RoutingTests(BookFixture):
     @patch.object(sources, "read", return_value=("A handoff counted twice.", []))
     def test_one_vote_per_decision_and_exact_destination(self, read):
         notes = [{"domain": PLATFORM, "reason": "A retry can move hosts."}]
-        edit = dict(self.edit, target="MEA-01:inspect", kind="verify", operation="replace",
+        edit = dict(self.edit, target="MEA-01:inventory", kind="verify", operation="replace",
                     change="Follow a request across both hosts.", domain=MEASUREMENT, notes=notes)
         with patch.object(arena, "ask", return_value=edit) as ask:
             self.assertEqual(inbox.process(URL, self.state, vote=self.vote), "applied")
         ask.assert_called_once()
-        self.assertIn("[PLT-01:inspect]", ask.call_args.args[1])
+        self.assertIn("[PLT-01:inventory]", ask.call_args.args[1])
         self.assertIn("Check measurement-adoption", ask.call_args.args[1])
         self.vote.assert_called_once()
         proposal = self.vote.call_args.args[0]
@@ -73,9 +72,73 @@ class RoutingTests(BookFixture):
         receipt = json.loads(next(self.state.glob("*.json")).read_bytes())
         self.assertEqual((receipt["domain"], receipt["version"], receipt["notes"]), (MEASUREMENT, "0.1.0", notes))
 
+    def test_every_audit_paragraph_has_one_protected_target(self):
+        spots = adoption.locations()
+        expected = {}
+        for slug in publication.BOOKS:
+            for key, fields in publication.book_audits(slug).items():
+                for name, alias in publication.AUDIT_FIELDS.items():
+                    expected[key + ":" + name] = fields[alias]
+            for key, fields in publication.procedures(slug).items():
+                for name in ("trace", "flag", "keep", "fix"):
+                    expected[key + ":" + name] = fields[name]
+        self.assertEqual({k: v.current for k, v in spots.items() if v.prefix}, expected)
+        edit = self.edit_for("CH-07.A:keep", "Keep a tested alternative.")
+        self.assertEqual(spots[edit["target"]].path.name[:2], "03")
+        for bad in [dict(edit, target="07:decision"), dict(edit, operation="after", kind="new"),
+                    dict(edit, operation="replace", kind="new"), dict(edit, change="First.\n\nSecond."),
+                    dict(edit, change="Keep both. **Fix.** Lost."),
+                    dict(edit, operation="remove", kind="retire", change="",
+                         comparison=dict(before="Two", after="One", controls="Unchanged"))]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                adoption.apply(bad)
+
+    @patch.object(sources, "read", return_value=("Handoff trial.", []))
+    def test_edit_one_procedure_and_keep_the_rest_of_the_audit(self, read):
+        edit = self.edit_for("PLT-02.B:trace", "Find the terminal reply.")
+        edit["difference"] = "MEA-03.A checks repeated writes."
+        before = publication.procedures(PLATFORM)
+        with patch.object(arena, "ask", return_value=edit) as ask:
+            self.assertEqual(inbox.process(URL, self.state, vote=self.vote), "applied")
+        self.assertIn("[PLT-02.B:trace] **Trace.** Find the reply.", ask.call_args.args[1])
+        proposal = self.vote.call_args.args[0]
+        self.assertEqual(proposal["related"]["PLT-02"]["inventory"], "Read the log.")
+        self.assertEqual(proposal["cited_procedures"]["MEA-03.A"]["flag"], "Repeated writes.")
+        before["PLT-02.B"]["trace"] = edit["change"]
+        self.assertEqual(publication.procedures(PLATFORM), before)
+        self.assertIn("**Trace.** " + edit["change"], publication.read(publication.book_path(PLATFORM) / "02 Case.md"))
+
+    @patch.object(sources, "read", return_value=("Evidence about a handoff.", []))
+    def test_large_prompts_preserve_full_chapters_and_reject_unseen_targets(self, read):
+        edit = self.edit_for("PLT-02.B:trace", "Find the terminal reply.")
+        seen = []
+
+        def select(name, prompt, **kwargs):
+            self.assertLessEqual(len(prompt.encode("utf8")), arena.TEXT_BUDGET)
+            self.assertIn("Evidence about a handoff.", prompt)
+            if "Find relevant chapters" in prompt:
+                keys = [line.removeprefix("Document key ") for line in prompt.splitlines()
+                        if line.startswith("Document key ")]
+                seen.extend(keys)
+                return {"chapters": [k for k in keys if k == "agent-platforms/02 Case.md"]}
+            self.assertIn("**Fix.** Read the queue.", prompt)
+            self.assertNotIn("[MEA-01:inventory]", prompt)
+            return edit
+
+        with patch.object(arena, "TEXT_BUDGET", 190_000), patch.object(arena, "ask", side_effect=select):
+            self.assertEqual(inbox.frame(URL)["target"], edit["target"])
+            self.assertCountEqual(seen, [f"{slug}/{p.name}" for slug in publication.BOOKS
+                                        for p in publication.book_path(slug).glob("[0-9][0-9] *.md")])
+            edit["target"] = "MEA-01:inventory"
+            with self.assertRaisesRegex(ValueError, "Unknown handbook paragraph"):
+                inbox.frame(URL)
+        with patch.object(arena, "TEXT_BUDGET", 190_000), patch.object(arena, "ask", return_value={}):
+            with self.assertRaises(video.MissingEvidence):
+                inbox.frame(URL)
+
     def test_reject_cross_book_dependency_and_mismatched_domain_before_vote(self):
-        edit = self.edit_for("PLT-01:inspect", "Check the acting account.")
-        other = self.edit_for("MEA-01:inspect", "Count one request.")
+        edit = self.edit_for("PLT-01:inventory", "Check the acting account.")
+        other = self.edit_for("MEA-01:inventory", "Count one request.")
         mixed = dict(edit, kind="supersede", edits=[dict(other, kind="supersede")],
                      comparison=dict(before="Two", after="One", controls="Same request"))
         for bad in [mixed, dict(edit, domain=MEASUREMENT), dict(edit, change=edit["current"]),
@@ -84,8 +147,8 @@ class RoutingTests(BookFixture):
         self.vote.assert_not_called()
 
     def test_replay_recovers_same_filenames_and_reuses_votes(self):
-        edits = [self.edit_for("PLT-01:inspect", "Check the acting account."),
-                 self.edit_for("MEA-01:inspect", "Count one request.")]
+        edits = [self.edit_for("PLT-01:inventory", "Check the acting account."),
+                 self.edit_for("MEA-01:inventory", "Count one request.")]
         reader = Mock(side_effect=edits)
         urls = replay.indexed()[:2]
         paths = [adoption.locations()[edit["target"]].path for edit in edits]

@@ -6,20 +6,28 @@ Look up a chapter's mechanism number (M1 to M40) in the index to find the rule, 
 
 Each entry has a permanent ID. M11 here means ENG-M11 across handbooks.
 
-Read the **Audit** question first. Use **Purpose** to judge what the project already does. Use **Proof** to test whether the proposed mechanism catches the fault. A passing example alone cannot establish repository-wide coverage.
+Start from the owning chapter's inventory. The **Audit** line gives a specific test of **Purpose**. Use the affected modules, callers, records or jobs from that inventory, including items absent from the project's own list. For instance, a module's manifest can omit a nightly caller. Search job definitions and runtime entry points before deciding which imports and writers to inspect. The **Trigger** describes when the proposed implementation runs. It cannot define the population for an audit. A changed-file lint can miss a new caller of an unchanged operation.
+
+Keep the target read-only. **Proof** describes a trial for an authorized maintainer in isolation. Look first for existing evidence of both a rejection and an accepted neighboring case. Compare the covered paths, active mode, revision and required result. A configured check in observe mode may detect an error without preventing it.
+
+For each mechanism cite the items covered by the same evidence, a concrete failure path or control and the limit of the conclusion. Distinguish a gap in the outcome from a violation of an adopted implementation rule. Name the smallest correction and how the two cases would distinguish it. Report missing access, incomplete extraction, samples and absent history as limits. Use out of scope only when the underlying situation does not apply.
+
+For example, a first module with no export budget still has an interface to assess (M2). Credit an equivalent review that caught needless growth and accepted a justified addition. Flag a demonstrated fault if a new export forces callers to repeat a decision the module should own. With only the initial interface and no evidence about growth, record the current surface and mark growth control unverified until the first proposed addition. Absence of a budget alone settles none of those questions.
+
+In a new project, inspect the first planned interface, build and grants. A structure can exclude an operation before the first change. A promised review or trial still awaits evidence. Where no old fault exists, propose a constructed counterexample and the valid operation nearest to it (M36).
 
 For example, a package that keeps a feature together and enforces its public interface can meet ENG-M11 under another naming convention. A directory called `features/` proves little if business decisions still live in unrelated handlers. Apply the exact layout below when a team adopts it.
 
 ## How to use the catalogue
 
-Mechanisms use the six levels in **1. How agents work with software**. L1 to L3 prevent violations or block the build. L4 tests only the cases it runs. L5 and L6 depend on agent or human judgment.
+The index gives the proposed level. Report the actual control. [Chapter 1](01%20How%20agents%20work%20with%20software.md#which-repeated-mistake-costs-you-the-most) separates structure (L1) and types (L2) within the codebase layer of Lauren Tan's five-layer model. Credit an L3 block only when a static rule rejects the offending change on a required path. A CI job or hook tells you where something ran. Inspect the rule and any bypass before assigning a level. Tests (L4) can fail a build for the behavior they exercise. Agent guidance (L5) and human review (L6) depend on judgment. The host can still refuse a merge until the required verdict or approval arrives. These levels describe enforcement, with no claim about cost or supervision stage.
 
-**Build two language-specific extractors.** All checks use their output and the diff.
+**Reuse language tooling.** The examples use two queries for dependency and interface checks. Reuse compiler reports or build metadata wherever they answer the same question. Check each supported language and generated root before relying on a complete graph.
 
 - `tools/arch graph` lists the files and external packages each source file references.
 - `tools/arch surface` lists each entry point's exports by name, kind and parameter count.
 
-**Store rules in `architecture/`.** Each check reads a structured data file. Choose any format and treat the filenames here as placeholders. Editing a rule changes a guard (M35).
+**Locate rule inputs.** In this implementation checks read structured data from `architecture/`. Choose any format and treat the filenames here as placeholders. Editing a rule changes a guard (M35).
 
 **Choose a rollout mode (M31).** Every lint and CI rule uses one of three modes.
 
@@ -29,9 +37,9 @@ Mechanisms use the six levels in **1. How agents work with software**. L1 to L3 
 | Observe | Log violations without failing. |
 | Enforce | Record existing violations in a baseline when enforcement begins. Fail on any violation outside it. The baseline may only shrink. |
 
-In a new codebase, enforce day-one rules with empty baselines. Tune values marked “suggested” to your codebase.
+For applicable rules adopted before the first feature, begin with empty baselines. Tune values marked “suggested” to your codebase.
 
-Reference B shows every mechanism in the repository tree and includes skill drafts for M4, M10, M28, M30, M34 and M39.
+Reference B locates the mechanisms in an example repository tree and includes skill drafts for M4, M10, M28, M30, M34 and M39.
 
 ## How to test each dependency
 
@@ -73,7 +81,7 @@ Choose the row that describes the dependency. See the glossary in Reference B fo
 | [M23](#eng-m23) | Tests import only entry points | Lint rule | L3 | Test surface | 4 |
 | [M24](#eng-m24) | Adapter contract suite | Test | L4 | Adapter parity | 4 |
 | [M25](#eng-m25) | Test doubles only at declared ports | Lint rule | L3 | Test surface | 4 |
-| [M26](#eng-m26) | Refactor pin from the base branch | CI check | L3 | Behavior during reshapes | 4 |
+| [M26](#eng-m26) | Refactor pin from the base branch | CI check | L3 selection, L4 behavior | Behavior during reshapes | 4 |
 | [M27](#eng-m27) | Design record gate | CI check | L3 guarding L5 | Decisions before code | 3 |
 | [M28](#eng-m28) | Design it twice | Agent skill | L5 | Interface choice | 3 |
 | [M29](#eng-m29) | Executable caller-view example | Test | L4 | The example agents copy | 3 |
@@ -85,7 +93,7 @@ Choose the row that describes the dependency. See the glossary in Reference B fo
 | [M35](#eng-m35) | Checks read from the base branch | CI check | L3, pipeline structure | The guards | 5 |
 | [M36](#eng-m36) | Rule admission test | Test | L4 | Rule quality | 5 |
 | [M37](#eng-m37) | Rule-to-enforcer table check | CI check | L3 | Prose staying small | 5 |
-| [M38](#eng-m38) | Exceptions as architecture changes | CI check, review rule | L3 | Escape hatches | 5 |
+| [M38](#eng-m38) | Exceptions as architecture changes | CI check, review rule | L3 scope, L6 approval | Escape hatches | 5 |
 | [M39](#eng-m39) | Correct architecture at the highest level | Agent skill | L5 | The improvement loop | 5 |
 | [M40](#eng-m40) | Reviewer eval set | Test | L4 | Review skill quality | 8 |
 
@@ -103,7 +111,7 @@ Choose the row that describes the dependency. See the glossary in Reference B fo
 
 ### M1. One entry point per module
 
-**ENG-M1 · Audit.** Trace imports from outside each module. Can a caller reach a private file without going through the public interface?
+**ENG-M1 · Audit.** Resolve imports, re-exports and loader paths across each module boundary, including unlisted packages. Show the first private target an outside caller reaches. Accept native visibility or a package API that blocks the same route. Check generated access against its declared scope.
 
 **Kind and level.** Structure rule, L1. Use an L3 import-path lint where language visibility controls cannot hide a folder.
 
@@ -123,7 +131,7 @@ If the entry point lacks what you need, add it there and regenerate surface.lock
 
 **Where it lives.** Module folders under `src/` and `platform/`. Lint in `lint/rules/entry-point-only/`.
 
-**Proof.** Make a fixture reference another module's `internal/` file. Require failure, then replay the rule on a past commit that added such a reference.
+**Proof.** Make a fixture reference another module's `internal/` file. Require failure, then replay the rule on a past commit that added such a reference. The same operation through the entry point must still compile.
 
 **Exceptions.** Generated code may reference internals. List its paths in `architecture/generated`. Baseline existing deep references (M31). Single-line exceptions require a reason and expiry (M38).
 
@@ -131,7 +139,7 @@ If the entry point lacks what you need, add it there and regenerate surface.lock
 
 ### M2. Surface snapshot with growth budget
 
-**ENG-M2 · Audit.** Compare the public surface at two revisions. For each added export, find the caller and the decision it lets that caller avoid. Investigate unexplained growth.
+**ENG-M2 · Audit.** Compare declared and effective exports, signatures and call sites for each changed interface against its base or first contract. Look for unexplained options hidden behind one name. Keep growth that removes a repeated caller decision and meets any adopted budget.
 
 **Kind and level.** CI check, L3. M1 puts every export in one entry point so CI can count them.
 
@@ -142,7 +150,7 @@ If the entry point lacks what you need, add it there and regenerate surface.lock
 1. Run `tools/arch surface` to write `surface.lock` beside each entry point. Record one export per line with its name, kind and parameter count.
 2. In CI, regenerate the file and fail if the committed copy is stale.
 3. Compare it with the base branch copy. Post additions, removals and parameter changes as a comment on the change.
-4. Always allow removals. Allow additions only with a design record (M27) and a total export count within the `module.manifest` budget. Suggested budgets are 7 exports per feature and 12 per platform module.
+4. Exclude removals from the growth budget. Check callers and external commitments before removing an export (M32, M33). Allow additions only with a design record (M27) and a total export count within the `module.manifest` budget. Suggested budgets are 7 exports per feature and 12 per platform module.
 5. Begin in observe mode. Suggested warnings cover exports with more than 4 parameters or any on/off flag parameter.
 
 ```text
@@ -156,7 +164,7 @@ A human owner raises the budget in module.manifest. An agent does not.
 
 **Where it lives.** `tools/arch/checks/surface/`. M35 protects budget changes. Only a human owner may raise the budget.
 
-**Proof.** Add one export to a fixture already at budget. Require a budget failure. Separately, edit the entry point without regenerating `surface.lock` and require a stale snapshot failure.
+**Proof.** Add one export to a fixture already at budget. Require a budget failure. Separately, edit the entry point without regenerating `surface.lock` and require a stale snapshot failure. Accept a regenerated, justified addition within budget.
 
 **Exceptions.** Export counts miss invariants, ordering and error modes. Check those in architecture review (M30). Avoid measuring depth by dividing implementation lines by interface lines. Padding the implementation improves that score.
 
@@ -164,7 +172,7 @@ A human owner raises the budget in module.manifest. An agent does not.
 
 ### M3. Pass-through and wrapper lint
 
-**ENG-M3 · Audit.** Follow a call through its wrappers. Identify which invariant, translation or dependency each wrapper hides. A short body alone proves nothing.
+**ENG-M3 · Audit.** Follow forwarding chains from exported functions to the operation they wrap. Identify pass-throughs that force callers to understand two interfaces. Keep a short adapter that enforces a constraint, translates errors or provides required compatibility.
 
 **Kind and level.** Lint rule, L3.
 
@@ -187,7 +195,7 @@ If <function> should hide something, move that logic into it in this change.
 
 **Where it lives.** `lint/rules/pass-through/`.
 
-**Proof.** Give a fixture module three exports that all forward to another module. Require flags on all three functions and the module.
+**Proof.** Give a fixture module three exports that all forward to another module. Require flags on all three functions and the module. A function supplying a required default must stay unflagged.
 
 **Exceptions.** If later changes in a stack will add callers, grant the single-caller module a line exception with an expiry (M38).
 
@@ -195,7 +203,7 @@ If <function> should hide something, move that logic into it in this change.
 
 ### M4. Deepening pass on every change
 
-**ENG-M4 · Audit.** Inspect recent edits to a difficult module. Did they move a repeated decision behind the interface or teach another caller how to make it?
+**ENG-M4 · Audit.** Match touched modules and recurring edits to caller decisions before and after the reshape. Flag an extra layer that spreads the same rule and verify preserved behavior under M26. Leave a cohesive module alone when no simpler interface emerges.
 
 **Kind and level.** Agent skill, L5. M2, M3 and M19 identify candidates.
 
@@ -212,7 +220,7 @@ If <function> should hide something, move that logic into it in this change.
 
 | Shared dependency | When to merge |
 | --- | --- |
-| In-process | Merge freely and test through the new interface. |
+| In-process | Merge only when ownership agrees and callers need less knowledge. Test through the new interface. |
 | Local stand-in | Require a stand-in that runs in the suite. If none exists, stop and report. |
 | Remote but owned or true external | Require a registered port and its test adapter. If either is missing, defer the merge and send the candidate to M10. |
 
@@ -220,7 +228,7 @@ In the change, include a table with one row per candidate. Show the test that fo
 
 **Where it lives.** `.agents/skills/deepen/SKILL.md`. A harness or CI hook starts the skill.
 
-**Proof.** Run the skill on a change from `architecture/review-evals/` seeded with a known wrapper and clone. It must identify both (M40).
+**Proof.** Run the skill on a change from `architecture/review-evals/` seeded with a known wrapper and clone. It must identify both (M40). Leave a similar-looking wrapper that validates units in place.
 
 **Exceptions.** Follow the stop rules in Reference B to avoid merging too much into one module. “No change needed” is valid. A human may apply `skip-deepen` with a reason.
 
@@ -230,7 +238,7 @@ In the change, include a table with one row per candidate. Show the test that fo
 
 ### M5. Boundary map with direction and cycle check
 
-**ENG-M5 · Audit.** Compare actual import edges with the intended dependency direction. Show a cycle or forbidden edge as a path through named files.
+**ENG-M5 · Audit.** Resolve source, generated, build and alias edges against intended layer direction. Cite a concrete forbidden path or cycle and its enforcement mode. Preserve permitted shared dependencies. Mark unresolved dynamic edges separately.
 
 **Kind and level.** CI check, L3, over an L1 boundary map. Where the build supports separate units with declared dependencies, declare the same edges there for L1 enforcement.
 
@@ -247,6 +255,7 @@ In the change, include a table with one row per candidate. Show the test that fo
 | --- | --- |
 | Generated root | Features, adapters, platform |
 | Features | Platform modules, ports, shared declarations |
+| Ports | Shared declarations |
 | Adapters | Ports, platform modules, shared declarations |
 | Platform | Platform only |
 | Shared declarations | None |
@@ -267,7 +276,7 @@ Move the shared part into a module both can use, or merge the two modules.
 
 **Where it lives.** `tools/arch/checks/direction/`.
 
-**Proof.** Require two fixtures to fail independently. In one, a platform file references a feature. In the other, two modules reference each other.
+**Proof.** Require two fixtures to fail independently. In one, a platform file references a feature. In the other, two modules reference each other. Accept two features depending on the same shared declaration and a port using a shared identifier type. Reject a port importing a feature.
 
 **Exceptions.** Baseline existing violations (M31).
 
@@ -275,7 +284,7 @@ Move the shared part into a module both can use, or merge the two modules.
 
 ### M6. Platform never references the application
 
-**ENG-M6 · Audit.** Look for application imports, feature names and product switches in the platform. Check whether it can build and run tests when the application is absent.
+**ENG-M6 · Audit.** Trace platform dependencies and product switches to callers. Compare with an isolated build and test record missing the application. Flag reliance on product code. Keep an application supplying data through the public contract. A common word alone proves no dependency.
 
 **Kind and level.** Structure rule, L1, with an L3 backstop.
 
@@ -298,7 +307,7 @@ This rule takes no line exceptions.
 
 **Where it lives.** `tools/arch/checks/platform-alone/`.
 
-**Proof.** Reference a feature from platform code. Both the graph check and isolated build must fail. Branch on a feature name inside the platform and require the name check to fail.
+**Proof.** Reference a feature from platform code. Both the graph check and isolated build must fail. Branch on a feature name inside the platform and require the name check to fail. A platform test using only its own fixture must still run.
 
 **Exceptions.** Feature names can match common words. Start the name check in observe mode and keep an ignore list.
 
@@ -308,7 +317,7 @@ The graph check and isolated build allow no line exceptions. To change what they
 
 ### M7. Two-adapter rule for ports
 
-**ENG-M7 · Audit.** Find every declared port and trace its real consumers and adapters. Check that each adapter is wired and exercises the contract. Explain any approved extension point.
+**ENG-M7 · Audit.** Reconcile declared ports with injected dependencies, actual callers and adapter wiring. Identify unused abstractions or a second adapter that never runs. Count a contract-tested fake or approved external extension. Keep a direct call where no substitution is needed.
 
 **Kind and level.** Lint rule, L3.
 
@@ -331,7 +340,7 @@ For local work, remove the unnecessary port. See M7 for approved extension point
 
 **Where it lives.** `lint/rules/two-adapters/`.
 
-**Proof.** Require separate failures for a registered port with one adapter and a port registered as in-process.
+**Proof.** Require separate failures for a registered port with one adapter and a port registered as in-process. Accept a wired production adapter and an in-memory adapter passing the same contract.
 
 **Exceptions.** With human approval, mark an outside plug-in extension point with one built-in adapter as `external-extension: true` in `architecture/ports`.
 
@@ -341,7 +350,7 @@ In languages with implicit interfaces, the lint sees only registered ports. Use 
 
 ### M8. Pure core cannot reach I/O
 
-**ENG-M8 · Audit.** Trace calls from a decision function through its helpers. Identify the first reachable effect, including a clock, random source or mutable global.
+**ENG-M8 · Audit.** Trace decision paths through helpers, initialization and callbacks to clocks, random sources, mutable globals and I/O. Flag undeclared effects. Accept values passed in by a shell even without a core folder. Name any approved instrumentation.
 
 **Kind and level.** Lint rule, L3, on an L1 folder convention. Where possible, enforce at L1 by compiling `core/` without effect libraries.
 
@@ -356,14 +365,14 @@ In languages with implicit interfaces, the lint sees only registered ports. Use 
 
 ```text
 pure-core: <core file> reaches <effect> through <path>.
-Code under core/ decides; it does not read or write the outside world.
+Pass inputs to core/ and return the decision to the caller that performs I/O.
 Have the caller in <module>/internal/ fetch the value and pass it in as a parameter.
 Return the decision as a value and let the caller perform the effect.
 ```
 
 **Where it lives.** `lint/rules/pure-core/`.
 
-**Proof.** Have a fixture in `core/` read the clock through a helper two references away. Require failure with the full path.
+**Proof.** Have a fixture in `core/` read the clock through a helper two references away. Require failure with the full path. Passing a timestamp from the shell must preserve a deterministic result.
 
 **Exceptions.** Small modules may omit `core/`. The rule applies only where the folder exists. With human approval, list logging and tracing under `permitted-in-core` in `architecture/boundaries`.
 
@@ -371,7 +380,7 @@ Return the decision as a value and let the caller perform the effect.
 
 ### M9. Parse at the boundary into domain types
 
-**ENG-M9 · Audit.** Follow one external value from input to use. Where does validation happen? Can an unchecked value or vendor type reach domain code?
+**ENG-M9 · Audit.** Map request, storage, queue and vendor inputs to their first domain use. Follow malformed and well-formed values through parsing and casts. Flag unchecked aliases or vendor types crossing the boundary. Accept a validated dynamic representation with equivalent rejection evidence.
 
 **Kind and level.** Type-level rule, L2, with an L3 lint. In languages without static types, pair the lint with an L4 boundary test.
 
@@ -395,7 +404,7 @@ Parse <vendor type> into <domain type> inside <adapter folder> and export the do
 
 **Where it lives.** Parsers in `src/<zone>/adapters/<system>/`. Lint in `lint/rules/transport-type-in-surface/`.
 
-**Proof.** Pass raw text to a function requiring an order identifier. The build must fail. Export a feature function returning a vendor response type. The lint must fail.
+**Proof.** Pass raw text to a function requiring an order identifier. The build must fail. Export a feature function returning a vendor response type. The lint must fail. Accept a parsed, validated identifier. In an untyped project check that malformed input fails before the write.
 
 **Exceptions.**
 
@@ -407,7 +416,7 @@ Parse <vendor type> into <domain type> inside <adapter folder> and export the do
 
 ### M10. Seam and boundary audit
 
-**ENG-M10 · Audit.** Choose a feature with frequent changes. Trace its state, external calls and tests. Show which boundary forces unrelated callers to change together.
+**ENG-M10 · Audit.** Compare ownership, dependencies and tests across feature boundaries. Use co-changes to find callers forced to coordinate on hidden state. Retain a schema and parser that legitimately evolve together. Rank demonstrated coupling separately from uncertain correlations.
 
 **Kind and level.** Agent skill, L5. M5, M7 and M9 enforce the cases that rules can detect.
 
@@ -429,7 +438,7 @@ List the three findings to fix first. For each, specify which behaviors to pin w
 
 **Where it lives.** `.agents/skills/seam-audit/SKILL.md` (draft in Reference B). Save reports in `artifacts/seam-audits/`.
 
-**Proof.** Seed one fixture area with a single-adapter port and an exported function that returns a vendor type. The audit must list both.
+**Proof.** Seed one fixture area with a single-adapter port and an exported function that returns a vendor type. The audit must list both. A schema and its matching parser changing together must not count as evidence of poor separation.
 
 **Exceptions.** A schema and its parser may legitimately change together. Drop findings without proof. A human decides which findings become work.
 
@@ -439,7 +448,7 @@ List the three findings to fix first. For each, specify which behaviors to pin w
 
 ### M11. One folder per feature with fixed layout
 
-**ENG-M11 · Audit.** Map every feature in scope to one owning folder per execution zone. Start from commands, screens, routes and jobs so missing folders remain visible. Record the entry point, folder or absence, and test. Flag scattered ownership and callers that repeat the rule. Check adopted naming rules separately.
+**ENG-M11 · Audit.** Map every feature in scope to one owning folder per execution zone. Start from commands, screens, routes and jobs so missing folders remain visible. Record the entry point, folder or absence, and test. Trace callers around the owner. Flag scattered decisions and catch-all implementations. Accept a dedicated package. Check adopted naming rules separately.
 
 **Purpose.** Give the next change one obvious home. A package directory or a dedicated service directory can serve as the feature folder.
 
@@ -452,7 +461,7 @@ M11 keeps each business decision in one owning feature folder. Share that rule t
 **Trigger.** File or folder additions, deletions, moves or renames under `src/`.
 
 1. Treat each folder directly under `features/` as one feature. Reject source files directly under `features/` and features nested inside features.
-2. Require `module.manifest`, the entry point, `surface.lock`, an interface test and reserved files (M12). Allow `example`, `core/` and `internal/` as optional children. Reject unknown names.
+2. Require `module.manifest`, the entry point, `surface.lock`, an interface test and reserved files (M12). Allow `core/` and `internal/`. Require `example` where M29 applies. Reject unknown names.
 3. Record the feature's purpose in one sentence in `module.manifest`. Include its layer, owner, export budget and legacy flag.
 4. Reject folders under `src/` or `platform/` whose names appear on the grab-bag list. Suggested entries include `utils`, `helpers`, `common`, `misc` and `lib`.
 
@@ -460,8 +469,7 @@ M11 keeps each business decision in one owning feature folder. Share that rule t
 
 ```text
 feature-layout: <path> does not fit the feature layout.
-A feature folder holds module.manifest, the entry point, surface.lock, an interface test,
-reserved files, and optionally example, core/ and internal/.
+Include the manifest, entry point, surface.lock, interface test, applicable reserved files and any required caller example.
 Run "tools/arch new feature <name>" to create a correct folder, then move your code into it.
 ```
 
@@ -472,13 +480,13 @@ Keep business rules in their owning feature. Move only shared infrastructure int
 
 **Where it lives.** `src/<zone>/features/<feature>/`. Check in `tools/arch/checks/layout/`. Scaffold in `tools/arch/new/`.
 
-**Proof.** Move one decision outside its feature folder. Confirm the check catches it and accepts a cohesive package under another name. Where the scaffold is required, also reject a missing manifest or new catch-all folder and accept the scaffold output.
+**Proof.** Move one decision outside its feature folder. Confirm a caller trace exposes the move even when the scaffold still passes. Accept a cohesive package under another name. Where the scaffold is required, also reject a missing manifest or new catch-all folder and accept the scaffold output.
 
 <a id="eng-m12"></a>
 
 ### M12. Reserved-file discovery, no shared inventories
 
-**ENG-M12 · Audit.** Trace a recent feature addition from contribution to startup. Did it require editing a shared inventory? Check discovery order and the treatment of unknown contribution kinds.
+**ENG-M12 · Audit.** Reconcile feature contributions with startup discovery and generated roots. Look for lost or duplicate registrations, ambiguous order and unrelated additions contending on a shared list. Keep deterministic package discovery or a generated inventory with verified inputs.
 
 **Purpose.** Register contributions in the feature folder so parallel changes can add features without editing a shared list.
 
@@ -496,7 +504,7 @@ Keep business rules in their owning feature. Move only shared infrastructure int
 8. Where types cannot enforce contracts, load each reserved file in a test and validate its value.
 9. For each feature change, report the fraction of changed files that fall within one feature folder. Keep this measure in observe mode.
 
-**Ordering.** For a global order such as menu position, put an order key in the reserved file.
+**Ordering.** For a global order such as menu position, put an order key in the reserved file. Define a stable tie-breaker or reject ties. Reject unknown contribution kinds and duplicate identities before startup.
 
 ```text
 shared-inventory: this change adds feature <name> and also edits <shared root>.
@@ -508,13 +516,13 @@ A new kind is a platform change and needs its own design record.
 
 **Where it lives.** `architecture/reserved-files`. Contracts in `platform/contracts/`. Generator in `tools/arch/generate/root/`. Rule in `lint/rules/no-shared-inventory/`. Output at `src/<zone>/root.generated`.
 
-**Proof.** The inventory check must reject a fixture that registers a feature in a hand-written list. Then add a feature using only reserved files and test that the platform loads it.
+**Proof.** The inventory check must reject a fixture that registers a feature in a hand-written list. Then add a feature using only reserved files and test that the platform loads it. Check that two independent additions load exactly once in a defined order. Reject an unknown kind.
 
 <a id="eng-m13"></a>
 
 ### M13. Cross-feature imports, default deny
 
-**ENG-M13 · Audit.** Trace references between features. For each permitted edge, find the approval and verify that the caller uses only the public interface.
+**ENG-M13 · Audit.** Resolve edges between feature owners including aliases and re-exports. Trace each to its permitted direction and public interface. Flag an indirect private import or unapproved edge under the local contract. Keep explicit, bounded dependencies through public APIs.
 
 **Purpose.** Keep features independent within each execution zone (M14). Deny cross-feature references by default.
 
@@ -537,13 +545,13 @@ Do not add the pair to architecture/boundaries in this change.
 
 **Where it lives.** Pairs in `architecture/boundaries`. Rule in `lint/rules/cross-feature/`.
 
-**Proof.** The lint must reject a fixture where A references B's entry point without a listed pair.
+**Proof.** The lint must reject a fixture where A references B's entry point without a listed pair. Allow the registered direction through the public API and reject the reverse direction.
 
 <a id="eng-m14"></a>
 
 ### M14. Execution zones in top-level folders
 
-**ENG-M14 · Audit.** Map execution contexts by process, privilege and latency needs. Trace a cross-context exchange and look for references that bypass the declared contract.
+**ENG-M14 · Audit.** Derive zones from build targets, processes, privilege and latency requirements. Check imports and exchanges in both directions. Flag a bypass of the agreed boundary. Keep shared declarations or authorized pure helpers. A type reference alone cannot establish runtime delay.
 
 **Purpose.** Separate code that runs in different processes, on different machines, at different privilege levels or under different latency budgets. Keep heavy computation and I/O out of the zone that renders the interface.
 
@@ -575,17 +583,17 @@ Shared folders hold declarations only. Move <name> into the zone that calls it.
 
 **Where it lives.** `src/<zone>/`, `platform/<zone>/`, `src/shared/`, `platform/contracts/`. Check in `tools/arch/checks/zones/`.
 
-**Proof.** Test a type-only reference across zones and a function body in `src/shared/` separately. Both must fail.
+**Proof.** Test a type-only reference across zones and a function body in `src/shared/` separately. Both must fail. Accept both zones importing the same shared declaration.
 
 <a id="eng-m15"></a>
 
 ### M15. Constraint suffix in file names
 
-**ENG-M15 · Audit.** Select a path with a runtime constraint such as nonblocking execution. Does the constraint reach indirect calls? Trace one prohibited operation or show how the build rejects it.
+**ENG-M15 · Audit.** Identify constrained execution paths from real callers, including files without the suffix. Follow indirect calls and callbacks to blocking or nondeterministic operations. Keep an equivalent compiler restriction or verified handoff to an unconstrained worker.
 
 **Purpose.** Use a suffix when the code alone cannot tell readers that a file must never block, must be deterministic or runs before startup completes.
 
-**Kind and level.** L1 naming convention for visibility and L3 lint for enforcement.
+**Kind and level.** L1 file layout makes a constraint visible. Only the required L3 lint in this example rejects a prohibited call.
 
 **Trigger.** Recheck files with registered suffixes whenever their code, a transitive dependency or a constraint changes. Use the dependency graph to find affected callers.
 
@@ -603,7 +611,7 @@ Move that work to a file without the suffix and pass its result in.
 
 **Where it lives.** `architecture/constraints`. Rule in `lint/rules/constraint-suffix/`.
 
-**Proof.** Give a fixture file a “must not block” suffix and a blocking call two references away. The lint must fail and print the path.
+**Proof.** Give a fixture file a “must not block” suffix and a blocking call two references away. The lint must fail and print the path. Accept the corresponding path after the blocking work moves behind an asynchronous handoff.
 
 ## Theme D. Ownership and single sources of truth
 
@@ -611,7 +619,7 @@ Move that work to a file without the suffix and pass its result in.
 
 ### M16. One writer per durable value
 
-**ENG-M16 · Audit.** Choose a durable value. Search handlers, workers, migrations and repair jobs for writes. Identify any path that bypasses the owner’s decisions.
+**ENG-M16 · Audit.** Reconcile stored values and long-lived state with writes from handlers, workers, imports, migrations and repair jobs. Find decisions made outside the owner. Distinguish several callers of one writer from competing writers. Inspect scoped migration authority.
 
 **Purpose.** Give one module exclusive write access to each value that outlives a call, including stored records, files, caches, settings and long-lived in-memory state.
 
@@ -625,9 +633,9 @@ Move that work to a file without the suffix and pass its result in.
 4. Reject new mutable module-level variables outside registered owners.
 5. When `tools/arch graph` resolves a write to a registered handle, reject calls from non-owners.
 
-**Exceptions.** Register a `migrations/` path for migrations and admin scripts that write across owners. List reporting code as an allowed reader for each value it reads.
+**Exceptions.** For approved migrations and admin repairs, identify the temporary writer, exact values and permitted period. A `migrations/` folder alone confers no rights. Check that normal writes cannot race the repair. List reporting code as an allowed reader for each value it reads.
 
-The lint misses derived copies. Check for them in M30.
+The lint can miss derived copies. Inspect aliases, raw queries and bulk imports in M30 before concluding there is a single writer.
 
 ```text
 second-writer: <file> writes <state handle>. The owner of <state handle> is <owner module>.
@@ -638,13 +646,13 @@ If no command fits, add one to <owner module> in this change.
 
 **Where it lives.** `architecture/state-owners`. Rule in `lint/rules/one-writer/`. Write handles in each owner's `internal/`.
 
-**Proof.** The lint must reject a second module that uses a registered table name as a literal. Replay the lint on a past commit where two modules wrote the same value.
+**Proof.** The lint must reject a second module that uses a registered table name as a literal. Replay the lint on a past commit where two modules wrote the same value. Accept two clients writing via the same owner. Test a write through an alias separately.
 
 <a id="eng-m17"></a>
 
 ### M17. Closed state variants
 
-**ENG-M17 · Audit.** List valid states and transitions. Can code construct a contradictory state or silently ignore a new variant? Show the construction or the protection.
+**ENG-M17 · Audit.** Map state constructors, persisted variants and transitions to handlers. Find a constructible contradiction or silently ignored variant. Preserve independent flags and checked transition tables that reject invalid combinations even without static types.
 
 **Purpose.** Represent only valid states. Define one closed type in the module's `core/` with named variants that carry only the data valid in each state.
 
@@ -669,13 +677,13 @@ See <nearest state type in the module> for the shape.
 
 **Where it lives.** State types in each module's `core/`. Rules in `lint/rules/paired-flags/` and `lint/rules/no-catch-all/`.
 
-**Proof.** Add an unhandled variant to one fixture and a second status flag to another. The build must fail on the first and the enforced lint on the second.
+**Proof.** Add an unhandled variant to one fixture and a second status flag to another. The build must fail on the first and the enforced lint on the second. Allow two independent options that can legitimately be true together.
 
 <a id="eng-m18"></a>
 
 ### M18. Generated artifacts with drift check
 
-**ENG-M18 · Audit.** Choose a generated file. Identify its inputs and generator. Look for a reproducible comparison that fails on a hand edit or stale output.
+**ENG-M18 · Audit.** Reconcile generated outputs with source inputs, tool versions and build consumers. Inspect regeneration comparisons for stale, missing, extra and hand-edited files. Accept deterministic generation during the build with no checked-in copy when consumers use that output.
 
 **Purpose.** Generate every repeated fact from one source. Edit the source and commit it with the regenerated artifact.
 
@@ -697,13 +705,13 @@ generated-drift: <artifact> differs from what <command> produces from <source>.
 
 **Where it lives.** `architecture/generated`. Check in `tools/arch/checks/drift/`. Generators in `tools/arch/generate/`.
 
-**Proof.** Hand-edit a generated fixture. Separately, change a source without regenerating its artifact. The check must fail in both cases.
+**Proof.** Hand-edit a generated fixture. Separately, change a source without regenerating its artifact. The check must fail in both cases. The unchanged source and matching output must pass on a clean build.
 
 <a id="eng-m19"></a>
 
 ### M19. Duplicate-block ratchet
 
-**ENG-M19 · Audit.** Compare a change with its base for new copies of logic. Distinguish independent coincidences from copies that need the same fix.
+**ENG-M19 · Audit.** Compare repeated decisions and renamed blocks across modules with their base and repair history. Flag a new copy even when another disappears. Keep generated repetition and independently evolving rules that happen to look alike.
 
 **Purpose.** Keep shared logic in its owning module (M11, M16). Use the clone check to catch copied workarounds even when variable names change.
 
@@ -713,8 +721,8 @@ generated-drift: <artifact> differs from what <command> produces from <source>.
 
 1. Remove whitespace and comments. Replace names and literal values with placeholders.
 2. Index every 50-token window on the base branch. This suggested size limits false matches on boilerplate, test setup and data tables.
-3. Slide the same window over added code. Look up each window in the base branch index.
-4. Count matches in other files as clones. Merge adjacent matches into one block.
+3. Compare windows affected by additions against the rest of the candidate, including other new blocks. Use the base index to identify inherited matches and verify moves.
+4. Group adjacent matches into blocks. Review false matches from normalization before enforcement.
 5. Fail on a match in another module. Warn on a match in the same module.
 6. Print the number of existing copies.
 7. Baseline existing clone groups. Allow them to shrink and prevent growth.
@@ -731,7 +739,7 @@ Migrate all <k> copies through approved interfaces and delete the duplicates in 
 
 **Where it lives.** Check in `tools/arch/checks/clones/`. Baseline in `architecture/baselines/duplicate-block`.
 
-**Proof.** Copy 60 tokens between fixture modules and rename the variables. CI must fail. Replay a past change that copied one workaround into many places.
+**Proof.** Copy 60 tokens between fixture modules and rename the variables. CI must fail. Replay a past change that copied one workaround into many places. Include two new copies in a single patch. A verified move with no extra copy must pass.
 
 ## Theme E. Restricted APIs and the platform
 
@@ -739,7 +747,7 @@ Migrate all <k> copies through approved interfaces and delete the duplicates in 
 
 ### M20. Restricted API registry
 
-**ENG-M20 · Audit.** Find APIs with known misuse. Follow call sites outside approved wrappers and verify that the supported alternative covers the operation.
+**ENG-M20 · Audit.** Match known misuses and restricted operations to actual call sites, including aliases and indirect access. Check the permitted replacement handles the same task. Keep native visibility that prevents the misuse. A registry with a missing replacement leaves callers stranded.
 
 **Purpose.** Confine APIs that require special care to approved platform folders. Name the supported replacement in each lint error.
 
@@ -763,13 +771,13 @@ If <replacement> cannot do what you need, extend it in the platform in a separat
 
 **Where it lives.** `architecture/restricted-apis`. Rule in `lint/rules/restricted-api/`. Replacements in `platform/<zone>/primitives/`.
 
-**Proof.** Run the lint on a fixture copied from a past misuse. It must fail and name the replacement. Registry validation must reject a nonexistent replacement.
+**Proof.** Run the lint on a fixture copied from a past misuse. It must fail and name the replacement. Registry validation must reject a nonexistent replacement. A local function with the same spelling and a different resolved target must pass.
 
 <a id="eng-m21"></a>
 
 ### M21. One adapter and one provider per external capability
 
-**ENG-M21 · Audit.** Trace one external capability from caller to package. Identify competing providers, direct vendor calls or vendor types escaping the adapter.
+**ENG-M21 · Audit.** Trace each external capability through client creation, package manifests, runtime selection and returned types. Flag ungoverned competing paths or leaking vendor types. Keep a contract-tested replacement during a bounded migration and distinguish unrelated capabilities.
 
 **Purpose.** Give each capability one provider. Keep vendor types behind one adapter per external system so a provider change stays in one folder.
 
@@ -800,23 +808,23 @@ external-reference: <file> references <package> directly.
 
 **Where it lives.** `architecture/capabilities`. Adapters in `src/<zone>/adapters/<system>/`. Rule in `lint/rules/external-reference/`. Gate in `tools/arch/checks/dependencies/`.
 
-**Proof.** Reference a wrapped package from a feature in one fixture. Add a second package for a registered capability in another. Both must fail.
+**Proof.** Reference a wrapped package from a feature in one fixture. Add a second package for a registered capability in another. Both must fail. Keep the approved adapter working and test an authorized temporary replacement under M32.
 
 <a id="eng-m22"></a>
 
 ### M22. No workarounds or justifying comments
 
-**ENG-M22 · Audit.** Trace a sleep, retry or workaround to the condition it masks. Check whether the underlying state is observable and whether failure remains visible.
+**ENG-M22 · Audit.** Trace waits, retries, suppressed failures and comments prescribing call order to the underlying state. Flag timing guesses or copied constants that hide missing coordination. Keep bounded backoff for a demonstrated transient fault and necessary external-contract notes under local policy.
 
 **Purpose.** Fix ordering problems by waiting for a readiness event. Express interface requirements such as ordering in types, tests or the example file (M29).
 
 **Kind and level.** L3 lint.
 
-**Trigger.** Added lines under `src/`.
+**Trigger.** Inspect new application comments under `src/` and workaround calls in application, shared and platform code.
 
 1. Reject application comments except exception lines (M38), generated-file headers and legal headers. A note about a defect beyond the team's control may stay as an exception line with a link.
 2. Register fixed waits, timed polling, blanket retries, swallowed errors and checker-suppression directives in the M20 `workaround` class.
-3. Reject uses of that class outside the platform. Put network retries with backoff in one platform primitive.
+3. Reject uses outside the registered primitive, including other platform files. Keep bounded network retries with backoff in one approved primitive.
 4. Emit `constraint-comment` for comments that state rules, such as “do not remove” or “keep in sync with”.
 5. Baseline existing cases (M31).
 
@@ -835,7 +843,7 @@ Encode the rule as a type, a test or a lint, then delete the comment.
 
 **Where it lives.** Rules in `lint/rules/no-comments/` and `lint/rules/no-workarounds/`. Workaround class in `architecture/restricted-apis`.
 
-**Proof.** Use a fixture from a past commit that added a wait with a justifying comment. Both rules must fail.
+**Proof.** Use a fixture from a past commit that added a wait with a justifying comment. Both rules must fail. Accept an event-driven wait and an approved bounded retry for a transient failure.
 
 ## Theme F. Tests attached to interfaces
 
@@ -843,7 +851,7 @@ Encode the rule as a type, a test or a lint, then delete the comment.
 
 ### M23. Tests import only entry points
 
-**ENG-M23 · Audit.** Inspect test imports and assertions. Could a rewrite behind the same public behavior break a test? Could changing the behavior leave it green?
+**ENG-M23 · Audit.** Match public operations to discovered tests, imports and assertions. Check whether changing private steps breaks the contract suite or a missing effect passes it. Keep targeted internal tests that supplement independent interface proof where permitted.
 
 **Purpose.** Test what callers can observe so a module can change its internals without breaking interface tests.
 
@@ -855,8 +863,8 @@ Classify tests by name and location, then check which exports they cover.
 
 - Interface tests sit beside entry points. Allow references to entry points, registered test adapters and test helpers. Reject any reference into `internal/` or `core/`.
 - Tests inside `internal/` or `core/` count as internal tests. Track each module's count in a baseline that can only shrink.
-- Check every export in `surface.lock`. Fail if its name appears in neither an interface test nor the example file.
-- When files move into another module's `internal/`, rewrite their tests to use the new entry point or delete those tests.
+- Check every export in `surface.lock`. Resolve uses in discovered interface tests or examples. Fail when neither exercises the export. Text in a comment cannot establish coverage.
+- When files move into another module's `internal/`, rewrite their tests to use the new entry point. Remove redundant tests only after demonstrating equivalent coverage.
 
 ```text
 test-past-interface: <test file> references <internal file>.
@@ -867,7 +875,7 @@ If the behavior cannot be reached through the entry point, the module has the wr
 
 **Where it lives.** `lint/rules/test-past-interface/`.
 
-**Proof.** An interface test that references an internal helper must fail lint. An export missing from both interface tests and the example must also fail.
+**Proof.** An interface test that references an internal helper must fail lint. An export missing from both interface tests and the example must also fail. Keep a public behavior test green through a private rewrite and make it fail when the result disappears.
 
 **Exceptions.** Keep internal tests within the existing baseline. They may test how small, swappable parts fit together behind a deep interface or exercise a complex algorithm in `core/`. Prefer giving the algorithm its own module and entry point.
 
@@ -877,7 +885,7 @@ If callers cannot reach the behavior, reconsider the interface. Never expose an 
 
 ### M24. Adapter contract suite
 
-**ENG-M24 · Audit.** For a port with multiple adapters, compare cases, errors and ordering across runs. Show evidence that every required adapter actually ran.
+**ENG-M24 · Audit.** Reconcile each port's wired adapters with per-adapter run records for success, errors, ordering and readback. Flag divergent results or a joint pass that skips production. Report unavailable cases as unknown. Accept separate runs of equivalent shared cases.
 
 **Purpose.** Check that the in-memory adapter used in feature tests behaves like production adapters. Types check only their shape.
 
@@ -903,17 +911,17 @@ For a contract change, stage the new suite first. Keep the old suite active for 
 
 **Where it lives.** `tests/contract/<port>/` with test adapters beside the suite.
 
-**Proof.** Make the in-memory adapter return a stale value after a write. Only that adapter must fail.
+**Proof.** Make the in-memory adapter return a stale value after a write. Only that adapter must fail. Require separate passing records after correction. Omitting an adapter run cannot count as parity.
 
 **Exceptions.** A remote sandbox may be unreliable or unable to reproduce some errors. List skipped cases by adapter with an expiry.
 
-If a case fails, investigate the failure or delete the case with a recorded reason. Never rerun a failing case just to get a pass.
+Investigate a failure against the published contract. If the case itself is wrong, correct or retire it in a separate guard change with evidence and human owner approval (M35). Never rerun a failing case just to get a pass.
 
 <a id="eng-m25"></a>
 
 ### M25. Test doubles only at declared ports
 
-**ENG-M25 · Audit.** Find fakes, mocks and patched dependencies. Can the substitute behave differently from the real dependency without a failing contract check?
+**ENG-M25 · Audit.** Find replacements through fixtures, patching helpers and injection sites. Compare assumptions with the real boundary and M24 results. Flag a double that can invent behavior undetected. Preserve tests using real dependencies or explicit deterministic inputs.
 
 **Purpose.** Keep tests independent of internal calls. Use only doubles covered by the port's contract suite (M24).
 
@@ -935,7 +943,7 @@ Then use the registered test adapter.
 
 **Where it lives.** `lint/rules/double-off-port/`.
 
-**Proof.** A test that replaces an internal function and asserts its call count must produce two failures.
+**Proof.** A test that replaces an internal function and asserts its call count must produce two failures. Allow the same scenario using a contract-tested port adapter and an assertion on the result.
 
 **Exceptions.** Register the clock and random source as ports to control them in tests. Baseline existing tests under M31.
 
@@ -943,16 +951,16 @@ Then use the registered test adapter.
 
 ### M26. Refactor pin from the base branch
 
-**ENG-M26 · Audit.** Inspect a refactor and its verification job. Were expectations taken from the pre-change revision? Could editing the tests in the same change conceal a regression?
+**ENG-M26 · Audit.** Identify behavior-preserving changes from diffs as well as labels. Match prior tests, fixtures and discovery settings to the candidate run. Flag editable expectations or disappearing tests. Keep a trusted external comparison covering the same contract. Route intentional differences to design review.
 
 **Purpose.** Verify that a structural change preserves the behavior covered by the previous interface tests and contract suites.
 
-**Kind and level.** CI check, L3.
+**Kind and level.** The required static check for the source and identity of the pinned tests is L3. Running those tests against the candidate verifies behavior at L4.
 
-**Trigger.** Run on changes marked `kind: refactor` or `kind: deepening`, every change M34 opens and reshape commits M4 adds to feature changes.
+**Trigger.** Run on changes marked `kind: refactor` or `kind: deepening`, every change M34 opens and reshape commits M4 adds to feature changes. Check the diff against the label so a relabeled reshape cannot silently skip the pin.
 
 1. Take interface tests and contract suites from the base commit. For M4 reshape commits, use the feature change's last commit before the reshape.
-2. Run those tests against the head commit's source. Normalize snapshot noise such as timestamps.
+2. Run those tests against the head commit's source. Check that required tests and fixtures were actually discovered. Normalize only fields demonstrated to be irrelevant to the contract.
 3. Fail every unexpected behavior change. Editing an assertion cannot turn a regression into a passing refactor.
 4. For an intentional behavior change, reclassify the change as a feature and explain each approved difference in M27.
 5. If an export change prevents a base test from building, require `kind: reshape` and human review.
@@ -967,7 +975,7 @@ mark the change "kind: feature" and list the case under approved behavior change
 
 **Where it lives.** `tools/arch/checks/refactor-pin/`.
 
-**Proof.** Rerun a past refactor that accidentally changed behavior. The affected test must fail.
+**Proof.** Rerun a past refactor that accidentally changed behavior. The affected test must fail. Keep the legitimate private rewrite green. Changing both behavior and the head test must still fail the base comparison.
 
 **Exceptions.** If a test fails because it depends on internals, rewrite it against the interface in an earlier change (M23).
 
@@ -977,7 +985,7 @@ mark the change "kind: feature" and list the case under approved behavior change
 
 ### M27. Design record gate
 
-**ENG-M27 · Audit.** Pick a structural change. Find the prior decision about state ownership, caller obligations and behavior changes. Record missing evidence separately from a flawed decision.
+**ENG-M27 · Audit.** Derive structural edits from the diff, including renames and bypasses. Match each to prior ownership, caller obligations, alternatives and approved behavior changes. Distinguish a missing adopted gate from inaccessible deliberations. Accept linked decisions and justified mechanical work.
 
 **Purpose.** Before coding, compare who owns state and what callers must know in each design. Record the choice in the change description. Block structural changes from merging without a complete record.
 
@@ -992,7 +1000,7 @@ mark the change "kind: feature" and list the case under approved behavior change
 - A new exception line (M38)
 - Any other edit to a handwritten file under `architecture/`
 
-Ignore files listed in `architecture/generated` and edits to `architecture/baselines/` that only remove entries.
+Also check renamed modules and public paths. Exclude only verified regeneration and tool-produced baseline reductions under M31. A path alone cannot exempt a change.
 
 1. Read the design record block in the change description. Fail if the block is missing or any required field is empty.
 2. Check that the record includes all of these fields.
@@ -1003,7 +1011,7 @@ Ignore files listed in `architecture/generated` and edits to `architecture/basel
    - Interface sketch
    - Dependency category for each new port
    - Approved behavior changes
-3. Require at least two shapes except for a verified mechanical rename. In every case, check the interface sketch against the `surface.lock` delta.
+3. Require at least two shapes except for a verified mechanical rename. In every case, check the interface sketch against the `surface.lock` delta. When M28 applies, the reviewer checks all three alternatives in that same record. A passing two-shape gate alone cannot establish that comparison.
 4. Save the block in `artifacts/design-records/` so reviewers can search past decisions for candidate rules.
 
 ```text
@@ -1015,17 +1023,17 @@ Otherwise list at least two shapes and explain the choice. Use M28 if needed.
 
 **Where it lives.** `tools/arch/checks/design-record/`. Include the record in the repository's change description template.
 
-**Proof.** Add an export without a record. The check must fail. Add a record with just one shape. It must still fail.
+**Proof.** Add an export without a record. The check must fail. Add a record with just one shape. It must still fail. Accept a complete prior decision and a verified mechanical rename using the applicable fields.
 
-**Exceptions.** A pure rename changes paths and counts as structural. A `kind: mechanical` record passes without a design comparison if the export count and parameters stay unchanged.
+**Exceptions.** A pure rename changes paths and counts as structural. A `kind: mechanical` record can omit the comparison only for a verified mechanical rename. Check the one-to-one mapping, callers, compatibility, behavior, ownership and unchanged export count and parameters.
 
 <a id="eng-m28"></a>
 
 ### M28. Design it twice
 
-**ENG-M28 · Audit.** For a hard-to-reverse decision, compare alternatives by who owns state and what callers must know. Count distinct designs, even when one person or agent produced them.
+**ENG-M28 · Audit.** Locate costly interface commitments and compare real alternatives by state ownership, failure semantics and caller effort. Flag cosmetic variations or a choice that ignores its own constraints. Keep a settled design when assumptions still hold. One author can supply distinct options.
 
-**Purpose.** Compare at least three competing interfaces before committing to one. M27 checks that the author recorded a comparison.
+**Purpose.** Compare genuinely different interfaces before committing to one. The full exercise below uses three. [Chapter 3](03%20Making%20an%20existing%20codebase%20agent-ready.md#record-the-design-before-merge) explains when the two-design minimum in M27 suffices.
 
 **Kind and level.** Agent skill, L5.
 
@@ -1042,7 +1050,7 @@ Report the constraints, one paragraph per design and a score table. Name the cho
 
 **Where it lives.** `.agents/skills/design-it-twice/SKILL.md`.
 
-**Proof.** Give the skill a brief whose obvious design repeats a known flaw from the repository's history. The reply must name the flaw and the chosen design must avoid it.
+**Proof.** Give the skill a brief whose obvious design repeats a known flaw from the repository's history. The reply must name the flaw and the chosen design must avoid it. Include a mechanical task where the skill should skip the comparison.
 
 **Exceptions.** Skip the comparison and extra agent runs for mechanical work with one fixed solution. Avoid repeating a settled comparison.
 
@@ -1050,7 +1058,7 @@ Report the constraints, one paragraph per design and a score table. Name the cho
 
 ### M29. Executable caller-view example
 
-**ENG-M29 · Audit.** Trace an example from a new caller’s perspective. Check that it exercises the public API and that the current build verifies it.
+**ENG-M29 · Audit.** Trace copied usage from documentation, examples and contract tests to the current public interface. Check the build executes it and observes the result. Flag stale calls or missing prerequisites. Keep an executable caller test that already shows the supported path.
 
 **Purpose.** Give agents a working example to copy and let authors try the interface as a caller before implementing it.
 
@@ -1071,7 +1079,7 @@ Add <module>/example showing the shortest correct call of <main exports>.
 
 **Where it lives.** `tools/arch/checks/example/`.
 
-**Proof.** Change an export's parameters without updating the example. The example run must fail. Remove the example from a platform fixture module. The check must fail.
+**Proof.** Change an export's parameters without updating the example. The example run must fail. Remove the example from a platform fixture module. The check must fail. Accept a documented public call and verify its expected return value.
 
 **Exceptions.** A non-platform module with one caller needs no example.
 
@@ -1079,11 +1087,11 @@ Add <module>/example showing the shortest correct call of <main exports>.
 
 ### M30. Architecture review with checklist
 
-**ENG-M30 · Audit.** Check reviewer independence and evidence against the current change. Did the review catch introduced risks and distinguish them from old faults?
+**ENG-M30 · Audit.** Reconcile structural triggers and incident history with independent findings and verdicts for each affected revision. Check newly reachable old faults and removed tests. Keep one qualified independent reviewer and separate unchanged defects from regressions.
 
 **Purpose.** Have an agent who did not write the change review structural decisions that automated checks cannot yet judge.
 
-**Kind and level.** Agent skill and review rule, L5. L5 never fails a build. For each important finding, propose a stronger mechanism that would catch it automatically.
+**Kind and level.** Agent skill and review rule, L5. A required gate can block a missing or failing verdict. For each important finding, propose a stronger mechanism that would catch it automatically.
 
 **Trigger.** On every update, the harness starts a reviewer with fresh context. Supply earlier findings and known failures so later rounds can focus on what changed.
 
@@ -1117,9 +1125,9 @@ Report the commit hash and which checklist IDs ran or were skipped. Include each
 
 **Where it lives.** `.agents/skills/arch-review/SKILL.md` and `architecture/checklist`. Put area-specific notes in the corresponding file under `architecture/review-guidance/`.
 
-**Proof.** Run the reviewer on seeded changes in `architecture/review-evals/`. It must find the planted faults and report no findings on the clean set (M40).
+**Proof.** Run the reviewer on seeded changes in `architecture/review-evals/`. It must find the planted faults and report no findings on the clean set (M40). Include an existing defect made newly reachable and an unchanged one. Only the former should block on that basis.
 
-**Exceptions.** A person may override a verdict. Turn each override into an evaluation case. If the reviewer raises too many style issues, improve its guidance before adding a second reviewer.
+**Exceptions.** An authorized person may override a verdict only under the project's policy. Preserve the original decision. An override cannot supply required independent verification or waive guard ownership. Turn each override into an evaluation case. If the reviewer raises too many style issues, improve its guidance before adding a second reviewer.
 
 ## Theme H. Keeping architecture from decaying
 
@@ -1127,7 +1135,7 @@ Report the commit hash and which checklist IDs ran or were skipped. Include each
 
 ### M31. Rule lifecycle: mode and baseline
 
-**ENG-M31 · Audit.** Compare baseline entries before and after a change. Would a copied violation increase the count? Could a new violation replace a resolved one unnoticed?
+**ENG-M31 · Audit.** Compare active modes, trusted baselines and actual findings by rule and occurrence across revisions. Check a verified move, a copy and a replacement despite a falling total. Preserve justified legacy cases and empty baselines. Observation alone cannot establish a block.
 
 **Purpose.** Block new violations while the team clears existing ones. Every L3 rule can use this baseline.
 
@@ -1137,8 +1145,8 @@ Report the commit hash and which checklist IDs ran or were skipped. Include each
 
 1. Record each rule's ID, mode (`off`, `observe` or `enforce`), owner and mode start date in `architecture/rules`. Default to observe. In a new codebase, enforce day-one rules with empty baselines (see 5. Engineering constraints).
 2. In observe mode, log violations to `artifacts/observe/<rule>` without blocking changes. Before switching to enforce mode, the owner reviews the log. The suggested threshold is at most 1 false flag in 20.
-3. In enforce mode, match each violation against `architecture/baselines/<rule>` by file and normalized content fingerprint. Use rename detection so moves add no cases. Fail on any unmatched violation, even if the total count fell.
-4. After each merge, run the baseline tool to drop resolved cases and open a change. Tool-generated reductions need no human owner and may merge under 8. Review, integration and release (M35).
+3. In enforce mode, match each violation against `architecture/baselines/<rule>` by file and normalized content fingerprint. Treat a rename as a candidate match. Verify that the same violation moved without changing scope, then consume its baseline occurrence once. A surviving original plus a copy needs two occurrences. A move into a newly restricted zone needs fresh evaluation. Fail on any unmatched violation, even if the total count fell.
+4. After each merge, run the baseline tool to drop resolved cases and open a change. Only verified reductions produced by the check's own tool follow normal merge rules (M35). Compare occurrences, including multiplicity, against the current base.
 5. Treat any new entry or count increase as a guard change. Fail it unless a human owner used the baseline tool.
 6. Report each baseline's size and trend weekly.
 
@@ -1151,15 +1159,15 @@ ratchet: this change adds a new case of <rule> at <file>.
 
 **Where it lives.** `architecture/rules`, `architecture/baselines/` and `tools/arch/ratchet/`.
 
-**Proof.** With three cases in the baseline, introduce a fourth violation. CI must fail. In a separate change, remove one of the three. After merge, the baseline must contain two.
+**Proof.** With three cases in the baseline, introduce a fourth violation. CI must fail. In a separate change, remove one of the three. After merge, the baseline must contain two. Accept a verified move. Reject a copy even if two other violations disappear. If a file had one violation, it cannot claim that same baseline entry for two identical occurrences.
 
-**Exceptions.** Only in enforce mode may a commit gate offer a bypass after blocking twice in one session.
+**Exceptions.** If local policy allows a commit-only bypass after two blocks, record why verification was skipped. Required CI, human approvals and merge restrictions still apply.
 
 <a id="eng-m32"></a>
 
 ### M32. Legacy marker with expiry and close-out
 
-**ENG-M32 · Audit.** Find each deprecated path, new callers and deletion condition. Check its owner, deadline and any commitment to outside consumers.
+**ENG-M32 · Audit.** Reconcile superseded paths with references, dynamic callers and external commitments. Find new uses, expired deadlines and incomplete removal of shims, packages or tests. Keep an owned compatibility path for a supported outside caller with an explicit close-out condition.
 
 **Purpose.** Delete a superseded implementation in one change when possible (L1). For larger migrations, block new callers while existing callers switch. Leave no shim or parallel path.
 
@@ -1168,7 +1176,7 @@ ratchet: this change adds a new case of <rule> at <file>.
 **Trigger.** Check diffs that reference a legacy target or set `legacy` in a manifest. Check expiry daily.
 
 1. When a design record declares `replaces`, delete the old target or mark it legacy in the same change. The marker names the target, replacement, owner and expiry date. The suggested maximum is 30 days from marking.
-2. Record the current reference count as a baseline. Fail on any new reference.
+2. Record the current callers and reference counts as a baseline. Fail on any new reference after matching verified moves (M31).
 3. After expiry, fail CI on main until the target is gone. Extensions require owner approval.
 4. Block removal of the mark until all six tasks are complete.
    - Delete the old implementation.
@@ -1176,7 +1184,7 @@ ratchet: this change adds a new case of <rule> at <file>.
    - Route all callers through the new path and remove the branch.
    - Delete tests specific to the old path.
    - Remove the feature flag definition.
-   - Keep the rule file and rewrite it for the new contract.
+   - Preserve the rule's intent under the new contract. Land required guard edits separately under M35.
 5. After close-out, update documentation that mentions the old path. Keep checking the reference count against zero to prevent reintroduction.
 
 **Message.**
@@ -1191,7 +1199,7 @@ legacy-expired: <target> passed its expiry on <date> and still has <n> reference
 
 **Where it lives.** Marks in `module.manifest` or `architecture/rules`. Check in `tools/arch/checks/legacy/`.
 
-**Proof.** Mark a fixture export legacy. Adding a caller must fail. Setting expiry to yesterday must fail CI on main.
+**Proof.** Mark a fixture export legacy. Adding a caller must fail. Setting expiry to yesterday must fail CI on main. Keep a migrated caller green. Swapping an old caller for a new one at the same total must fail.
 
 **Exceptions.** Scheduled deletion applies only to internal code. For interfaces with outside users, get human approval to mark `external-contract: true`.
 
@@ -1199,13 +1207,13 @@ legacy-expired: <target> passed its expiry on <date> and still has <n> reference
 
 ### M33. Unused export and orphan detector
 
-**ENG-M33 · Audit.** Check apparent dead exports against dynamic loading, reflection, generated roots and external consumers before recommending deletion.
+**ENG-M33 · Audit.** Compare unreferenced exports and files against real roots, reflection, generated registration and external users. Flag proven orphans and missing roots in deletion checks. Keep published interfaces while support applies. Unknown external use needs investigation before deletion.
 
 **Purpose.** Delete unused code before agents copy it. Structure (L1) and types (L2) alone cannot remove dead code.
 
 **Kind and level.** CI check, L3.
 
-**Trigger.** On each change, check only unused additions and code that became unused in this change. Scan the whole repository nightly and send the deletion list to M34 for draft changes.
+**Trigger.** On each change, check only unused additions and code that became unused in this change. Periodically scan the repository for candidates. Send verified candidates to M34 only if the team has enabled that workflow.
 
 | Item | When to flag it |
 | --- | --- |
@@ -1224,7 +1232,7 @@ Delete <export>, its internal code and its tests in this change.
 
 **Where it lives.** `tools/arch/checks/unused/`.
 
-**Proof.** Remove a fixture export's only caller. Separately, add an export nobody calls. Both changes must fail.
+**Proof.** Remove a fixture export's only caller. Separately, add an export nobody calls. Both changes must fail. Keep a runtime-discovered feature reachable through a verified registration root.
 
 **Exceptions.** Runtime lookup by name can hide callers. Count reserved files (M12) as reachable through the generated root. List external interfaces, including those marked `external-contract: true` (M32), as roots in `architecture/boundaries`.
 
@@ -1232,16 +1240,16 @@ Delete <export>, its internal code and its tests in this change.
 
 ### M34. Nightly deepening automation
 
-**ENG-M34 · Audit.** If unattended cleanup runs, sample a draft. Check the before and after counts, behavior proof, review independence and stop conditions.
+**ENG-M34 · Audit.** Identify all scheduled cleanup tasks and reconcile eligible, skipped, rejected and surviving drafts with the base pin, before and after counts, independent review and pause history. Flag guard edits or behavior changes. Keep manual maintenance when automation adds little.
 
 **Purpose.** Reduce existing violations through small, independently reviewed changes.
 
 **Kind and level.** Automation, L5.
 
-**Trigger.** Enable only after humans trust manual runs (see wave 6). Run nightly only when main is green and M26 is in enforce mode.
+**Trigger.** Enable only after humans trust manual runs (see wave 6). Run nightly only when main is green and M26 and M40 are enforced.
 
 1. Run `tools/arch report` to rank candidates. Include the largest clone groups, baselined violations with the most callers, unused exports and modules over budget. Also include expiring legacy marks (M32) and exceptions (M38). The suggested expiry window is 30 days.
-2. Skip excluded areas and files touched by open changes. Select the highest-ranked candidates that share no files. The suggested batch is three.
+2. Skip excluded areas and files touched by open changes. Select the highest-ranked candidates that share no files. The suggested batch is three. Limit starts to remaining draft slots and owner review capacity.
 3. Use a separate agent and branch per candidate. Open a draft marked `kind: deepening` and run M26.
 4. If removing an export prevents a base test from compiling, stop automated work. Preserve the failure evidence and refer the change for supervised reshape review.
 5. If a fix requires a guard file edit (M35), stop and notify its human owner. The job must never edit guards.
@@ -1253,7 +1261,7 @@ In each draft description, name the candidate and give the counts before and aft
 
 **Where it lives.** `.agents/skills/nightly-deepening/SKILL.md`. Schedule in CI config. Ranking in `tools/arch/report/`.
 
-**Proof.** Seed a fixture repository with one clone group of four copies. One nightly run must open a draft that removes the group and passes the refactor pin.
+**Proof.** Seed a fixture repository with one clone group of four copies. One nightly run must open a draft that removes the group and passes the refactor pin. Repeat with a conflicting open change and confirm no overlapping draft opens.
 
 **Exceptions.** List areas under active redesign in `exclude` to avoid unnecessary edits.
 
@@ -1263,7 +1271,7 @@ In each draft description, name the candidate and give the counts before and aft
 
 ### M35. Checks read from the base branch
 
-**ENG-M35 · Audit.** Trace which revision supplies the checks and their configuration. Can a change pass by weakening the very rule that would reject it?
+**ENG-M35 · Audit.** Trace every required check and review input from trusted revision through execution to host enforcement. Include build-selection helpers in the control tool, scripts, dependencies, mutable configuration and alternate merge routes. Flag a candidate able to weaken its own judge. Keep a separately protected equivalent check.
 
 **Purpose.** Prevent a change from passing CI by weakening its own checks.
 
@@ -1274,11 +1282,12 @@ In each draft description, name the candidate and give the counts before and aft
 1. Protect checks, rule data, baselines, exceptions, review guidance, agent instructions, skills and the CI configuration that runs them. Include all of the following.
    - `lint/`, `architecture/`, `tools/arch/` and `tests/contract/`
    - `.agents/skills/`, including each verification skill's `features/` map
+   - The control tool in `tools/control-<app>/`, including the helpers that identify the running build and collect evidence
    - The comparison harness and its visual baselines
    - `AGENTS.md` and CI config
 
    M38 covers exception lines in source.
-2. Run the base commit's guards against the head source. For guard edits, run both versions and label the change `changes-guards`. A human owner must approve and merge guard changes. Agents may never merge them.
+2. Run the base commit's guards against the head source. Follow the base configuration through imported scripts, plugins, fixtures and decisions about which jobs run. Keep candidate code away from credentials that can publish a trusted pass. For guard edits, run both versions separately and label the change `changes-guards`. A human owner must approve and merge guard changes. Agents may never merge them. For exceptions, the approving rule owner must also be independent of the author (M38).
 3. Reject changes that mix guard and product edits. Both exceptions below require a human owner.
    - **New rule.** Allow only mechanical fixes that clear every violation of the new rule without weakening any existing check.
    - **Inline exception.** If an M38 exception cannot be separated from the statement it covers, allow only that statement and its exception. Reject unrelated edits and check the exception against the base rule.
@@ -1292,17 +1301,17 @@ Move the guard edit into a change of its own. A human owner must approve it.
 
 **Where it lives.** CI config. Protected paths in `architecture/rules`.
 
-**Proof.** Delete a rule and add code it forbids in one fixture change. The base rule must still fail the change.
+**Proof.** Delete a rule and add code it forbids in one fixture change. The base rule must still fail the change. Also change the control tool's health check to accept a stale process. The trusted tool must still reject the wrong build. A separate owner-approved guard update must still run both versions.
 
-**Exceptions.** Generated files under `architecture/`, including the exception ledger, may accompany application edits. M18 checks them for drift.
+**Exceptions.** A generated mirror such as the exception ledger may accompany its source when trusted regeneration matches exactly (M18). Changes to the source, generator or effective permission retain their own guard requirements. A generated ledger never authorizes an exception.
 
-Baseline edits may merge normally without a human owner only when the check's tool generates them solely to remove entries or lower counts (M31). Any added entry or increased count requires guard review.
+Baseline edits may merge normally without a human owner only when the check's tool generates them solely to remove occurrences or lower counts within existing entries after verified moves (M31). Any added entry or increased count requires guard review.
 
 <a id="eng-m36"></a>
 
 ### M36. Rule admission test
 
-**ENG-M36 · Audit.** Read a rule alongside a known mistake and a valid near miss. Does it reject the first, accept the second and explain the fix?
+**ENG-M36 · Audit.** Match introduced and revised rules to an observed fault or approved preventive case, a valid near miss and an actionable diagnostic. Flag a rule that accepts its bad case or rejects the supported replacement. Keep an existing check with equivalent discrimination.
 
 **Purpose.** Admit a rule only if it catches a real mistake, accepts valid code and tells the agent how to fix the mistake.
 
@@ -1330,7 +1339,7 @@ A rule must fail on a real past mistake and tell the agent what to do instead.
 
 **Where it lives.** `lint/rules/<rule-id>/`. Test in `tools/arch/checks/rule-admission/`.
 
-**Proof.** Submit a fixture rule that passes its bad fixture. Separately, omit the replacement from a message. Admission must fail both times.
+**Proof.** Submit a fixture rule that passes its bad fixture. Separately, omit the replacement from a message. Admission must fail both times. Also reject a rule that flags its good fixture. Admit the repaired rule with both outcomes verified.
 
 **Exceptions.** For a new boundary with no past mistakes, a human can mark `evidence: preventive`. In that case, one constructed violation can replace the real fixture and two past occurrences (chapter 5).
 
@@ -1340,13 +1349,13 @@ Before enforcement, the rule owner reads each message once to catch wording the 
 
 ### M37. Rule-to-enforcer table check
 
-**ENG-M37 · Audit.** Pick a recurring written instruction. Find the actual control, prove it runs or identify why judgment remains necessary.
+**ENG-M37 · Audit.** Reconcile standing instructions and local overrides with named controls, actual levels, run records and bypasses. Flag a missing or ineffective enforcer and unsupported claims of blocking. Keep explicit human judgment where a fixed check would reject valid work.
 
 **Purpose.** Show what enforces each written rule. Drop rows once the mistake becomes impossible. If an unenforced mistake recurs, encode the constraint in the structure.
 
 **Kind and level.** CI check, L3, over L5 text.
 
-**Trigger.** Changes to `AGENTS.md` or `architecture/rules`.
+**Trigger.** Changes to `AGENTS.md`, `architecture/rules` or the referenced enforcers, including moves and deletions.
 
 1. Read each rule, level and enforcer path from the table in `AGENTS.md`. Verify every path exists.
 2. Check both directions. Every L3 enforcer must appear in `architecture/rules`. Every registered rule must appear in the table.
@@ -1362,7 +1371,7 @@ Build the enforcer with the correct-architecture skill, or mark the row L5 and s
 
 **Where it lives.** Table in `AGENTS.md`. Check in `tools/arch/checks/rule-table/`.
 
-**Proof.** Delete a rule folder named in the table. Separately, add an L5 row with no reason. Both checks must fail.
+**Proof.** Delete a rule folder named in the table. Separately, add an L5 row with no reason. Both checks must fail. Accept an existing control and a justified judgment call. A reachable file alone proves no enforcement.
 
 **Exceptions.** Keep judgment calls with no enforcer at L5 and count them toward the limit. Put design notes in the change description (M27).
 
@@ -1370,11 +1379,11 @@ Build the enforcer with the correct-architecture skill, or mark the row L5 and s
 
 ### M38. Exceptions as architecture changes
 
-**ENG-M38 · Audit.** Trace each bypass to its scope, owner, expiry and original decision. Check whether a broader or expired exception could still pass.
+**ENG-M38 · Audit.** Find suppressions in code, configuration, allowlists and ledgers. Match each to its exact rule, affected line, reason, independent owner decision and expiry. Flag broad or stale relief. Keep a narrow current exception after verifying its neighboring line remains checked.
 
 **Purpose.** Review each one-line exception as a guard change, just like a boundary map edit.
 
-**Kind and level.** CI check and review rule, L3.
+**Kind and level.** Static checks enforce scope and expiry (L3). The independent human rule owner judges the reason and must approve and merge (L6).
 
 **Trigger.** Check additions, edits and removals of exception lines. Check expiry daily.
 
@@ -1397,7 +1406,7 @@ If that path cannot work, say why in the design record. The rule may need to cha
 
 **Where it lives.** Exception lines in source. Ledger at `architecture/exceptions.generated`. Check in `tools/arch/checks/exceptions/`.
 
-**Proof.** Test three fixtures separately. A file-wide suppression, a valid exception without a design record and an exception that expired yesterday must each fail.
+**Proof.** Test three fixtures separately. A file-wide suppression, a valid exception without a design record and an exception that expired yesterday must each fail. Accept the properly approved single line and confirm the same fault next to it still fails.
 
 **Exceptions.** M6 steps 2 and 3 never allow exceptions.
 
@@ -1407,31 +1416,31 @@ For urgent production fixes, `hotfix` may defer only ordinary review. Before mer
 
 ### M39. Correct architecture at the highest level
 
-**ENG-M39 · Audit.** Follow a repeated failure from incidents to a structural improvement. Show a replay that the new control catches and a valid case it leaves alone.
+**ENG-M39 · Audit.** Group corrections, incidents, exceptions and reverts by repeated decision. Find an unaddressed cause or a reminder that leaves the same error reachable. Keep a simpler structural repair if it blocks the fault and preserves valid work. Identify judgment that remains necessary.
 
-**Purpose.** After two instances of the same structural mistake, use the highest enforcement level that can prevent a third.
+**Purpose.** Investigate repeated structural mistakes. Prefer the simplest effective correction that prevents recurrence.
 
-**Kind and level.** Agent skill, L5. It produces L1 through L4 mechanisms.
+**Kind and level.** Agent skill, L5. Prefer an effective L1 through L4 control where feasible. Record the remaining judgment and responsible reviewer otherwise.
 
 **Trigger.** A reviewer or operator repeats a structural correction, an exception reason recurs (M38), a baseline grows or an important M30 finding recurs.
 
-1. Group occurrences from reverts, review findings, exception lines and observe logs by fault. Require two occurrences per class.
+1. Group occurrences from reverts, review findings, exception lines and observe logs by fault. Confirm two distinct occurrences before calling it a pattern. Rank patterns by total preventable harm and effort.
 2. Start at L1 Structure and work through the six levels in order, up to L6 Human review. Stop at the first level that works. Record why each higher level failed.
-3. Build the mechanism, prove it on a real case (M36) and update the rule table (M37). Obtain human approval.
+3. Keep an existing control if it already covers the fault. If a new rule is warranted, prove it on a real case and a valid alternative (M36), update the rule table (M37) and obtain human approval.
 
 Report each class with two occurrences, the chosen level and reasons for rejecting higher levels. Include the proof command, its output and table rows added or removed.
 
 **Where it lives.** `.agents/skills/correct-architecture/SKILL.md`. See Reference B for the skill draft.
 
-**Proof.** Supply two real changes with the same structural fault. The resulting rule must use one as its bad fixture and pass M36.
+**Proof.** Supply two real changes with the same structural fault. A proposed rule must use one as its bad fixture and pass M36. If a structural repair removes the fault, show why no new rule is needed. Replay a similar valid change. A repair that also blocks it needs revision.
 
-**Exceptions.** A single incident never qualifies. Submit the skill's guard edits separately (M35). A human owner approves and merges them.
+**Exceptions.** A single incident does not establish a pattern. Address serious first faults immediately. M36 allows preventive checks. Submit the skill's guard edits separately (M35). A human owner approves and merges them.
 
 <a id="eng-m40"></a>
 
 ### M40. Reviewer eval set
 
-**ENG-M40 · Audit.** Compare a reviewer change against previous faults and clean controls. Check whether apparent gains came from different cases, leaked answers or more false alarms.
+**ENG-M40 · Audit.** Match reviewer versions to held-back faults, clean alternatives and overrides. Compare raw findings, verification and final decisions. Flag leaked answers, lost critical findings and new false alarms. Keep equivalent explanations and investigate genuine new faults on presumed clean cases.
 
 **Purpose.** Block skill changes that lower test-set recall or raise the rate of important findings on clean controls.
 
@@ -1444,13 +1453,13 @@ Keep a fixed set of cases in `architecture/review-evals/`. Store the repository 
 | Case | How to choose it |
 | --- | --- |
 | Real | Use changes reverted or reworked for structural reasons after merge, plus changes a maintainer rejected before merge. Add every human override and every structural rework after an approved review. |
-| Seeded | Plant one fault per case and switch off the matching deterministic rule. |
+| Seeded | In a disposable evaluation copy, isolate the judgment being tested. Keep real branch protections intact. Include variants whose location the reviewer has to discover. |
 | Control | Choose stable merged changes of similar size with no known fault. |
 
-1. Recreate each commit in a plainly named folder that gives no hint of the test. Run the skill several times per case. Use a different model as judge when available.
+1. Keep answer keys, grading data, revealing history and other candidates outside the reviewer's accessible workspace. Recreate the relevant source and diff in a plainly named folder. Check traces for leaks and repeat any exposed comparison with fresh cases. Run the skill several times per case. Use a different model as judge when available.
 2. Measure recall against the answer keys at three stages to see where faults drop out of the review. Score raw findings, verified findings and the final review separately.
 3. Give credit only for a correct description of the fault. Count a correct file with the wrong explanation as a miss. A required fix tagged as a nit also counts as a miss.
-4. Measure the rate of important findings on controls. Compare averages across runs. Merge only if test-set recall holds or improves and the control rate holds or falls.
+4. Verify new findings on controls before counting false alarms. Preserve per-case misses and reject any loss on a required critical case. Compare averages across runs. Merge only if test-set recall holds or improves and the control rate holds or falls.
 
 **Message.**
 ```text
@@ -1461,7 +1470,7 @@ Revise the change. Do not edit the test set to pass.
 
 **Where it lives.** `architecture/review-evals/`. Harness in `tools/arch/eval/`.
 
-**Proof.** Delete one checklist item from the skill. Recall must drop for the cases it covers and the check must fail.
+**Proof.** Delete one checklist item from the skill. Use a case whose only detection path depended on that item. The evaluation must reject a lost finding. If another path still catches it, investigate whether the item is redundant. Include a clean alternative and a harmless wording edit with the same verdict.
 
 **Exceptions.** Before acting on scores, check that every run completed the task and that the scenario matters. Confirm that the gap persists across trials and available models (see 10. Improving the engineering system).
 
@@ -1476,7 +1485,7 @@ Small sets invite overfitting. Stop tuning when further gains depend on fitting 
 | New project or fast prototype | Enforce the day-one set before agents establish conflicting patterns. |
 | Existing prototype | Refactor to the intended structure before increasing change volume. |
 
-One engineer using agents can produce as many changes as a large group. Even small teams need fixed frameworks, visible conventions, merge-blocking checks and restricted credentials. Weigh the cost of a rewrite or deep refactor case by case. See 1. How agents work with software for costs, stages of trust and team adoption.
+Use this order as a dependency guide. Choose only mechanisms that address a demonstrated risk or adopted requirement. Keep working controls in force and test a simpler alternative before extending the toolchain. See 1. How agents work with software for costs, stages of trust and team adoption.
 
 ### The first five on an existing codebase
 
@@ -1490,7 +1499,7 @@ Check the wave 1 prerequisites below. These five mechanisms require no code move
 
 ### Waves
 
-Begin each wave only when all conditions in its last column hold. Allow for hundreds of changes in wave 3 when moving an existing application.
+For a team adopting this entire example, check the dependencies below. A focused change needs only the prerequisites of its own controls.
 
 | Wave | Mechanisms | What must be true first |
 | --- | --- | --- |
@@ -1503,4 +1512,4 @@ Begin each wave only when all conditions in its last column hold. Allow for hund
 
 ### A new codebase
 
-From the first commit, enforce M1, M5, M6, M11, M12, M14, M16, M31, M35 and M38 with empty baselines. Add the remaining mechanisms in wave order as their prerequisites are met.
+Consider M1, M5, M6, M11, M12, M14, M16, M31, M35 and M38 as the relevant boundaries appear. Start adopted checks with empty baselines. Have a human owner establish the first trusted guards before relying on a base revision. A single-zone program needs no second zone to demonstrate M14.

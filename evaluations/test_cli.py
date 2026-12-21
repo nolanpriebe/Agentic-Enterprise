@@ -37,6 +37,11 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(catalog["chapters"]), 10)
         for chapter in catalog["chapters"].values():
             self.assertEqual(set(chapter), {"decision", "inspect", "gap", "accept"})
+        for chapter in catalog["chapters"]:
+            self.assertIn(f"CH-{chapter}.A", catalog["procedures"])
+            self.assertIn(f"CH-{chapter}.B", catalog["procedures"])
+        for fields in catalog["procedures"].values():
+            self.assertEqual(set(fields), {"title", "trace", "flag", "keep", "fix"})
         self.assertIn(f"Engineering {version}: {len(catalog['mechanisms'])} IDs checked", summary)
 
         archive = repo / "dist" / f"engineering-{version}.zip"
@@ -48,13 +53,24 @@ class CliTests(unittest.TestCase):
         audit = [sys.executable, str(unpacked / "tools/audit.py")]
         plan = json.loads(subprocess.check_output([*audit, "plan", "--chapter", "2"], text=True))
         self.assertIn("ENG-M11", plan["checks"])
+        self.assertEqual(plan["checks"]["CH-02.A"], catalog["procedures"]["CH-02.A"])
+        self.assertEqual(plan["checks"]["CH-02"]["inventory"], catalog["chapters"]["02"]["inspect"])
+        self.assertNotIn("CH-01.A", plan["checks"])
         self.assertEqual(plan["version"], version)
         rows = {key: {"status": "unverified", "evidence": "No target", "next": "Read source"}
                 for key in plan["checks"]}
         args = [*audit, "check", "--chapter", "2", "--revision", "abc"]
         data = dict(version=version, revision="abc", checks=rows)
         result = subprocess.check_output(args, input=json.dumps(data), text=True)
-        self.assertEqual(json.loads(result)["unverified"], len(rows))
+        summary = json.loads(result)
+        self.assertEqual((summary["book"], summary["version"], summary["revision"]), ("engineering", version, "abc"))
+        self.assertEqual(summary["unverified"], len(rows))
+        self.assertEqual(summary["population"]["CH-02"]["coverage"], "unknown")
+        child = rows.pop("CH-02.B")
+        failed = subprocess.run(args, input=json.dumps(data), text=True, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("Missing checks: CH-02.B", failed.stderr)
+        rows["CH-02.B"] = child
         del rows["ENG-M11"]
         failed = subprocess.run(args, input=json.dumps(data), text=True, capture_output=True)
         self.assertNotEqual(failed.returncode, 0)

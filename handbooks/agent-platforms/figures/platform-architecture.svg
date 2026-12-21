@@ -1,79 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="602" viewBox="0 0 1000 602" role="img" aria-labelledby="title desc">
-  <title id="title">Replacing one service’s serialization library</title>
-  <desc id="desc">The service must preserve the wire format, including rounding for its consumer. In this illustrative example, admission depends on stop status, service quota and reviewer availability. The agent can only draft a change. Cancellation blocks new writes while pending writes are checked. The repository confirms the draft revision. Only the service owner can release it. Match the revision to the release and its seven-day outcome. Use rollbacks and review delays to decide whether to admit more work.</desc>
-  <rect width="1000" height="602" fill="#ffffff"/>
-  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45">
-    <text x="32" y="49" font-size="31" font-weight="700">Replacing one service’s serialization library</text>
-    <text x="968" y="47" text-anchor="end" font-size="20" fill="#465f74">Illustrative example</text>
-    <path d="M32 73H968 M97 165H712 M97 256H712 M97 489H712" fill="none" stroke="#c5d1d9" stroke-width="1.6"/>
-
-    <!-- The solid path follows one task. -->
-    <path d="M56 143V176 M56 234V267 M56 325V408 M56 466V512" stroke="#385771" stroke-width="3" fill="none"/>
-    <path d="M49 172h14l-7 12Z M49 263h14l-7 12Z M49 404h14l-7 12Z M49 508h14l-7 12Z" fill="#385771"/>
-    <g fill="#e7eff5">
-      <circle cx="56" cy="119" r="25"/>
-      <circle cx="56" cy="210" r="25"/>
-      <circle cx="56" cy="301" r="25"/>
-      <circle cx="56" cy="442" r="25"/>
-    </g>
-    <circle cx="56" cy="545" r="25" fill="#006e68"/>
-    <g fill="none" stroke="#192f45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M51 108H45V132H67V108H61 M51 105H61V111H51Z M51 118H61 M51 124H58"/>
-      <path d="M43 221V199H49V221Z M63 221V199H69V221Z M49 210H59 M55 206L59 210L55 214"/>
-      <rect x="42" y="290" width="28" height="22" rx="2"/>
-      <path d="M48 296L53 301L48 306 M57 306H63"/>
-      <circle cx="49" cy="433" r="3"/>
-      <circle cx="49" cy="451" r="3"/>
-      <circle cx="64" cy="451" r="3"/>
-      <path d="M49 436V448 M64 448V439Q64 433 58 433H56 M60 429L56 433L60 437"/>
-      <path d="M44 545L52 553L68 536" stroke="#ffffff" stroke-width="3.6"/>
-    </g>
-
-    <g font-size="23" font-weight="700">
-      <text x="97" y="127">Assignment</text>
-      <text x="97" y="218">Admission</text>
-      <text x="97" y="309">Execution</text>
-      <text x="97" y="450">Destination</text>
-      <text x="97" y="539" fill="#006e68">Verified</text>
-      <text x="97" y="566" fill="#006e68">outcome</text>
-    </g>
-    <g font-size="21">
-      <text x="273" y="113">Preserve the wire format, including how</text>
-      <text x="273" y="140">the service rounds values for its consumer.</text>
-      <text x="273" y="204">Start only if the task is active, service quota</text>
-      <text x="273" y="231">remains and a reviewer has time.</text>
-      <text x="273" y="295">Give the run a draft-only identity,</text>
-      <text x="273" y="322">scoped tools and its own workspace.</text>
-      <text x="273" y="436">Confirm the draft revision in the repository.</text>
-      <text x="273" y="463" font-weight="700">Only the service owner can release it.</text>
-      <text x="273" y="539">Match the revision to the release. Did it</text>
-      <text x="273" y="566">hold for seven days or roll back?</text>
-    </g>
-
-    <rect x="89" y="346" width="623" height="48" rx="6" fill="#fff0e9"/>
-    <g fill="#9b3522">
-      <path d="M56 370H105" stroke="#9b3522" stroke-width="2.5"/>
-      <path d="M99 355H111L120 364V376L111 385H99L90 376V364Z"/>
-      <path d="M97 370H113" stroke="#ffffff" stroke-width="3"/>
-      <text x="133" y="377" font-size="20" font-weight="700">If cancelled</text>
-      <text x="273" y="377" font-size="20">Block new writes. Check any already sent.</text>
-    </g>
-
-    <!-- The return path informs admission for another service. -->
-    <g fill="#006e68">
-      <path d="M729 545H853Q870 545 870 528V459 M870 296V227Q870 210 853 210H739"
-            fill="none" stroke="#006e68" stroke-width="3" stroke-dasharray="8 6"/>
-      <circle cx="729" cy="545" r="5"/>
-      <path d="M725 210L741 202V218Z"/>
-      <g text-anchor="middle">
-        <text x="870" y="327" font-size="23" font-weight="700">Next service</text>
-        <g font-size="21">
-          <text x="870" y="362">Use review delays</text>
-          <text x="870" y="389">and rollbacks to</text>
-          <text x="870" y="416">decide whether to</text>
-          <text x="870" y="443">admit more work.</text>
-        </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="1030" viewBox="0 0 1030 1030" role="img" aria-labelledby="title desc">
+  <title id="title">Hosted migration with draft access and independent verification</title>
+  <desc id="desc">People and events queue tasks. The controller consults durable run records and controls admission. An operator can pause the campaign. The controller holds the queue, stops the isolated worker and revokes the connector grant. Only the campaign owner authorizes resumption. A harness sends context to the model and evaluates proposed actions. It calls tools in one checkout. A protected job checks the exact candidate. The connector verifies the grant, branch and proof, then saves the pending action in run history before sending a draft. It records any reply independently of the worker. Only the service owner can release. A read-only verifier checks the repository, CI and deployment history, including writes already sent. Review delays and rollbacks inform admission.</desc>
+  <rect width="1030" height="1030" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45" font-size="21">
+    <!-- Durable control remains outside the disposable worker. -->
+    <rect x="20" y="20" width="960" height="217" rx="12" fill="#eef5fb" stroke="#809fbb" stroke-width="2"/>
+    <text x="44" y="64" font-weight="700" font-size="26">Shared control</text>
+    <text x="955" y="63" text-anchor="end">Operator pauses the campaign · Campaign owner authorizes restart</text>
+    <path d="M20 84H980" stroke="#b3c5d4" stroke-width="2"/>
+    <rect x="43" y="108" width="201" height="105" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <rect x="352" y="108" width="310" height="105" rx="7" fill="#254e70"/>
+    <rect x="761" y="108" width="196" height="105" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <g text-anchor="middle">
+      <g font-size="23" font-weight="700">
+        <text x="144" y="153">Task queue</text>
+        <text x="507" y="153" fill="#fff">Run controller</text>
+        <text x="859" y="142">Run history</text>
       </g>
+      <text x="144" y="184">Person or event</text>
+      <text x="507" y="184" fill="#fff">Checks limits and capacity</text>
+      <text x="859" y="171">Task, attempt,</text>
+      <text x="859" y="196">action ID</text>
+    </g>
+    <g fill="none" stroke="#305977" stroke-width="3">
+      <path d="M244 146H341 M673 161H750"/>
+    </g>
+    <path d="M351 146l-14-7v14Z M663 161l14-7v14Z M760 161l-14-7v14Z" fill="#305977"/>
+    <path d="M352 177H255" stroke="#a03826" stroke-width="3"/>
+    <path d="M245 177l14-7v14Z" fill="#a03826"/>
+    <g font-size="20" text-anchor="middle" fill="#254e70">
+      <text x="298" y="134">Task</text>
+      <text x="298" y="203" fill="#963523">Hold</text>
+      <text x="711" y="147">Save</text>
+      <text x="711" y="188">and read</text>
+    </g>
+
+    <g font-size="20">
+      <path d="M27 270H67" stroke="#305977" stroke-width="3"/>
+      <path d="M27 305H67" stroke="#a03826" stroke-width="3"/>
+      <path d="M27 340H67" stroke="#006e68" stroke-width="3.4" stroke-dasharray="9 6"/>
+      <text x="82" y="277" fill="#254e70">Calls and events</text>
+      <text x="82" y="312" fill="#963523">Stop controls</text>
+      <text x="82" y="347" fill="#005e58">Verification</text>
+    </g>
+
+    <!-- Calls and replies across the edge of one isolated worker. -->
+    <rect x="294" y="339" width="311" height="301" rx="12" fill="#f4f6f9" stroke="#8396a7" stroke-width="2" stroke-dasharray="8 5"/>
+    <rect x="318" y="400" width="263" height="78" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <rect x="318" y="554" width="263" height="65" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <rect x="20" y="400" width="143" height="78" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <g font-weight="700" font-size="23" text-anchor="middle">
+      <text x="450" y="379">Isolated worker</text>
+      <text x="450" y="447">Agent harness</text>
+      <text x="92" y="432">Metered</text>
+      <text x="92" y="461">model API</text>
+      <text x="450" y="594">Tools and checkout</text>
+    </g>
+    <g fill="none" stroke="#305977" stroke-width="3">
+      <path d="M370 213V327 M544 339V224 M318 422H174 M163 455H307 M374 478V543 M525 554V489"/>
+    </g>
+    <path d="M370 338l-7-14h14Z M544 214l-7 14h14Z M164 422l14-7v14Z M317 455l-14-7v14Z M374 553l-7-14h14Z M525 479l-7 14h14Z" fill="#305977"/>
+    <g fill="#254e70" font-size="20">
+      <text x="355" y="279" text-anchor="end">Start</text>
+      <text x="531" y="279" text-anchor="end">Run events</text>
+      <text x="231" y="410" text-anchor="middle">Context</text>
+      <text x="231" y="482" text-anchor="middle">Proposal</text>
+      <text x="387" y="523">Call</text>
+      <text x="512" y="523" text-anchor="end">Result</text>
+    </g>
+    <path d="M401 213V327" fill="none" stroke="#a03826" stroke-width="3"/>
+    <path d="M401 338l-7-14h14Z" fill="#a03826"/>
+    <text x="415" y="310" font-size="20" fill="#963523">Stop</text>
+
+    <!-- The protected check reads the candidate but does not trust worker-supplied results. -->
+    <rect x="20" y="539" width="241" height="82" rx="7" fill="#fff" stroke="#6e8ba4" stroke-width="2"/>
+    <g text-anchor="middle">
+      <text x="140" y="572" font-size="23" font-weight="700">Protected check</text>
+      <text x="140" y="601">Exact candidate</text>
+    </g>
+    <path d="M318 586H272 M62 621V714H284" stroke="#305977" stroke-width="3" fill="none"/>
+    <path d="M262 586l14-7v14Z M294 714l-14-7v14Z" fill="#305977"/>
+    <text x="76" y="700" font-size="20" fill="#254e70">Proof</text>
+
+    <!-- This connector alone has repository write access. -->
+    <rect x="295" y="698" width="413" height="85" rx="8" fill="#eef5fb" stroke="#6e8ba4" stroke-width="2"/>
+    <path d="M414 619V687 M357 698V630 M576 213V318H655V687" stroke="#305977" stroke-width="3" fill="none"/>
+    <path d="M414 697l-7-14h14Z M357 620l-7 14h14Z M655 697l-7-14h14Z" fill="#305977"/>
+    <path d="M603 213V293H683V687" stroke="#a03826" stroke-width="3" fill="none"/>
+    <path d="M683 697l-7-14h14Z" fill="#a03826"/>
+    <text x="342" y="676" text-anchor="end" font-size="20" fill="#254e70">Result or timeout</text>
+    <text x="427" y="676" font-size="20" fill="#254e70">Candidate ID</text>
+    <text x="643" y="676" font-size="20" text-anchor="end" fill="#254e70">Grant</text>
+    <text x="696" y="676" font-size="20" fill="#963523">Revoke</text>
+    <g text-anchor="middle">
+      <text x="502" y="732" font-size="23" font-weight="700">Repository connector</text>
+      <text x="502" y="762">Checks run, branch and proof</text>
+    </g>
+
+    <!-- The service team owns the delivery systems and release decision. -->
+    <rect x="20" y="868" width="960" height="142" rx="12" fill="#f4f6f9" stroke="#a2afbc" stroke-width="2"/>
+    <path d="M450 783V821H163V882 M100 868V759H284" stroke="#305977" stroke-width="3" fill="none"/>
+    <path d="M163 892l-7-14h14Z M294 759l-14-7v14Z" fill="#305977"/>
+    <text x="225" y="813" fill="#254e70" font-weight="700">Draft + action ID</text>
+    <text x="115" y="747" fill="#254e70" font-size="20">Host reply</text>
+    <g text-anchor="middle">
+      <g font-size="23" font-weight="700">
+        <text x="163" y="923">Code host</text>
+        <text x="470" y="923">CI</text>
+        <text x="771" y="923">Release system</text>
+      </g>
+      <text x="163" y="955">Branch and pull request</text>
+      <text x="470" y="955">Tests posted revision</text>
+      <text x="771" y="955">Service owner approves</text>
+    </g>
+    <path d="M294 931H347 M581 931H628" stroke="#305977" stroke-width="3"/>
+    <path d="M357 931l-14-7v14Z M638 931l-14-7v14Z" fill="#305977"/>
+
+    <!-- Destination evidence reaches admission independently of run events. -->
+    <rect x="742" y="461" width="238" height="184" rx="9" fill="#eef8f6" stroke="#539188" stroke-width="2"/>
+    <path d="M855 461V265H636V224 M932 213V450 M163 968V988H947V832 M947 810V656 M470 968V988 M771 968V988" stroke="#006e68" stroke-width="3.4" stroke-dasharray="9 6" fill="none"/>
+    <path d="M932 460l-8-15h16Z M636 214l-8 15h16Z M947 646l-8 15h16Z" fill="#006e68"/>
+    <g fill="#005e58" text-anchor="middle">
+      <text x="861" y="500" font-weight="700" font-size="23">Read-only verifier</text>
+      <text x="861" y="539">Matches drafts,</text>
+      <text x="861" y="567">CI and releases</text>
+      <text x="861" y="595">to each attempt</text>
+      <text x="861" y="623">even after a stop</text>
+    </g>
+    <g fill="#005e58" font-size="20">
+      <text x="841" y="307" text-anchor="end">Review delays</text>
+      <text x="841" y="333" text-anchor="end">and rollbacks</text>
+      <text x="894" y="381" text-anchor="middle">Action</text>
+      <text x="894" y="405" text-anchor="middle">ID</text>
+      <text x="932" y="737" text-anchor="end">Destination</text>
+      <text x="932" y="763" text-anchor="end">records</text>
+    </g>
+    <!-- A worker exit cannot erase the pending action. The bridge crosses the verifier read path. -->
+    <path d="M569 783V821H955a12 12 0 0 1 24 0H1008V161H968" stroke="#305977" stroke-width="3" fill="none"/>
+    <path d="M958 161l14-7v14Z" fill="#305977"/>
+    <g text-anchor="middle" fill="#254e70" font-size="20">
+      <text x="746" y="812">Save pending action before send</text>
+      <text x="746" y="846">Record reply when known</text>
     </g>
   </g>
 </svg>

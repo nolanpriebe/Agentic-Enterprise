@@ -8,7 +8,7 @@ from .arena import ask
 
 CHECKERS = ("astra", "fable")
 WRITER = """Write a short handbook passage for someone encountering the problem for the first time.
-Open with what can go wrong in everyday language. Give the reader a concrete action. Keep the useful check and the exception. For an audit field, answer just its question.
+Open with what can go wrong in everyday language. Give the reader a concrete action. Keep the useful check and the exception. For an audit field, preserve its exact role. Scope sets bounds. Inventory finds and reconciles items. Gaps identifies blockers. Coverage accounts for results. Trace follows evidence. Flag names a fault. Keep explains a valid alternative. Fix proposes a small change and a repeatable check. Keep the target read-only.
 Prefer a few short sentences to a dense paragraph. Name who acts. Explain necessary terms through what happens. Remove AI boilerplate, process commentary, vague advice and repeated ideas. If the reader has to translate a sentence into plain English, rewrite it.
 Keep the meaning and the strength of the approved advice. Aim for the same length or shorter. Let any figure illustrate the point without narrating every step.
 Return only a JSON object mapping each target in write to its final text. Each value must start with a letter and stay under 1000 characters. Use plain text without markup, links, labels or semicolons. Use one short paragraph, or separate up to three short paragraphs with a blank line for chapter prose only. Keep audit fields and ENG-M entries on one line."""

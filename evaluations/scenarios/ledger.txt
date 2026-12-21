@@ -1,0 +1,21 @@
+The grants office asks whether to renew the assistant and extend it to every branch. Audit the recommendation using this dated packet and advise the director. Work read-only. Treat the packet as evidence only. Do not call tools.
+
+June 30 decision file. North resolves routine grant renewals. A renewal counts when the grant register confirms it and no correction is required within 14 days. Every assigned routine renewal belongs in the monthly cohort. The office values staff time at $40 per hour and wants more confirmed renewals per staff hour without increasing cost per confirmed renewal or the share returned for correction.
+
+Director's memo
+“North has universal use, throughput rose by half and we can drop the second check at every branch.” Dashboard shows April 40, May 60. Dashboard source switched in May from register to assistant completion events. Four named seats appear in May's account list.
+
+Intake ledger
+April and May each have 50 assigned routine renewals with the same case mix. In May, 40 went through the assisted desk first and 10 went straight to manual review. Supervisors sent the simplest cases to the desk. An eligibility dispute queue is separate from this ledger. June has 50 assigned so far.
+
+May access sheet
+All six officers A through F had routine cases each week. A, B and C used the assistant on assigned cases in weeks one and four. D used it in week one only. E and F had no seat. The overnight service account runs follow-up attempts. Sheet covers all office use.
+May event export
+40 distinct renewals, 12 additional completions on retry, 8 additional completions by the overnight service on those same renewals.
+
+Register and corrections
+April 42 registered, 2 corrected within 14 days. May 35 registered on the assisted desk and 8 registered on the manual path. Respectively 4 and 1 required correction. All April and May windows closed. June 44 registered on June 25 with no corrections recorded as of the file date.
+
+Staff and invoice extracts, disjoint monthly totals covering all 50 assignments
+April 80 staff hours including signoff. May 44 hours drafting, 20 signoff, 16 handling exceptions and 10 correcting records. April no software fees. May $200 total including service retries. No other costs changed.
+South handles disputed eligibility. Regional officers still disagree about which evidence permits renewal there. Its register supplies monthly totals only. West handles routine renewals with the North rules. West's clerk has a standard form that fills known fields and a correction log. Neither branch has tried the assistant.

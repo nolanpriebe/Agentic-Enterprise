@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 
 from tools import publication
 from tools.inbox import adoption, diagrams, routing
+from .test_intake import example_audit
 
 
 SAMPLE = {
@@ -36,11 +37,29 @@ class DiagramTests(unittest.TestCase):
             image = chapter.parent / "figures" / fig.name
             image.parent.mkdir(parents=True)
             image.write_bytes(fig.svg)
-            chapter.write_text('<a id="ch-01"></a>\n\nCheck the order first.\n\n' + fig.markdown, encoding="utf-8")
+            chapter.write_text('<a id="ch-01"></a>\n\nCheck the order first.\n\n' + fig.markdown
+                               + "\n\n" + example_audit("CH-01"), encoding="utf-8")
             publication._check_links([chapter], {chapter, image})
             with patch.object(publication, "BOOK", chapter.parent), \
                     patch.object(routing, "chapters", return_value=[chapter]):
-                self.assertEqual(list(adoption.locations()), ["01:3"])
+                self.assertEqual([k for k, s in adoption.locations().items() if not s.prefix], ["01:3"])
+
+    def test_authored_figure_stays_with_its_lead_when_prose_is_added(self):
+        figure = diagrams.build(SAMPLE).markdown.split("\n\n", 1)[1]
+        with TemporaryDirectory() as tmp:
+            chapter = Path(tmp) / "engineering" / "01 Orders.md"
+            chapter.parent.mkdir()
+            chapter.write_text('<a id="ch-01"></a>\n\nCheck the order first.\n\n' + figure
+                               + "\n\n" + example_audit("CH-01"), encoding="utf8")
+            with patch.object(publication, "BOOK", chapter.parent), \
+                    patch.object(routing, "chapters", return_value=[chapter]):
+                spot = adoption.locations()["01:3"]
+                edit = dict(target="01:3", revision=spot.revision, current=spot.current, kind="new",
+                            operation="after", change="Check receipt age.")
+                self.assertEqual(adoption.preview(edit)["01:3"],
+                                 spot.current + "\n\n" + figure + "\n\nCheck receipt age.")
+                with self.assertRaisesRegex(ValueError, "existing figure"):
+                    adoption.validate(spot, dict(edit, operation="remove", kind="retire", change=""))
 
     def test_sequence_keeps_order_and_wraps_without_losing_text(self):
         rows = [["Laptop", "Orders a label", "Carrier"], ["Laptop", "Passes order 81", "Worker"],

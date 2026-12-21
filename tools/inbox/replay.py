@@ -55,13 +55,12 @@ def resumable(items):
             if resolve_vote(item) != "accepted":
                 continue
             proposal = item["proposal"]
-            if "diagram" in proposal or "figure_hash" in proposal:
-                try:
-                    adoption.reviewed_edits(proposal)
-                    if proposal["diagram"]["source_url"] != figure_source(item["url"]):
-                        continue
-                except ValueError:
-                    continue  # The renderer or reviewed output changed. Request a fresh review.
+            try:
+                adoption.reviewed_edits(proposal)
+                if "diagram" in proposal and proposal["diagram"]["source_url"] != figure_source(item["url"]):
+                    continue
+            except ValueError:
+                continue  # A target, renderer or reviewed passage changed. Request a fresh review.
             check = item.get("consistency")
             if not rows:
                 rows = dict(consistency.passages())

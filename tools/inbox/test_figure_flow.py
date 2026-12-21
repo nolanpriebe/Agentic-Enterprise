@@ -149,7 +149,7 @@ class FigureFlowTests(BookFixture):
             first = inbox.review(URL, inbox.frame, vote)
         ref = f"pending/1/{self.target}/diagram"
         self.checker.return_value = dict(status="covered", reference=ref, reason="Same handoff.")
-        other = dict(self.edit, target="08:inspect", operation="replace", kind="verify")
+        other = dict(self.edit, target="08:inventory", operation="replace", kind="verify")
         with patch.object(arena, "ask", return_value=other):
             second = inbox.review(URL, inbox.frame, vote, [first["proposal"]])
         self.assertEqual(second["status"], "research")
@@ -162,7 +162,7 @@ class FigureFlowTests(BookFixture):
 
     @patch.object(sources, "read", return_value=("Run review trial", []))
     def test_audit_retry_can_move_to_prose_and_no_votes_drop_both(self, read):
-        audit = dict(self.draft, target="10:inspect", operation="replace", kind="verify")
+        audit = dict(self.draft, target="10:inventory", operation="replace", kind="verify")
         run = Mock(return_value={"vote": "no", "reason": "The table alone is as clear."})
         with patch.object(arena, "ask", side_effect=[audit, self.draft]):
             result = inbox.review(URL, inbox.frame, lambda p: arena.compare(p, run))

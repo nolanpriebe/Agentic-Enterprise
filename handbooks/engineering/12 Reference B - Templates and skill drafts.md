@@ -6,14 +6,14 @@
 
 ### What does a new repository need?
 
-Set rules to enforce mode with empty baselines. Create these files and folders on day one.
+Start from the first feature's entry point, supported callers and verification path. Use the following layout as a worked example. Create a folder when it has something to own. Use empty baselines for adopted rules before violations accumulate.
 
 1. Keep `AGENTS.md` short. Include only judgment calls and the rule-to-enforcer table.
 2. Split `src/` by zone (one execution environment, such as a server process or client). Give each `features/<feature>/` folder one entry point. Allow only declarations in `shared/`.
 3. Allow restricted APIs only in the `primitives/` folders under `platform/`.
 4. Put `boundaries`, `state-owners` and `rules` in `architecture/`. Have `tools/arch/` checks read them from the base branch.
-5. Create `lint/rules/` and `tests/` even if nearly empty.
-6. Pair `tools/control-<app>/` with `.agents/skills/verify-<app>/`. Map the three to five most used features first.
+5. Place new lint rules and tests beside their existing counterparts or use `lint/rules/` and `tests/`.
+6. Pair `tools/control-<app>/` with `.agents/skills/verify-<app>/`. Map the first runnable path and a failure it must expose. Expand to other critical or frequently used features.
 7. Keep evidence in `artifacts/` outside source control unless you need an audit trail.
 
 **Existing repository** — Leave code in place initially. Introduce each new rule in observe mode. For new and existing repositories alike, follow “Adoption order” in Reference A.
@@ -25,23 +25,23 @@ Replace names in angle brackets with your own.
 ```text
 repo/
 ├─ AGENTS.md                          agent instruction file: judgment calls only, plus the rule-to-enforcer
-│                                     table (M37); a guard file on a protected path (M35)
-├─ architecture/                      rule data; a protected path (M35)
+│                                     table (M37) · a guard file on a protected path (M35)
+├─ architecture/                      rule data · a protected path (M35)
 │  ├─ boundaries                      zones, layers, allowed edges, effects list, shared roots (M5, M8, M12, M13, M14)
 │  ├─ reserved-files                  reserved file names and what each declares (M12)
 │  ├─ ports                           ports, dependency categories, adapters (M7, M24, M25)
 │  ├─ state-owners                    durable value -> owning module -> readers (M16)
-│  ├─ restricted-apis                 API -> allowed folders -> replacement; workaround class (M20, M22)
+│  ├─ restricted-apis                 API -> allowed folders -> replacement · workaround class (M20, M22)
 │  ├─ capabilities                    external package -> capability -> adapter folder (M21)
 │  ├─ generated                       derived artifact -> source -> command (M18)
 │  ├─ constraints                     file suffix -> banned references (M15)
-│  ├─ rules                           rule id -> mode, owner; legacy marks; protected paths (M31, M32, M35)
+│  ├─ rules                           rule id -> mode, owner · legacy marks · protected paths (M31, M32, M35)
 │  ├─ baselines/<rule>                known violations per rule (M31)
 │  ├─ exceptions.generated            ledger of every exception line (M38)
 │  ├─ checklist                       diff trigger -> question -> evidence (M30)
 │  ├─ review-guidance/<area>          per-area reviewer notes, read from the base branch (M30, M35)
-│  └─ review-evals/                   seeded, real and control cases with answer keys (M40)
-├─ platform/                          the platform every feature builds on; never references src/ (M6)
+│  └─ review-evals/                   grader-only cases and keys, excluded from worker copies (M40)
+├─ platform/                          the platform every feature builds on · never references src/ (M6)
 │  ├─ contracts/                      typed contracts for reserved files and zone messages (M12, M14)
 │  ├─ <zone-a>/primitives/<module>/   the only place restricted APIs are allowed (M20)
 │  ├─ <zone-a>/loader/                receives the generated root at startup (M12)
@@ -59,6 +59,7 @@ repo/
 │  │  │  ├─ entry.test.<ext>          interface tests (M23)
 │  │  │  ├─ core/                     pure decisions, state types (M8, M17)
 │  │  │  └─ internal/                 everything else, including write handles (M1, M16)
+│  │  ├─ ports/<port>/                interface using only shared declarations (M5, M7)
 │  │  └─ adapters/<system>/           one folder per external system, with its parsers (M9, M21)
 │  ├─ <zone-b>/
 │  └─ shared/                         declarations only: domain types, zone contracts (M9, M14)
@@ -78,9 +79,9 @@ repo/
 │  │  ├─ ratchet/                     baseline tool (M31)
 │  │  ├─ report/                      ranked candidates for skills and the nightly job (M4, M10, M34)
 │  │  └─ eval/                        reviewer evaluation harness (M40)
-│  └─ control-<app>/                  control tool and its tests: drives the real app by accessible
+│  └─ control-<app>/                  protected control tool and tests (M35) · drives the app by accessible
 │                                     name, takes snapshots and screenshots
-├─ .agents/skills/                    one folder per skill, each with a SKILL.md file; guard files (M35)
+├─ .agents/skills/                    one folder per skill, each with a SKILL.md file · guard files (M35)
 │  ├─ verify-<app>/                   verification skill
 │  │  ├─ SKILL.md
 │  │  └─ references/features/         feature map: index, one file per feature, cross-cutting flows
@@ -91,7 +92,7 @@ repo/
 │  ├─ arch-review/                    M30
 │  ├─ nightly-deepening/              M34
 │  └─ correct-architecture/           M39
-└─ artifacts/                         proof output; outside source control unless an audit trail is required
+└─ artifacts/                         proof output · outside source control unless an audit trail is required
    ├─ <run>/                          screenshots, recordings, accessibility snapshots, statecharts
    ├─ observe/<rule>/                 observe-mode logs (M31)
    ├─ design-records/                 saved design records (M27)
@@ -102,15 +103,15 @@ Configure M26, M27 and M35 in CI and the change template. Give M3, M13, M22, M23
 
 ### Who can merge a guard change?
 
-Only a human owner can merge a guard change (M35). CI runs checks from the base branch. Guards include checks and rule data (`architecture/`, `lint/rules/`, `tools/arch/checks/`), their CI configuration, baselines, exceptions, review guidance, `AGENTS.md` and `.agents/skills/`. See M35 for all protected paths.
+A human owner must approve and merge a guard change (M35). Exception changes require a human rule owner other than the author (M38). CI runs checks from the base branch. Guards include checks and rule data (`architecture/`, `lint/rules/`, `tools/arch/checks/`), the control tool and its helpers, CI configuration, baselines, exceptions, review guidance, `AGENTS.md` and `.agents/skills/`. See M35 for all protected paths.
 
-Normal merge conditions apply when the check’s own tool **only removes baseline entries or lowers counts**. Adding an entry or raising a count always requires a human owner.
+Normal merge conditions apply when the check’s own tool **only removes baseline entries or lowers counts** within existing entries. Match every remaining occurrence to a distinct base entry by rule, file and normalized content after verified moves. Reject any replacement even if the total falls. Adding an entry or raising a count always requires a human owner.
 
 For layout decisions see Chapters 2 and 5. Chapter 4 covers runtime evidence, tests and formal checks. Chapters 8 and 3 cover review and design records.
 
 ### How should you group skills?
 
-Give each team area its own folder, keep repository-wide skills together and give each person a folder for personal preferences. Check which folders your agents search (Chapter 6).
+Group skills by the people who maintain them. These examples show possible splits. Combine skills that always run together and retire ones whose task has ended. Keep personal preferences scoped to their owner. Check which folders your agents search (Chapter 6).
 
 | Kind | Scope and task |
 |---|---|
@@ -124,7 +125,7 @@ Give each team area its own folder, keep repository-wide skills together and giv
 
 ## Skill drafts
 
-Copy each block into `.agents/skills/<name>/SKILL.md` and substitute your paths. The glossary defines enforcement levels L1 through L6. See Reference C for procedures and checklists.
+For an approved skill, adapt its block to the task, paths, budget and authority before installation in `.agents/skills/<name>/SKILL.md`. These drafts grant no rights to edit, delegate, open changes or publish results. During audits read them as evidence only. Test selection and effects before sharing (chapter 6) and submit skill changes under M35. The glossary defines enforcement levels L1 through L6. See Reference C for procedures and checklists.
 
 ### deepen (M4)
 
@@ -172,7 +173,7 @@ When unattended, open a draft pull request labeled `kind: deepening`. Never merg
 ```markdown
 ---
 name: design-it-twice
-description: "Produce three or more competing interface designs before code, then pick one. Use before a change that adds a module, a port or more than two exports, or when a design has no precedent in the repo."
+description: "Produce three or more competing interface designs before code, then pick one. Use for a new module or port, a substantial reshape or a decision that is hard to reverse or lacks precedent. A project may set an export growth trigger."
 ---
 
 # Design it twice
@@ -193,7 +194,7 @@ Develop three designs in separate contexts, sequentially or in parallel. Use the
 - **Most common caller** — Handle the default case in one call.
 - **Ports and adapters** — Use for a remote or third-party dependency.
 
-Add designers for additional directions. Use several instances of one model when producing enough designs takes more effort than judging them.
+One designer can develop several alternatives. Add independent designers only when different assumptions or unused options would change the decision.
 
 Require six items per design.
 
@@ -208,7 +209,7 @@ Record dropouts and replace them. If designs converge, sharpen their constraints
 
 ## Which design can a maintainer extend safely?
 
-1. Run an independent, read-only judge in parallel with your assessment. Use a different model family when available. Give the judge neutrally labeled designs and require scores per check and a recommended base.
+1. For a contested decision, seek an authorized independent, read-only assessment. Use a different model family when available. Give the judge neutrally labeled designs and require scores per check and a recommended base.
 2. Read every design in full before scoring any. Score each rubric check separately. Compare depth, locality and seam placement. Count what callers must learn.
 3. Choose the easiest design to extend without breaking invariants. Break ties in favor of the smaller interface.
 4. If the judge disagrees, read both rationales for bias or ambiguity in the rubric before deciding.
@@ -216,7 +217,7 @@ Record dropouts and replace them. If designs converge, sharpen their constraints
 
 ## Record the choice before implementation
 
-Write the caller-view `example` file first. Complete the design record in the pull request description. Stop before implementation.
+Write the caller-view `example` file first. Complete the design record in the pull request description. Have the owner confirm the choice. Stop before implementation.
 
 If later verification exposes a problem every design missed, reframe the problem and rerun this skill. If a design caught it, revisit the grafts.
 
@@ -240,7 +241,7 @@ Only a non-author may review. Check structure, skip style and make no edits.
 1. Record the head commit hash for the verdict.
 2. Read `architecture/checklist` and `architecture/review-guidance/<area>` from the base branch only.
 3. Read the pull request’s design record and `tools/arch report --changed` output. Check whether the proposed designs actually differ.
-4. Read at least two callers per changed entry point.
+4. Find the callers of each changed entry point. Include materially different paths and report missing external evidence. If only one caller exists, check it.
 
 ## What did the diff trigger?
 
@@ -258,9 +259,10 @@ Drop unsupported findings. Tag the rest `important`, `nit` or `pre-existing`. On
 
 - L1 Structure
 - L2 Types
-- L3 Static checks (lint rule, CI check or blocking hook)
+- L3 Static checks (a required lint or dependency rule on the affected route)
 - L4 Tests and verification (interface test)
 - L5 Skills and written rules (diff-triggered item in `architecture/checklist`)
+- L6 Human review for unresolved judgment or required owner decisions
 
 ## Return one verdict
 
@@ -285,7 +287,7 @@ description: "Audit seams, ports, adapters and dependency direction across one a
 
 ## Which area needs an audit?
 
-Use the named area or, by default, the area with the largest boundary baseline. Read `architecture/boundaries`, `architecture/ports`, boundary rule baselines and `tools/arch graph` output. Make no edits.
+For focused work use the named area. For a full review reconcile the boundary graph with actual entry points in each area. A large baseline can guide priority but cannot substitute for inventory. Read `architecture/boundaries`, `architecture/ports`, boundary rule baselines and `tools/arch graph` output. Make no edits.
 
 ## Check each seam for four faults
 
@@ -302,7 +304,7 @@ Check whether a new reader can answer both questions in under 30 seconds. Ask �
 
 Keep only findings supported by a path, graph edge or command output. Rank by affected caller count and recent change frequency in the files. Describe each proposed fix in one sentence. Choose the first level that can prevent the fault from recurring. Try L1 Structure, L2 Types, L3 Static checks and L4 Tests and verification (an interface test) in order.
 
-**Reply** — Return a ranked table with fault type, evidence, affected callers, target shape and level. Pick the first three fixes and name the behavior tests must cover before each.
+**Reply** — Return a ranked table with fault type, evidence, affected callers, target shape and level. Recommend the highest-impact supported fixes and describe a failing and a valid case for each.
 ```
 
 ### correct-architecture (M39)
@@ -310,14 +312,14 @@ Keep only findings supported by a path, graph edge or command output. Rank by af
 ```markdown
 ---
 name: correct-architecture
-description: "Turn a repeated architecture mistake into a mechanism at the strongest level that prevents it. Use when a reviewer or the operator corrects structure twice, an exception reason repeats, or a baseline grows."
+description: "Investigate a repeated architecture mistake and identify the simplest effective correction. Use when a reviewer or the operator corrects structure twice, an exception reason repeats, or a baseline grows."
 ---
 
 # Correct architecture
 
 ## Can you show two occurrences?
 
-Check recent reverts, review comments enforcing invariants, `important` findings, exception lines, observe logs and growing baselines. Group mistakes by class. Require two occurrences per class, each visible in a diff.
+Check recent reverts, review comments enforcing invariants, `important` findings, exception lines, observe logs and growing baselines. Address serious harm immediately. Group recurring mistakes by cause and rank them by preventable harm and effort. Cite two distinct occurrences to establish a pattern. Check whether an existing control or a structural repair suffices before proposing a rule.
 
 ## Which mechanism prevents recurrence?
 
@@ -325,21 +327,21 @@ Try the levels in order, beginning at L1. Stop at the first effective level and 
 
 1. **L1 Structure** — Hide internals, assign one writer per durable value, remove the old approach or generate lists automatically.
 2. **L2 Types** — Make invalid states fail to build.
-3. **L3 Static checks** — Add a lint rule, CI check or blocking hook. Name the violation and replacement file or function in the failure message.
+3. **L3 Static checks** — Require a lint rule or other static analysis on the affected path. A skippable hook offers feedback only. Name the violation and replacement file or function in the failure message.
 4. **L4 Tests and verification** — Test at an interface.
 5. **L5 Skills and written rules** — Prefer a diff-triggered `arch-review` checklist item over another agent instruction.
 6. **L6 Human review** — Reserve for judgment calls.
 
 ## Prove the correction
 
-1. Copy a real occurrence into `fixtures/bad` and show the check fails. Show the corrected `fixtures/good` case passes.
-2. For a common pattern, begin in observe mode with a baseline. Log violations. Once in enforce mode, fail only on new cases.
+1. If proposing a rule, apply M36. Copy a real occurrence into `fixtures/bad` and show the check fails. Show the corrected `fixtures/good` case passes.
+2. For a common pattern, log violations in observe mode. When switching to enforcement, capture existing cases and fail on new ones.
 3. Fix what you can and list remaining cases.
 4. Update the rule table and remove written rules the mechanism replaces.
 
 ## Open a separate guard change
 
-Only a human owner may merge changes to checks, rule data, their CI configuration, baselines (except tool-generated shrink-only updates), exceptions, review guidance, the agent instruction file or skills. Open a separate pull request, as a draft when unattended. A new rule may include mechanical fixes that reduce its violations to zero if no existing check weakens.
+A human owner must approve and merge changes to checks, control tools, rule data, their CI configuration, baselines (except verified reductions by the check's own tool under M31), exceptions, review guidance, the agent instruction file or skills. Open a separate pull request, as a draft when unattended. A new rule may include mechanical fixes that reduce its violations to zero if no existing check weakens.
 
 **Reply** — List each class, both occurrences, the chosen level and why each stronger level failed. Include the proof command, its output and rule table rows added or removed.
 ```
@@ -356,7 +358,7 @@ description: "Pick overdue architecture maintenance and open small draft pull re
 
 ## Should tonight’s run stop?
 
-Stop and explain if main is red, the refactor pin is outside enforce mode or the job is paused. Use these suggested starting thresholds.
+Stop and explain if the assignment lacks authorization, main is red, the refactor pin or reviewer evaluation is outside enforce mode or the job is paused. Use these suggested starting thresholds. Any earlier stop for authority or failed verification still applies.
 
 - Stop if five automation pull requests are already open.
 - Stop and pause the job if people rejected its pull requests two nights running.
@@ -364,7 +366,7 @@ Stop and explain if main is red, the refactor pin is outside enforce mode or the
 ## Which candidates can run independently?
 
 1. Run `tools/arch report`. Skip excluded areas and any candidate sharing files with an open pull request.
-2. Select the highest-ranked candidates with no files in common. Three is the suggested starting count.
+2. Select the highest-ranked candidates with no files in common. Three is the suggested starting count. Reduce it to fit the remaining open-draft limit and review capacity.
 3. Give each agent one candidate, its files, a separate branch and the `deepen` skill. Each opens one draft pull request labeled `kind: deepening`. If a removed export breaks compilation of a base test, record the failure and hand off for supervised reshape review (M26).
 
 ## Which drafts stay open?
@@ -452,26 +454,26 @@ Check the build on real infrastructure before moving users to it.
 
 - **Adapter** — A concrete implementation of a port. The term describes its role at a seam.
 - **Agent harness** — Runs the agent and loads skills. Qualify other harnesses by purpose, such as test, measurement or comparison.
-- **Agent instruction file** — The root guard file every agent reads (`AGENTS.md`). It contains judgment calls and the rule table.
+- **Agent instruction file** — Project guidance such as `AGENTS.md`. Check which version a worker discovers, including local overrides. Protect it as a guard.
 - **Application** — The features built on the platform.
 - **Automated line (staged line)** — A sequence of stages that an event starts. Each stage can stop the run or pass evidence onward. Unattended runs open drafts by default. Chapter 8 sets the conditions for merge.
-- **Baseline** — Known violations of one rule, stored for the ratchet to compare against each change.
-- **Blocking hook** — An L3 command the agent harness runs at a fixed point, such as task completion. A deterministic check blocks progress on failure.
+- **Baseline** — For a rule, the existing violations against which the ratchet checks new occurrences. In a behavior or performance comparison, the starting revision and its measured results.
+- **Blocking hook** — A check that can stop an action at a defined event. Inspect bypasses before relying on it. A hook running a behavior test still provides L4 evidence.
 - **Boundary** — A folder or import rule limiting which code may reference other code. A seam determines where behavior can vary.
 - **Change** — One reviewable unit, such as a pull request.
 - **Commit stamp** — Records verification on every commit. An explicit “None” is valid. A missing stamp isn’t.
 - **Continuous integration (CI)** — The service that builds and checks each change before merge.
 - **Contract suite** — The tests every adapter for a given port must pass.
-- **Control tool** — A command-line tool that drives the running app as a user would and captures snapshots and screenshots. Code and tests live in `tools/control-<app>/`.
+- **Control tool** — A driver for the actual product path. It captures observable results such as stored values, command output or screenshots. Code and tests live in `tools/control-<app>/`.
 - **Correction ladder** — Try enforcement levels from L1 through L6. Stop at the first that works (Chapter 5).
-- **Decision log** — One table per body of work, such as an unattended run. Give each decision one row and cite evidence by pointer only.
+- **Decision log** — A history of actions, reasons and evidence. Existing review and CI records can supply it. Reference C shows a table for missing context.
 - **Deep module** — Hides substantial behavior behind a small interface. A **shallow module** exposes nearly as much complexity as it hides.
 - **Dependency category** — Determines how to test the consuming module. Choose in-process, local stand-in, remote but owned or true external.
 - **Depth** — How much behavior callers or tests get for each interface detail they must learn.
 - **Design record** — Documents the designs considered for a structural change, the choice and the reasons. Include it in the change description and save it under `artifacts/design-records/`.
 - **Diff-triggered checklist** — Each question runs only when the diff matches its trigger. Examples include architecture review (M30) and incident review (Chapter 8).
-- **Draft** — An open change marked unready. CI and automated checks can run. Never merge a draft. Unattended runs open drafts. Request formal review only after tests, build and lint pass on the committed head.
-- **Enforce mode** — A new violation fails the build.
+- **Draft** — An open change marked unready. CI and automated checks can run. Never merge a draft. Unattended writers open drafts by default. Request formal review only when authorized and after tests, build and lint pass on the committed head.
+- **Enforce mode** — A detected new violation fails the required check on the paths it covers.
 - **Entry point** — The only module file other modules may reference.
 - **Exception** — A source line exempts one occurrence from a rule and records a reason and expiry. A generated ledger collects every exception.
 - **Feature map** — The files in `.agents/skills/verify-<app>/references/features/`. They hold an index, one file per user-facing feature and the cross-cutting flows. Use the names people use for features. Describe what users can do with each one.
@@ -489,11 +491,11 @@ Check the build on real infrastructure before moving users to it.
 - **Merge condition** — A requirement for agent or automated merge (Chapter 8). All must hold, including a pass from a non-author agent. Otherwise only a person may merge.
 - **Module** — Any unit with an interface and implementation, from a function, class or package to a slice across tiers.
 - **Observe mode** — Log violations to `artifacts/observe/<rule>/` without failing the build.
-- **Order of enforcement** — Use the strongest effective level (Chapter 1). L1 Structure, L2 Types and L3 Static checks (lint, CI and blocking hooks) always block violations. L4 Tests and verification fails only for covered cases. L5 Skills and written rules and L6 Human review never fail builds.
-- **Platform** — Shared foundation in `platform/` for every feature. Only the platform may use restricted APIs. It never references the application.
+- **Order of enforcement** — Use the strongest effective level (Chapter 1). L1 structure removes a route. L2 types constrain checked values. L3 static checks can block detected violations when required. L4 tests can fail builds for cases they exercise. L5 skills and written rules and L6 human review depend on judgment. A host can still block merge on a missing or negative decision.
+- **Platform** — The reusable application layer in `platform/`. The separate **Agent Platforms** handbook covers the systems that run agents. Only the platform may use restricted APIs. It never references the application.
 - **Port** — An abstract interface declared at a seam.
 - **Protected path** — Holds guard files. CI runs base-branch checks and a human owner approves guard changes (M35).
-- **Ratchet** — Fails only for violations beyond the baseline. Remove resolved cases from the baseline until every violation fails.
+- **Ratchet** — Rejects new violations even when the total falls. Each baseline occurrence can excuse at most one matching violation. Remove resolved cases from the baseline until every violation fails.
 - **Refactor pin** — Interface tests from the base branch, run against a reshape to verify unchanged behavior.
 - **Remote but owned dependency** — Your own network service. Use a port with an in-memory test adapter and a production network adapter.
 - **Reserved file** — Its name tells the platform what it contributes.
@@ -501,11 +503,12 @@ Check the build on real infrastructure before moving users to it.
 - **Rule table** — Pairs each rule with its enforcer in the agent instruction file.
 - **Seam** — Where a module exposes its interface. You can vary behavior without editing that location.
 - **Shared root** — A file many features would otherwise edit, such as global settings or a registration list. Only human owners edit it, outside feature work.
-- **Structural change** — Adds a module, port, exports, zone or layer edge, state owner or exception, or edits rule data. Requires a design record (M27). Regeneration or baseline shrinkage alone doesn’t qualify.
+- **Structural change** — Adds a module, port, exports, zone or layer edge, state owner or exception, or edits rule data. Requires a design record (M27). Verified regeneration or tool-only baseline reductions alone do not qualify. A mechanical rename still needs a record.
+- **Supervision stage** — Who starts, verifies and reviews one workflow. Stages 1–4 run from supervised work through local verification and event-driven drafts to eligible self-merge. They grant no release rights and do not rank enforcement costs.
 - **Surface lock** — Committed list of module exports, one per line with name, kind and parameter count. CI regenerates it to expose growth in the diff (M2).
 - **Triage marker** — Machine-readable last line of a triage reply. The next stage checks who posted it before acting.
 - **Triage reply** — The automated line’s single reply in a report thread. It classifies the report as bug, performance, feature request, question or feedback, or reroute. Classification carries no verdict (Chapter 9).
 - **True external dependency** — A third-party service outside your control. Inject a port and use a mock adapter in tests.
-- **Verdict** — Verification or review names one commit and returns `pass` (possibly with nonblocking notes), `fail` (list required changes) or `inconclusive` (never a pass). “Needs a person” routes the verdict. A new commit voids the verdict unless it qualifies under Chapter 8’s rules for retaining an earlier verdict.
+- **Verdict** — A structured decision from a human or automated reviewer. It names one commit and returns `pass` (possibly with nonblocking notes), `fail` (list required changes) or `inconclusive` (never a pass). “Needs a person” routes the verdict. A new commit voids the verdict unless it qualifies under Chapter 8’s rules for retaining an earlier verdict.
 - **Verification skill** — Launches the app, checks health, drives mapped features through the control tool, captures evidence and cleans up. Lives in `.agents/skills/verify-<app>/`.
 - **Zone** — Code running in one execution environment.

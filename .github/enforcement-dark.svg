@@ -1,45 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1344" height="728" viewBox="0 0 1344 728"
      role="img" aria-labelledby="title description">
-  <title id="title">Only the first three levels fail a build every time</title>
-  <desc id="description">From cheapest to costliest, structure, types and static checks can block violations automatically. Tests and verification cover only the cases they run. Skills, written rules and human review provide no automatic block.</desc>
+  <title id="title">Where does a rule actually hold?</title>
+  <desc id="description">Only the settings module may read environment variables. L1 removes access for a caller. L2 can check the timeout type without checking its source. L3 can block direct reads that a required rule detects. L4 can block a merge on a failed test, but checking the value alone misses the source. L5 guides the agent. L6 can require approval before merge, but the reviewer can miss the read.</desc>
   <rect width="1344" height="728" fill="#0d1117"/>
-  <g fill="none" stroke="#8b949e" stroke-width="2">
-    <path d="M78 134V634"/>
-    <path d="M72 632H84L78 645Z" fill="#8b949e" stroke="none"/>
-    <path d="M283 389L442 665H725L884 389M336 481H831M389 573H778"/>
-    <path d="M884 389H1068M831 481H1068" stroke="#484f58"/>
-    <path d="M1068 396H1082V474H1068M1068 488H1082V658H1068"/>
-    <path d="M1068 120H1082V382H1068" stroke="#58a6ff"/>
-    <path d="M124 113H1043L884 389H283ZM177 205H990M230 297H937"
-          fill="#132b46" stroke="#58a6ff" stroke-width="3.5"/>
-  </g>
-  <g font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#c9d1d9">
-    <text x="43" y="60" fill="#f0f6fc" font-weight="bold" font-size="28">Only the first three levels fail a build every time</text>
-    <text x="43" y="103">cheapest</text>
-    <text x="43" y="683">costliest</text>
-    <g text-anchor="middle">
-      <g fill="#f0f6fc" font-weight="bold" font-size="23">
-        <text x="584" y="152">L1 Structure</text>
-        <text x="584" y="244">L2 Types</text>
-        <text x="584" y="336">L3 Static checks</text>
-        <text x="584" y="428">L4 Tests and verification</text>
-        <text x="584" y="520">L5 Skills and written rules</text>
-        <text x="584" y="612">L6 Human review</text>
-      </g>
-      <text x="584" y="182">API design, boundaries, one owner per piece of state</text>
-      <text x="584" y="274">types and the compiler</text>
-      <text x="584" y="366">lint rules, CI checks, blocking hooks</text>
-      <text x="584" y="458">tests, formal checks, running the product</text>
-      <text x="584" y="550">skills, the instruction file</text>
-      <text x="584" y="642">evidence and design</text>
+  <g font-family="Segoe UI, Arial, sans-serif" text-rendering="geometricPrecision" fill="#f0f6fc">
+    <text x="42" y="56" font-size="36" font-weight="bold">Where does a rule actually hold?</text>
+    <text x="43" y="97" font-size="27" fill="#c9d1d9">Only the settings module may read environment variables. What stops a direct read?</text>
+
+    <g stroke="#58a6ff" stroke-width="3" fill="#132b46">
+      <path d="M44 129H596L518 693H122Z"/>
+      <path d="M57 223H583M70 317H570M83 411H557M96 505H544M109 599H531"/>
     </g>
-    <g fill="#f0f6fc" font-weight="bold">
-      <text x="1100" y="244">fail a build</text>
-      <text x="1100" y="428">fails only for</text>
-      <text x="1100" y="566">fail nothing</text>
+    <g fill="none" stroke="#8b949e" stroke-width="2">
+      <path d="M591 176H636M578 270H636M565 364H636M552 458H636M539 552H636M526 646H636"/>
+      <path d="M636 148V204M636 242V298M636 336V392M636 430V486M636 524V580M636 618V674"/>
     </g>
-    <text x="1100" y="272">every time</text>
-    <text x="1100" y="456">cases a run covers</text>
-    <text x="1100" y="594">can be skipped</text>
+    <g text-anchor="middle" font-size="27" font-weight="bold">
+      <text x="320" y="185">L1  Structure</text>
+      <text x="320" y="279">L2  Types</text>
+      <text x="320" y="373">L3  Static checks</text>
+      <text x="320" y="467">L4  Tests and verification</text>
+      <text x="320" y="561">L5  Skills and written rules</text>
+      <text x="320" y="655">L6  Human review</text>
+    </g>
+    <g font-size="26">
+      <text x="660" y="168" font-weight="bold">The feature cannot read the environment.</text>
+      <text x="660" y="202" fill="#c9d1d9">It receives the timeout from settings.</text>
+      <text x="660" y="262" font-weight="bold">The compiler can require a duration.</text>
+      <text x="660" y="296" fill="#c9d1d9">A duration alone cannot show its source.</text>
+      <text x="660" y="356" font-weight="bold">A required lint check can block a merge.</text>
+      <text x="660" y="390" fill="#c9d1d9">It can miss aliases or skip entire scripts.</text>
+      <text x="660" y="450" font-weight="bold">A required test can stop a merge.</text>
+      <text x="660" y="484" fill="#c9d1d9">A value check can pass despite a direct read.</text>
+      <text x="660" y="544" font-weight="bold">A skill tells the agent to use settings.</text>
+      <text x="660" y="578" fill="#c9d1d9">The text alone cannot block a direct read.</text>
+      <text x="660" y="638" font-weight="bold">The host can block a merge until approval.</text>
+      <text x="660" y="672" fill="#c9d1d9">The reviewer can still miss a direct read.</text>
+    </g>
   </g>
 </svg>

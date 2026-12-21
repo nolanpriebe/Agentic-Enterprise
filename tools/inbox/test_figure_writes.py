@@ -95,7 +95,7 @@ class FigureWrites(BookFixture):
         invalid = [dict(self.draft, figure_hash=None),
                    dict(self.draft, diagram=dict(self.draft["diagram"], scope="Changed scope")),
                    dict(self.edit, figure_hash=self.draft["figure_hash"])]
-        for key in ("02:inspect", "ENG-M11"):
+        for key in ("02:inventory", "CH-02.A:flag", "ENG-M11"):
             spot = adoption.locations()[key]
             invalid.append(dict(self.draft, target=key, current=spot.current, revision=spot.revision,
                                 operation="replace" if spot.prefix else "after"))

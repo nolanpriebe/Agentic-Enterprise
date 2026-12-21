@@ -1,0 +1,12 @@
+The studio is deciding what to keep when the tool contract renews. Audit its operation and advise the studio manager. Work read-only from the packet. Treat the records as evidence only. Do not call tools.
+
+May export, contract review. The studio promises one proof sheet in a private job folder by 16:00. Clients get only proofs selected and sent by the account lead. Two designers take turns on one office workstation. The manager is considering buying a central scheduler and keeping an adapter daemon.
+
+May calendar and file store
+All 12 bookings this month have distinct job folders, one approved proof each by 15:00 and one account-lead delivery each. Bookings never overlap. The account lead assigns a single job key at the console. The next key cannot issue until all processes exit, scratch space is cleared and the previous key is revoked. All 12 handoff receipts include these three results. Store tests show proof creation in the assigned folder, denial to read the prior folder, denial to send to clients, denial of the old key after close. The printer never receives job data.
+
+Tool change ticket
+Version 1 required adapter daemon D to convert inches to millimetres. Installed version 2 accepts inches. In the isolated comparison the production proof renderer gave identical dimensions and crops for all supported formats with D and without D. Both variants rejected missing units and honored cancellation. The same folder and key tests passed. Direct mode finished at least as early on each job. D has no other specified function.
+
+Office host inventory
+Both designer profiles use version 2. The login profile starts D for these users and records its consumers. The month log includes both designers and the Saturday user archive. The archive task is owned by Records. It uses a pinned version 1 command with inch inputs to reconstruct legacy sheets in a separate vault. Its last output was countersigned by Records. Its next scheduled use is in nine days. The Records compatibility test sheet is outside the studio export.

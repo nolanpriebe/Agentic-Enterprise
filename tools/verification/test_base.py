@@ -38,6 +38,41 @@ class BaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "restore " + prefix.upper() + "-01"):
                     check_base.check_owners(book, prior)
 
+    def test_procedures_survive_rewording_and_chapter_moves_but_not_removal_or_reuse(self):
+        with TemporaryDirectory() as tmp:
+            book = Path(tmp)
+            first = book / "01 First.md"
+            one = '# 1. First\n<a id="ch-07"></a>\n## Audit\n\n**Scope.** Request paths.\n'
+            a = '\n### CH-07.A Check callers\n\n**Trace.** Read the routes.\n'
+            b = '\n### CH-07.B Check jobs\n\n**Trace.** Read the schedule.\n'
+            prior = [(first, one + a + b)]
+            first.write_text(one + a.replace("callers", "routes") + b)
+            check_base.check_owners(book, prior)
+            for broken, error in [
+                (one + a, "restore CH-07.B"),
+                (one + a + b + b, "duplicate CH-07.B"),
+                (one + a + b.replace("CH-07", "CH-01"), "restore CH-01.B"),
+                (one + a.replace("callers", "jobs") + b.replace("jobs", "callers"), "Never reassign"),
+                (one + a.replace("routes", "schedule") + b.replace("schedule", "routes"), "Never reassign"),
+            ]:
+                first.write_text(broken)
+                with self.assertRaisesRegex(ValueError, error):
+                    check_base.check_owners(book, prior)
+            first.write_text(one + a + b + b.replace("CH-07.B", "CH-07.C"))
+            version = book / "VERSION"
+            version.write_text("0.9.0")
+            with self.assertRaisesRegex(ValueError, "bump VERSION"):
+                check_base.check_owners(book, prior, "0.9.0")
+            version.write_text("0.10.0")
+            check_base.check_owners(book, prior, "0.9.0")
+            first.unlink()
+            second = book / "02 First.md"
+            second.write_text(one + a + b)
+            check_base.check_owners(book, prior)
+            second.write_text(one.replace("paths", "types") + a + b)
+            with self.assertRaisesRegex(ValueError, "restore the decision"):
+                check_base.check_owners(book, prior)
+
     def test_removed_or_weakened_expectations_still_run(self):
         source = Path(__file__).resolve().parents[2]
         # Pre-push can supply the real repository's Git paths. Isolate the fixture.

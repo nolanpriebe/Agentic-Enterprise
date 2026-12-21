@@ -33,15 +33,46 @@ def chapter_ids(chapters):
             if key in ids:
                 raise ValueError(f"{path}: duplicate {key}")
             title = re.search(r"(?m)^# (?:\d+\. )?(.+)$", text)
-            decision = re.search(r"(?m)^\*\*Decision\.\*\* (.+)$", text)
+            audit = text.partition("\n## Audit\n")[2] or text
+            decision = re.search(r"(?m)^\*\*(?:Decision|Scope)\.\*\* (.+)$", audit)
             ids[key] = (path.name[:2], title[1] if title else path.stem[3:],
                         decision[1] if decision else "")
     return ids
 
 
-def check_owners(book, chapters):
-    old = chapter_ids(chapters)
-    new = chapter_ids((p, p.read_text(encoding="utf-8")) for p in book.glob("[0-9][0-9] *.md"))
+def procedure_ids(chapters):
+    """Read IDs independently so a changed parser cannot hide a removed test."""
+    ids = {}
+    for path, text in chapters:
+        audit = text.partition("\n## Audit\n")[2]
+        for block in re.split(r"(?m)^### ", audit)[1:]:
+            header = re.match(r"([A-Z]+-\d{2}\.[A-Z]) (.+)", block)
+            if not header:
+                continue
+            key, title = header.groups()
+            if f'<a id="{key.split(".")[0].lower()}"></a>' not in text:
+                raise ValueError(f"{path}: restore {key} under its original chapter ID")
+            if key in ids:
+                raise ValueError(f"{path}: duplicate {key}")
+            trace = re.search(r"(?m)^\*\*Trace\.\*\* (.+)$", block)
+            ids[key] = (key.split(".")[0], title.strip(), trace[1].strip() if trace else "")
+    return ids
+
+
+def check_owners(book, chapters, version=None):
+    chapters = list(chapters)
+    current = [(p, p.read_text(encoding="utf-8")) for p in book.glob("[0-9][0-9] *.md")]
+    old, new = chapter_ids(chapters), chapter_ids(current)
+    tests, proposed = procedure_ids(chapters), procedure_ids(current)
+    check_ids(book, old, new)
+    check_ids(book, tests, proposed)
+    if version and (new.keys() != old.keys() or proposed.keys() != tests.keys()):
+        current_version = (book / "VERSION").read_text(encoding="utf-8").strip()
+        if tuple(map(int, current_version.split("."))) <= tuple(map(int, version.split("."))):
+            raise ValueError(f"{book}: bump VERSION when adding permanent audit IDs")
+
+
+def check_ids(book, old, new):
     for key, prior in old.items():
         if key not in new:
             raise ValueError(f"{book}: restore {key}")
@@ -49,7 +80,7 @@ def check_owners(book, chapters):
         # Revise that decision separately, where the chapter number still matches.
         if prior[0] != new[key][0] and (not prior[2] or prior[2] != new[key][2]):
             raise ValueError(f"{book}: restore the decision for {key} before moving it")
-        # Allow rewrites. Catch a title or decision moved intact to another ID.
+        # Allow rewrites. Catch a unique title, decision, scope or trace moved intact.
         for i in (1, 2):
             value = prior[i]
             if (value and value != new[key][i] and [v[i] for v in old.values()].count(value) == 1
@@ -69,7 +100,12 @@ def check_chapters(base):
                 ["git", "show", "--end-of-options", f"{base}:{path.as_posix()}"], encoding="utf-8")
             books.setdefault(path.parent, []).append((path, text))
     for book, chapters in books.items():
-        check_owners(book, chapters)
+        version_path = (book / "VERSION").as_posix()
+        version = None
+        if version_path in names:
+            version = subprocess.check_output(
+                ["git", "show", "--end-of-options", f"{base}:{version_path}"], encoding="utf-8").strip()
+        check_owners(book, chapters, version)
 
 
 def base_tests(base):

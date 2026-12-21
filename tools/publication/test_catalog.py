@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn(f"{slug} {h.version(h.book_path(slug))}: {count} IDs checked", run("check"))
                 data = json.loads(run("catalog"))
                 self.assertEqual(data["book"], slug)
+                self.assertEqual(data["procedures"], h.procedures(slug))
                 self.assertEqual(sorted(data["chapters"]), [f"{prefix}-{n:02}" for n in range(1, count + 1)])
                 for fields in data["chapters"].values():
                     self.assertEqual(set(fields), {"decision", "inspect", "gap", "accept"})
@@ -110,6 +112,57 @@ class CatalogTests(unittest.TestCase):
                     with patch.multiple(h, ROOT=root, BOOK=other.parent, RESEARCH=root / "research/README.md"):
                         h.check(slug)
 
+    def test_unknown_book_cannot_skip_repository_checks(self):
+        with TemporaryDirectory() as tmp, patch.object(h, "BOOK", Path(tmp) / "engineering"):
+            book = h.BOOK.parent / "new-book"
+            book.mkdir()
+            (book / "VERSION").write_text("1.0.0")
+            (book / "00 Start here.md").write_text("A new book.")
+            with self.assertRaisesRegex(ValueError, "new-book"):
+                h.check()
+
+    def test_zip_keeps_checked_plan_even_if_source_changes_during_pack(self):
+        from tools.assessment import plan
+        slug = "agent-platforms"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in h.bundle(slug):
+                copy = root / path.relative_to(h.ROOT)
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, copy)
+            with patch.multiple(h, ROOT=root, BOOK=root / "handbooks/engineering",
+                                RESEARCH=root / "research/README.md"):
+                chapter = next(h.book_path(slug).glob("01 *.md"))
+                expected = plan(book=slug)
+                check = h._checked_catalog
+
+                def edit_after_validation(*args, **kwargs):
+                    result = check(*args, **kwargs)
+                    chapter.write_text(h.read(chapter).replace("**Trace.** ", "**Trace.** Later edit. ", 1),
+                                       encoding="utf8")
+                    return result
+
+                path = root / "book.zip"
+                with patch.object(h, "_checked_catalog", side_effect=edit_after_validation):
+                    h.pack(path, slug)
+                self.assertNotEqual(plan(book=slug), expected)
+                received = root / "received"
+                with ZipFile(path) as package:
+                    package.extractall(received)
+                actual = subprocess.check_output(
+                    [sys.executable, "-I", received / "tools/audit.py", "plan", "--book", slug], cwd=received)
+                self.assertEqual(json.loads(actual), expected)
+
+    def test_interrupted_build_preserves_last_good_zip(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "release.zip"
+            h.pack(path)
+            original = path.read_bytes()
+            with patch.object(ZipFile, "writestr", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                h.pack(path)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
     def test_bad_chapter_data_cannot_silently_change_a_plan(self):
         slug = "agent-platforms"
         with TemporaryDirectory() as tmp:
@@ -121,14 +174,77 @@ class CatalogTests(unittest.TestCase):
                                original.replace("plt-01", "plt-99"),
                                original.replace("plt-01", "mea-01"),
                                original + '\n<a id="plt-01"></a>\n',
-                               original.replace("**Inspect.** ", "**Inspect.** Read\n"),
-                               original.replace("**Gap.** ", "**Accept.** ")]:
+                               original.replace("**Inventory.** ", "**Inventory.** Read\n"),
+                               original.replace("**Gaps.** ", "**Coverage.** ")]:
                     chapter.write_text(broken, encoding="utf-8")
                     with self.assertRaises(ValueError):
                         h.book_audits(slug)
-                chapter.write_text(original.replace("**Inspect.** ", "**Inspect.** Trace the caller. "),
+                chapter.write_text(original.replace("**Inventory.** ", "**Inventory.** Trace the caller. "),
                                    encoding="utf-8")
                 self.assertTrue(h.book_audits(slug)["PLT-01"]["inspect"].startswith("Trace the caller."))
+
+    def test_chapter_and_procedure_fields_are_read_in_anchor_order(self):
+        for slug in h.BOOKS:
+            with self.subTest(book=slug):
+                data = h._checked_catalog(slug)
+                with patch.object(h, "read", wraps=h.read) as read:
+                    parents, tests = h.audits(slug)
+                self.assertEqual(read.call_count, len(parents))
+                self.assertEqual(parents, h.book_audits(slug))
+                self.assertEqual(tests, h.procedures(slug))
+                headings = {}
+                for path in sorted(h.book_path(slug).glob("[0-9][0-9] *.md")):
+                    for key, title in re.findall(r"(?m)^### ([A-Z]+-\d{2}\.[A-Z]) (.+)$", h.read(path)):
+                        self.assertNotIn(key, headings)
+                        headings[key] = title.strip()
+                self.assertEqual(list(headings.items()), [(key, fields["title"]) for key, fields in tests.items()])
+                self.assertEqual(list(data["procedures"].items()), list(tests.items()))
+                self.assertEqual(list(data["chapters"].items()), list(parents.items()))
+                owners = ["CH-" + key if slug == "engineering" else key for key in parents]
+                self.assertEqual(list(dict.fromkeys(k.split(".")[0] for k in tests)), owners)
+                for parent in owners:
+                    self.assertIn(parent + ".A", tests)
+                    self.assertIn(parent + ".B", tests)
+                for fields in tests.values():
+                    self.assertEqual(list(fields), ["title", "trace", "flag", "keep", "fix"])
+                    self.assertTrue(all(isinstance(v, str) and v.strip() for v in fields.values()))
+        self.assertEqual(list(h.chapter_audits())[2], "07")
+
+    def test_malformed_audit_cannot_hide_or_detach_procedures(self):
+        parent = ('# 3. Sample\n\n<a id="ch-07"></a>\n\n## Audit\n\n'
+                  '**Scope.** Routes.\n\n**Inventory.** Compare jobs with callers.\n\n'
+                  '**Gaps.** Missing route.\n\n**Coverage.** Explain each route.\n')
+        a = ('\n### CH-07.A Check callers\n\n**Trace.** Read the route.\n\n'
+             '**Flag.** Missing owner.\n\n**Keep.** Other names.\n\n**Fix.** Name an owner.\n')
+        b = a.replace("CH-07.A Check callers", "CH-07.B Check jobs")
+        with TemporaryDirectory() as tmp, patch.object(h, "BOOK", Path(tmp) / "engineering"):
+            h.BOOK.mkdir()
+            for n in range(15):
+                text = (parent + a + b).replace("07", f"{n:02}")
+                if n == 7:
+                    text = text.replace("07", "03")
+                (h.BOOK / f"{n:02} Sample.md").write_text(text)
+            chapter = h.BOOK / "03 Sample.md"
+            chapter.write_text(parent + a + b)
+            self.assertEqual(h.procedures()["CH-07.A"]["title"], "Check callers")
+            self.assertEqual(h.chapter_audits()["07"], dict(
+                decision="Routes.", inspect="Compare jobs with callers.", gap="Missing route.",
+                accept="Explain each route."))
+            for broken in [
+                parent, parent + a, parent + a + a, parent + b + a, parent + a + b.replace(".B ", ".C "),
+                parent + a + b.replace("CH-07", "CH-03"), parent + a + b.replace("CH-", "PLT-"),
+                parent + a + b.replace("Check jobs", ""), parent + a + b.split("**Fix.**")[0],
+                parent + a + b.replace("Name an owner.", " "), parent + a + b + "\nAnother note.",
+                parent + a + b.replace("\n\n**Flag", "\n**Flag"),
+                parent + a + b.replace("Flag", "Keep").replace("Keep.** Other", "Flag.** Other"),
+                parent + a + b + "\n**Decision.** Old summary.", parent + a + b + "\n**Fix.** Extra.",
+                parent.replace("Scope", "Decision") + a + b, a + parent + a + b,
+            ]:
+                chapter.write_text(broken)
+                with self.subTest(text=broken), self.assertRaises(ValueError):
+                    h.book_audits()
+                with self.assertRaises(ValueError):
+                    h.procedures()
 
     def test_every_mechanism_has_a_chapter(self):
         text = h.read(next(h.BOOK.glob("11 *.md")))

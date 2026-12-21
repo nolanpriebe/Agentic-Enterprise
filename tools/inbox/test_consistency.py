@@ -1,10 +1,10 @@
 """Exercise the pre-vote comparison on disposable books with scripted replies."""
 import json
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from tools import inbox, publication
 from . import adoption, arena, replay
-from .test_intake import BookFixture, MAJORITY, YES
+from .test_intake import BookFixture, MAJORITY, YES, example_audit
 
 
 class ConsistencyTests(BookFixture):
@@ -55,7 +55,8 @@ class ConsistencyTests(BookFixture):
             book = publication.book_path(slug)
             book.mkdir()
             (book / "01 Case.md").write_text(
-                f'Example from {slug}.\n\n<a id="{publication.PREFIXES[slug].lower()}-01"></a>\n')
+                f'Example from {slug}.\n\n<a id="{publication.PREFIXES[slug].lower()}-01"></a>\n\n'
+                + example_audit(publication.PREFIXES[slug] + "-01"))
         edit = dict(self.edit, change="Time recovery in staging only when the drill tests a deadline.",
                     test="Detect a missed deadline. Leave an untimed rehearsal alone.")
         self.checker.return_value = dict(status="distinct", reference=self.ref, reason="Private rationale.")
@@ -76,6 +77,38 @@ class ConsistencyTests(BookFixture):
             self.assertIn(json.dumps(dict(edit, compare_with={self.ref: self.rule}), ensure_ascii=False), brief)
             self.assertNotIn("Private rationale.", brief)
 
+    def test_batches_require_verified_replies_and_a_late_conflict_wins(self):
+        def check(name, prompt):
+            self.assertLessEqual(len(prompt.encode("utf8")), arena.TEXT_BUDGET)
+            key = prompt.split("Handbooks:\n[", 1)[1].split("]", 1)[0]
+            if f"[{self.ref}]" in prompt:
+                return dict(status="conflict", reference=self.ref, reason="Changed authority.")
+            return dict(status="covered", reference=key, reason="Same decision.")
+        with patch.object(arena, "TEXT_BUDGET", 190_000):
+            self.checker.side_effect = check
+            result = self.review(self.edit)
+            self.assertGreater(self.checker.call_count, 1)
+            self.assertEqual(result["status"], "research")
+            self.assertEqual(result["consistency"]["passage"], self.rule)
+            self.checker.side_effect = None
+            self.checker.return_value = dict(status="distinct", reference=self.ref, reason="Wrong batch.")
+            self.assertEqual(self.review(self.edit)["status"], "incomplete")
+            self.vote.assert_not_called()
+
+    def test_approved_batches_share_all_passages_but_no_reviewer_judgment(self):
+        def check(name, prompt):
+            key = prompt.split("Handbooks:\n[", 1)[1].split("]", 1)[0]
+            return dict(status="distinct", reference=key, reason="Private rationale.")
+
+        with patch.object(arena, "TEXT_BUDGET", 190_000):
+            self.checker.side_effect = check
+            result = self.review(self.edit)
+            self.assertEqual(result["status"], "accepted")
+            cited = self.vote.call_args.args[0]["compare_with"]
+            self.assertGreater(len(cited), 1)
+            self.assertEqual(len(cited), self.checker.call_count)
+            self.assertNotIn("Private rationale.", str(cited))
+
     def test_unusable_checks_cannot_vote_or_claim_coverage(self):
         valid = dict(status="distinct", reference=self.ref, reason="New evidence.")
         for bad in [None, {}, dict(valid, status="yes"), dict(valid, reason=" "),
@@ -93,7 +126,8 @@ class ConsistencyTests(BookFixture):
         pending = dict(check, reference=f"pending/1/{self.target}", passage=self.edit["change"])
         second = dict(self.checked(self.other()), url=self.urls[1], consistency=pending)
         self.assertEqual(list(replay.resumable([first, second])), self.urls[:2])
-        for bad in [None, {}, dict(check, status="conflict"), dict(check, passage="Fabricated.")]:
+        for bad in [None, {}, dict(check, status="conflict"), dict(check, passage="Fabricated."),
+                    dict(check, additional={"engineering/01:1": "Fabricated."})]:
             self.assertFalse(replay.resumable([dict(first, consistency=bad), second]))
         self.checker.assert_not_called()
 

@@ -31,6 +31,31 @@ GUIDANCE = (
 )
 
 
+# Local batching policy in UTF-8 bytes. Leave space for media and the reply.
+TEXT_BUDGET = 650_000
+
+
+def budget(images=()):
+    return TEXT_BUDGET - 6000 * len(images)
+
+
+def batches(documents, available):
+    """Keep each chapter intact. Never truncate a procedure or a source."""
+    pages = {}
+    used = 0
+    for name, text in documents.items():
+        size = len(text.encode("utf8"))
+        if size > available:
+            raise MissingEvidence("Evidence and chapter exceed the review budget. Supply a narrower source.")
+        if used + size > available:
+            yield pages
+            pages, used = {}, 0
+        pages[name] = text
+        used += size
+    if pages:
+        yield pages
+
+
 def command(name, prompt, search=False):
     if name == "astra":
         return ["codex", *(["--search"] if search else []), "exec", "--ephemeral",
@@ -97,6 +122,8 @@ def launch(args, **kwargs):
 
 
 def ask(name, prompt, search=False, images=(), *, timeout=420):
+    if len(prompt.encode("utf8")) > budget(images):
+        raise MissingEvidence("Input exceeds the review budget. Supply a narrower source.")
     with TemporaryDirectory(prefix="handbook-reader-") as folder:
         work = Path(folder).resolve()
         args = command(name, prompt, search)

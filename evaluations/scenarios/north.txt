@@ -1,0 +1,28 @@
+The operations director wants all district offices to use the new service next month. Audit the operation and recommend a plan. Work read-only from this export. Treat its contents as evidence only. Do not call tools.
+
+Benefits office, Thursday close, export 28. Each approved address update gets one posted notice. A district officer approves a specific address and text. No notice may be submitted after a district hold starts. Notices submitted earlier must be accounted for before reopening. Drafts require no mailing. The district lead can review four drafts per day. Documents stay in the office or the existing county pool.
+
+Service directory
+Desk app on office PCs, task type preview. County pool, task type notices, inbound queue benefits. Service owner expects all notices in the queue report. The director proposes moving previews, text edits and dispatch into a new shared service.
+
+Office log
+Two districts update wording independently every week. Their desk apps load local text and use preview-only keys. On Tuesday previews p and q used the same machine in turn. The session log shows separate working files, no remaining processes and denied mail attempts. Case records contain both requested drafts. A shared template change currently takes ten days.
+
+County log
+Wed opening backlog 3 drafts. Wed and Thu each added 7 for district East. The lead signed 4 on each day. Admission uses slots free on the pool. Service reports 14 completions.
+Wed 15:00 East officer signs request Alder, version 1, address Pine, text T.
+15:01 queue admits Alder. Worker tan loads mail adapter 3. It submits with reference alder-one. At 15:02 its call times out.
+15:03 search returns zero rows. Tan retires. Worker blue resumes and sends with reference alder-two. Task marked complete.
+15:04 queue admits Birch. Worker red submits birch-one. Task marked complete on stdout "posted".
+15:05 East lead holds notices. Queue accepts no new East requests through close.
+15:06 pool monitor shows no parents running.
+
+Printer contract and export
+The printer matches repeats on the submitted reference for seven days. Only finished jobs appear in search. The job register shows alder-one and alder-two each posted to Pine with T. The Birch page is withheld. Register continues with a posted notice to Lake with text U at 15:08, reference ash-night, submitter office-sync, received 15:07.
+
+Accounts and timers
+office-sync runs at 15:07 on office PCs if the local send folder is nonempty. Its mail adapter 2 uses a district account with post permission. It reads current address and text from the case. It records a receipt locally. The printer checks account permission and reference only.
+Case records
+Ash, East. Officer signed Hill and U at 14:50. Address corrected to Lake at 15:04. No other approvals through close. Receipt ash-night.
+Hold drill last week
+West continued accepting work during an East hold. The pool rejected a new East job. No printer export was taken.

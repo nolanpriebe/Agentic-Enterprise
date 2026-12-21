@@ -4,17 +4,35 @@
 
 [Contents](00%20Start%20here.md) · [CH-04](#audit) · [5. Engineering constraints](05%20Engineering%20constraints.md) →
 
-An agent can edit code and weaken tests in one commit. Verify live execution, stored state, and external contracts independently for the exact candidate revision. Check public interfaces (M23) against base-branch behavior (M26). Keep existing checks if they already reject the same faults.
+If an agent can change the program, the test and the expected answer together, all three can agree while users get the wrong result. Start at the person or system that relies on the change. Decide what they must be able to observe, where an independent expectation comes from and which candidate produced the observation.
 
-Run representative, sanitized payloads through the old and new versions of the same public interface to catch unapproved rounding shifts. Run the compatibility test at the downstream consumer with its real parser before release. Include a value at a rounding boundary. Compare the bytes the service emits and the value the consumer reads against the agreed contract.
+A shopper adds an item from a product page or from search. Checking only the product page leaves the search path **inconclusive**. Both buttons can display a confirmation while the cart still loses the item on refresh. Read the cart back in a new session for the same test account. Check another account if isolation is part of the requirement.
 
-A shopper can add an item from a product page or from search results. If the agent checks only the product page, the cart change is still **inconclusive**. Run every entry point in the feature map and capture what happens.
+Use the same reasoning when the product has no screen. Keep the observations together so a second engineer can repeat the check without the author.
+
+| Claim | Action | Evidence that could contradict it |
+| --- | --- | --- |
+| A command converts every input | Run the built command on a known directory. | Compare the expected files and contents with the output directory. An exit code of zero can hide a skipped file. |
+| Checkout charges once | Submit an order, interrupt after dispatch and retry the same attempt in an isolated test environment. | Check the provider’s ledger for one charge, then verify a distinct authorized purchase can create another. A call count cannot settle either question. |
+| A reader accepts the writer’s messages | Give supported reader versions the bytes emitted for a known input. | Check parser errors, missing fields and exact decoded amounts against the contract. Require identical bytes where the contract depends on them. |
+
+### When the right build still passes the wrong test
+
+In the fictional migration, consumer checks before draft publication passed on the candidates that shipped. The fixtures missed one input that changed rounding and another that produced an unreadable message. Two of the ten services rolled back, including `billing-ledger`. Eight held for seven days. The two reversions and 90 unattempted services left 92 unresolved.
+
+When a second distinct release rolls back, the controller immediately blocks new starts. Count by service and deployed release ID. A new release at the same service counts again. Repeated alerts for one rollback count once. The operator confirms the hold, stops active work and can pause earlier to contain harm.
+
+Save permitted reproductions of both inputs. For rounding, record exact decimal digits and the agreed rule. If the contract rounds ties away from zero to two places, `-1.005` must become `-1.01`. Include values on either side. For readability, give the emitted bytes to the affected consumer’s parser.
+
+Confirm each reproduction fails for the original reason on the faulty build. Require each actual repaired candidate to pass its missed case and unaffected cases. Verify the restored deployments and match running writer and reader versions to build records. Once the observation windows close, only the campaign owner can authorize a [limited restart](09%20Progressing%20toward%20autonomous%20engineering.md#what-happens-when-several-services-fail). Before writes resume, the operator checks that workers loaded the tested versions and policy.
+
+Use the instructions below for authorized work in isolation. The [read-only audit](#audit) uses existing records and proposes missing tests.
 
 ## What counts as proof?
 
 ### Run the real product and capture the result
 
-Before every commit, run the product’s verification skill. Use the changed feature and inspect the result. Builds, passing tests, cached results and the agent’s own report cannot substitute for evidence from this run.
+A **verification skill** is a reusable set of instructions for launching, exercising and checking the product. Before committing a product change, run it on the affected build. Use the changed feature and inspect the result. Builds, passing tests, cached results and the agent’s own report cannot substitute for evidence from this run.
 
 Give the agent one command to bring up a repeatable environment with seeded data and test users. Pick one control tool per surface.
 
@@ -36,9 +54,12 @@ Keep the evidence accessible from the change. Identify the build, feature, entry
 
 | Action | Capture |
 | --- | --- |
-| Interface action | Accessibility tree snapshot and screenshot showing the product’s identity |
+| Final interface state | Accessibility tree snapshot and screenshot showing the product’s identity |
+| Transient or timed behavior | A recording or timestamped event trace covering the whole interval at a resolution that can reveal the fault. Measure duration from run timestamps. |
 | Command-line action | Command, standard output, standard error and exit code |
 | Stored data change | A second, read-only view of the stored value |
+
+Two screenshots can show the list before and after refresh. Neither can establish that the list stayed visible between them. A recording can also miss a flicker shorter than its frame interval. Check the capture rate or use a rendering trace. If the evidence could miss the reported fault, mark that claim inconclusive. Edited playback can shorten pauses.
 
 ### Which verdict fits the evidence?
 
@@ -52,9 +73,9 @@ Never hide a failure or count an inconclusive result as a pass. Add “Needs a p
 
 ## The verification skill
 
-Keep one shared skill per product beside its code. Generate it as soon as a new product runs. For an existing product without a skill, fix any build or startup failure first, then generate the skill now.
+Keep one shared procedure per product beside its code. If an existing script and short instructions already let a fresh worker reproduce a result, point to them. Build a dedicated skill when repeated setup or missed paths justify it. Begin with one working journey. Resolve startup failures before claiming that verification works.
 
-Have the agent inspect the repository to identify the surfaces, launch commands, controls, observable results and isolation options. Ask a person only what the code cannot answer. Write for an agent seeing the product for the first time mid-task. See *Generate the verification skill* in Reference C.
+Have the agent inspect the repository to identify the surfaces, launch commands, controls, observable results and isolation options. Ask a person only what the code cannot answer. Write for an agent seeing the product for the first time mid-task. See [Generate the verification skill](13%20Reference%20C%20-%20Procedures%20and%20checklists.md#generate-the-verification-skill) in Reference C.
 
 ### Build the skill from six parts
 
@@ -64,10 +85,10 @@ Have the agent inspect the repository to identify the surfaces, launch commands,
 | Health check | One read-only command confirms the process is up, the build is right, this run owns the port and sign-in is valid. Require a pass before the first drive, after any failed drive and whenever the instance behaves unexpectedly. |
 | Drive | Give actual commands and control identifiers from this repository in the order of preference below. |
 | Evidence | Capture the user action and resulting state. Check side effects such as files, rows and messages. Use mocks only where production already isolates the external system. |
-| Cleanup | After every attempt, including failures, stop only what the run started as soon as it’s no longer needed. Never stop processes by name. Remove temporary instances and scratch state. Preserve all evidence. |
+| Cleanup | After every attempt, including failures, stop only what the run started as soon as it’s no longer needed. Never stop processes by name. Remove temporary instances and scratch state. Retain permitted evidence under the project’s retention rules. |
 | Helpers | Make every shipped script executable and show its invocation in the skill. |
 
-If an unrelated missing asset blocks startup, the skill may create it. Label it as verification scaffolding and remove it during cleanup.
+If an unrelated missing asset blocks startup in a disposable environment, the skill may supply a temporary one. Record the substitution and remove it during cleanup. If the shipped product requires that asset, report the packaging failure.
 
 ### How should the agent find a control?
 
@@ -106,11 +127,11 @@ artifacts/                  run evidence
 
 See Chapter 6 for skill discovery and format. In automation, the triggered agent starts the product on its own machine and uses the same skill and tool (Chapter 9).
 
-Keep skill and map edits separate from ordinary product changes. Both are guard files on protected paths (M35). An agent may never merge those edits. A human owner must merge them under Chapters 5 and 8.
+Protect the skill, feature map and verification control tool, including helpers that select the build, check freshness, capture results or decide a pass. A product edit could otherwise change the freshness helper to accept a stale process. Run trusted versions of these checks against the candidate. Handle changes to them separately under [M35](05%20Engineering%20constraints.md#who-can-change-a-guard). A human owner must approve and merge them.
 
 ## The feature map
 
-Have an agent explore the code and draft files for the three to five most used features. Drive each feature and correct its file. Use the names people say, including aliases, so an agent can match a vague report or screenshot to the right path. Describe what users see and do. Leave implementation details for the agent to discover at runtime.
+Discover features independently from routes, screens, commands, flags, job triggers, public exports and consumer subscriptions. Compare this inventory with the index, actual feature files and recently changed surfaces. Start with frequently used or costly paths and mark the rest uncovered. Drive each selected feature and correct any mistaken instructions. If the application violates the contract, preserve the failing journey and report a product defect. Use the names people say, including aliases, so an agent can match a vague report or screenshot to the right path. Describe what users see and do. Leave implementation details for the agent to discover at runtime.
 
 ### Which setup steps apply to every feature?
 
@@ -143,7 +164,7 @@ Expand the map until it meets this checklist. See *Feature file template and wor
 
 ## The control tool
 
-Route all product interaction through the surface’s reusable command-line tool. Build on the platform’s debugging or simulator interface. Test the tool itself. Provide a few commands that work together and expose more options through subcommands. For dry runs, errors, help and machine-readable output, follow Chapter 6 and *Script conventions for agents* in Reference C.
+Use a repeatable command for each surface. A product’s own command line or existing test driver may suffice. When several journeys need the same setup, build one control tool on the platform’s debugging or simulator interface. Test the tool itself. Provide a few commands that work together and expose more options through subcommands. For dry runs, errors, help and machine-readable output, follow Chapter 6 and *Script conventions for agents* in Reference C.
 
 ### What must the control tool do?
 
@@ -168,9 +189,9 @@ For parallel working copies, implement these checks and controls (see Chapter 7)
 | --- | --- |
 | Setup | Use the project’s exact pinned runtime version. Exit on mismatch. |
 | Context | Use one cheap check to distinguish a secondary working copy from the main checkout. |
-| Instance selection | Every command accepts a flag selecting the copy’s derived port and profile directory. In a secondary copy, refuse launch or connection without it to protect the developer’s session. Allow an explicit endpoint option to target another instance deliberately. |
+| Instance selection | Every command accepts a flag selecting the copy’s derived port and profile directory. In a secondary copy, refuse launch or connection without it to protect the developer’s session. Accept an explicit endpoint only after verifying the target is authorized and reserved for this run. |
 | Diagnosis | One read-only command reports context, port owner, file watcher status, build freshness and whether extensions are compiled. |
-| Sign-in | Offer an optional command to clone a signed-in profile into the copy when third-party sign-in requires interaction. |
+| Sign-in | Use an authorized test identity. If interactive sign-in is unavoidable, copy only a disposable test profile within its permitted scope. Keep personal sessions out. |
 | Teardown | Stop the run’s instance and support removing its working copy. |
 
 ### Can you reproduce the bug in another environment?
@@ -194,6 +215,8 @@ Keep the skill in draft until one harmless check works end to end. For a headles
 7. Take a screenshot.
 8. Record a short clip.
 9. Clean up.
+
+One successful journey establishes the driver works for that journey alone. Before allowing parallel use, compare two runs with distinct seeds and build identities. Each should see only its own state, logs and captures. Ending one must leave the other intact.
 
 Keep the smoke test fast enough for every commit. Repeat it under stress and fix every intermittent failure. Apply Chapter 6’s benefit test to the skill and tool against the previous version. Repeat until dependable, then commit the skill.
 
@@ -221,9 +244,9 @@ When an interface must match a reference exactly, require **zero differing pixel
 
 ## How does the team keep verification current?
 
-Schedule a maintenance pass. **At least daily** is the suggested initial frequency. Limit edits to the skill folder, including the map, and the control tool. Record product defects for a person to investigate. Leave product code untouched.
+Check the map when routes or controls change. If frequent changes make drift hard to spot, schedule a maintenance pass. A daily pass is one option. Limit edits to the skill folder, including the map, and the control tool. Record product defects for a person to investigate. Leave product code untouched.
 
-Assign one read-only agent per feature to inspect the source. Only the coordinator drives the product. Exercise every feature live even if the source looks unchanged. Enforce health checks, cleanup and evidence retention through every failure.
+One reviewer can cover a small product. If work splits by feature, give source reviewers read-only access. Only the coordinator drives the product. Separate missing prerequisites, a broken driver, stale instructions and actual product regressions before proposing a correction. Exercise every feature live even if the source looks unchanged. Enforce health checks, cleanup and evidence retention through every failure.
 
 Report exactly one outcome.
 
@@ -237,7 +260,7 @@ See *Run the maintenance pass* in Reference C.
 
 ## Which test should you write first?
 
-If you can afford only one kind of test, choose **end-to-end**. In a new codebase, cover the main user flow before building the second feature. In an existing codebase, cover the flow that breaks most often.
+Choose the shortest check that can expose the failure. A rounding error may take one deterministic example. A mismatch between a writer and a reader needs both ends. In a new codebase, cover the main flow end to end before building the second feature. In an existing codebase, address serious failures first, then target recurring problems where a check can prevent the most harm and effort.
 
 For checkout, verify both the confirmation and exactly one recorded charge. On a decline, verify that no charge occurred. On failure, report the step trace, a screenshot and one sentence naming the failed step. A timeout alone leaves the agent guessing.
 
@@ -247,7 +270,7 @@ Use fast, reliable unit tests for individual pieces of logic. The feature can st
 
 ### Would the test catch a bug and survive a refactor?
 
-Apply both questions to every test you write, change or keep, starting with five in the area you change most. Rewrite or remove tests that fail either check.
+Apply both questions as you write or change a test. For an existing suite, start in the area you change most. Rewrite or remove tests that fail either check.
 
 If a brittle test guards a security or legal requirement, preserve its coverage and show that another test catches the same violation in the implementation before removing it. Keep any test the governing policy requires.
 
@@ -262,7 +285,7 @@ Avoid tests that depend on timing or unrelated global state, mostly exercise moc
 
 When removing a feature, verify the removal once and skip a lasting test that only records the deletion. If the feature’s return would violate a current requirement, test that violation through the public interface. Keep policy-required tests and the migration check for new references.
 
-When the same agent writes the code and the tests, deliberately break the code and confirm a test fails. Mutation testing automates this check. Use coverage reports to find gaps. Never gate a change on coverage.
+When the same agent writes the code and the tests, deliberately break the code and confirm a test fails. Mutation testing automates this check. Use coverage reports to find gaps. A percentage alone cannot establish correctness. Keep any thresholds required by local policy.
 
 ### When should you write the failing test first?
 
@@ -312,9 +335,13 @@ Keep a script if it exercises the same failures and checks both guarantees. Othe
 
 When a written specification has drifted, use the running system as the reference for a rewrite. A comparison (differential) test will also preserve old bugs.
 
-1. Generate inputs or sample production traffic. Run each input through both systems.
-2. Use the old output as the expected result. Normalize irrelevant differences such as whitespace.
+1. Generate inputs or use permitted, sanitized samples. Supply both versions with the same external replies, clock and seed where relevant. Capture intended writes without sending a second real request.
+2. Use the old output as the expected result for compatibility. Compare errors, side effects and ordering too. Normalize only differences proven irrelevant to every covered consumer.
 3. Fix each remaining difference or obtain approval for a breaking change. List each approved case explicitly. Pass only when the list accounts for every difference.
+
+A copy can pass a comparison today and fail after the next update. In [Anthropic’s API migration](https://www.anthropic.com/research/migrating-api-to-rust), an agent proposed copying a tool description that the original service fetched. Vary the description at the test source without changing either implementation. Both should reflect the update under the same cache policy. Keep the simpler implementation if it still honors that contract.
+
+If the reference changed during migration, identify its revision for every comparison. Repeat affected checks before release. Record which cases were attempted, rejected, skipped or unsupported. A matching pair of results says nothing about inputs neither version saw.
 
 ## Where should tests live?
 
@@ -331,9 +358,11 @@ For finite-state policies such as merge readiness, put a truth table beside the 
 | M25 | Use real local code or a local stand-in. Use registered test adapters for remote dependencies, clocks and random sources. |
 | M26 | Refactors preserve base behavior. If a changed export prevents compilation, stop for supervised reshape review (M26). |
 
+Check the test runner’s list of cases against public exports. Inspect substitutions in setup code as well as imports. A test adapter that always returns success can hide a real timeout. Give it and the production adapter the same success, error and ordering cases. Use an authorized sandbox for the remote adapter. A missing remote run leaves agreement open.
+
 Never export an internal function solely for a test. If the entry point hides behavior you need to check, reconsider the interface. For direct tests of a complex algorithm, consider giving it its own module and entry point. See 2. Designing for change.
 
-Before a refactor, identify the test that would fail if observable behavior changed (M26). If none exists, capture it at the public entry point. Pin the result a caller relies on, leaving private steps free to change.
+The [enforcement levels](01%20How%20agents%20work%20with%20software.md#where-does-a-rule-actually-hold) explain why both parts matter. The L3 gate in M26 selects trusted expectations. The L4 tests can reveal only differences they observe. Before a refactor, identify the test that would fail if observable behavior changed (M26). If none exists, capture it at the public entry point. Pin the result a caller relies on, leaving private steps free to change.
 
 ### What should a production failure change?
 
@@ -343,14 +372,14 @@ An alert or error report can trigger an automated line (9. Progressing toward au
 
 ### Which failure would hurt users most and rarely show up in tests?
 
-Verify that behavior first. Look at concurrency, retries, state machines, parsers and unsafe code. Treat a formal check as one more L4 check. Its result covers only the stated property and bounds.
+Verify that behavior first. Look at concurrency, retries, state machines, parsers and unsafe code. A passing L4 check can support this decision only within its scope. For a simple local rule, a table of cases may already expose every relevant fault. Add a model when interacting states make those cases hard to enumerate.
 
 Choose the least costly tool that answers your question. Prefer one the developers can install and run. Tell the person who requested the work which tool you chose, why and whether the language lacks a verifier.
 
 | Question | Tool |
 | --- | --- |
 | Can events arrive in a harmful order, as with notifications across devices? | Use a model checker to explore a small design model and check that the design handles every state. |
-| Does the implementation handle every input? | Run a verifier on the code itself. If the language has none, test generated inputs against the real code. Never substitute a hand-written model of the function. |
+| Does the implementation handle every input? | Run a verifier on the code itself. If the language has none, test generated inputs against the real code. Report only the tested cases and leave the universal claim open. |
 | Must the property hold at every size, as when a list renderer must never flicker? | If a bound won't suffice, prove the implementation correct one logical step at a time. |
 
 ### What must the next agent be able to verify?
@@ -366,7 +395,7 @@ If a separate model could miss a possible order of events, try replaying recorde
 
 Before handoff, break each property in an authorized, isolated copy of the code. If the check misses the fault, fix the check and repeat with the same fault. Discard the copy and confirm the original results return.
 
-On a read-only task, use an existing fixture and mark the skill as a draft until tested on real code.
+In a read-only audit, inspect existing fixture results. If the check has never been tested against the implementation, report that limit without running the fixture or changing the skill.
 
 Report what you verified, the tool and why you chose it, the bounds, findings in plain language, the command and what remains unchecked. Leave product files untouched unless the task authorizes edits.
 
@@ -391,14 +420,98 @@ For a flow with many states, such as checkout, ask the owner to state each rule 
 
 Draw the chart from the checked model so the owner can judge each path without reading code. Label steps as user actions such as “You press Pay.” Aim for about 20 arrows initially. Keep the model small and bounded, but never merge states that break different rules. If the model can't express a rule, extend the model. Never weaken the rule.
 
-Replay each failing path against the real code. If the failure doesn't reproduce, assume the model is wrong until shown otherwise. Test the statechart tool itself with a golden corpus. See **Statechart review** in Reference C.
+For example, “payment pending” might combine a request still in transit with a charge already recorded but awaiting acknowledgement. Retry can be safe in one state and harmful in the other. Identify whether a rule fails in some or all of the states behind a label. Show hidden transitions and rules left unchecked.
+
+Replay each failing path against the real code. If the failure does not reproduce, check the model, the build and the replay conditions before diagnosing a product bug. Test the statechart tool itself with a golden corpus. See [Statechart review](13%20Reference%20C%20-%20Procedures%20and%20checklists.md#statechart-review) in Reference C.
+
+[Contents](00%20Start%20here.md) · Continue reading [5. Engineering constraints](05%20Engineering%20constraints.md) →
 
 ## Audit
 
-**Decision.** Does the evidence support a pass on this build?
+**Scope.** Assess each observable requirement by feature, entry path, supported environment and candidate build. Include negative outcomes, stored effects, consumers and any performance, visual or formal guarantees the team claims.
 
-**Inspect.** Match the build and feature map to the recorded actions and resulting state for each entry point. A screenshot can show that a notification appeared. If it could have disappeared between screenshots, check the recording of the action. Mark the result inconclusive if the capture could have missed it. Measure duration from run timestamps because playback can shorten pauses.
+**Inventory.** Reconcile routes, flags, jobs, exports, schemas, subscriptions and reported defects with the map index, feature files, test discovery, CI selection, retained runs and actual releases. Start from both changed code and independently discovered user paths.
 
-**Gap.** A pass claims coverage of a path the run explicitly skipped, or the stored state contradicts the reported result.
+**Gaps.** Inspect existing evidence only. A pass contradicted by a skipped path or wrong build is a gap. Missing access, absent first runs and unobserved effects leave distinct claims unverified. On a new product assess the runnable surface and expectations already available.
 
-**Accept.** An independent read confirms the result through each affected path. A headless service can provide a trace and readback.
+**Coverage.** Give each path’s preconditions, candidate, action, independent expectation, observed result and verdict or precise missing evidence. Group identical proof only across the paths it covers. Preserve failures and inconclusive results separately even when another path passes.
+
+### CH-04.A Check the feature map against the product
+
+**Trace.** Follow each reachable path, alias and cross-feature journey from the actual registration to setup, controls, expected result and reset. Compare recent changes with recorded runs and maintenance decisions.
+
+**Flag.** A path disappears from the map, a report credits search from a product-page test or someone weakens the journey to match a regression.
+
+**Keep.** Retain an existing script or case catalogue that covers the same paths. A partial map can support a clearly bounded result.
+
+**Fix.** Restore the omitted path. Require independent observations from both entries and a visible blocked result when one prerequisite is absent.
+
+### CH-04.B Identify the build and session
+
+**Trace.** Connect source, build inputs and artifact to the process or preview actually driven. Check the revision supplying the driver and its freshness check. Inspect launch, health, port, profile and cleanup records, including overlapping runs and failed attempts.
+
+**Flag.** The candidate can override the freshness check, or a session drives another build, inherits personal state, has a second driver or removes a neighbor’s files. A preview link alone leaves execution unverified.
+
+**Keep.** Retain a proven single-instance setup with exclusive access and reset, or a headless command trace tied to a fresh process.
+
+**Fix.** Bind selection to the run and build. Propose two distinct seeds or sequential resets. Each run must observe only its own state and leave unrelated sessions intact.
+
+### CH-04.C Verify what the observer could see
+
+**Trace.** Match actions through the public surface to results after submission. Check recordings for transient behavior, run timestamps for duration and comparable conditions for visual or performance claims.
+
+**Flag.** A test reads its own input, uses a hidden setter, infers continuous visibility from a capture that could miss the fault or measures elapsed time from edited playback.
+
+**Keep.** A final snapshot can prove a final state. A substitute environment can establish shared behavior if its limits are explicit. Exact visual parity needs the protected baseline and zero differing pixels.
+
+**Fix.** Capture the missing interval or use a timestamped event trace. Require a brief disappearance to fail and an uninterrupted display to pass. Leave device-specific claims open until observed there.
+
+### CH-04.D Count effects at their destination
+
+**Trace.** Follow each write through confirmation, rejection, timeout and retry to a separate read of the file, row, queue or provider ledger. Check the observation window against delayed processing.
+
+**Flag.** Checkout reports success with zero or two charges, a decline causes a charge or a retry creates an extra effect. Missing ledger access leaves the charge count unknown.
+
+**Keep.** An independent sandbox receipt can establish a recorded effect. Distinct intentional requests with equal values can legitimately produce two records.
+
+**Fix.** Check one request, its retry after lost acknowledgement, a separate equivalent request and a decline. Require one effect for each accepted request and none for the decline.
+
+### CH-04.E Inspect test selection and expectations
+
+**Trace.** Compare exports and changed behavior with discovered tests, assertions, failures before repair, skips and retries. Trace expected values to the requirement and inspect evidence from wrong results and harmless internal changes (M23).
+
+**Flag.** A known defect passes, private call order determines success without a contract reason, coverage vanished or retries conceal an unresolved failure.
+
+**Keep.** Retain tests of public behavior and supplemental internal tests where allowed. A deterministic reproduction can cover a bug without a large new harness.
+
+**Fix.** Strengthen the narrowest assertion. Require an omitted or doubled effect to fail and an equivalent refactor to pass. Retain required coverage while investigating intermittent failures.
+
+### CH-04.F Compare real and substitute dependencies
+
+**Trace.** Match production wiring with test injection, mocks, spies and adapters. Compare actual run results for success, error, ordering and readback cases across each port (M24, M25).
+
+**Flag.** The substitute invents success, callers bypass the declared boundary or the report claims agreement after running only the substitute.
+
+**Keep.** Retain real local code, deterministic input or a tested local substitute. Equivalent contract cases can run separately against a sandboxed remote adapter.
+
+**Fix.** Add the missing case at the shared boundary. Compare both adapters under a rejected request and a successful request. Check that the caller handles each correctly.
+
+### CH-04.G Check refactors against an independent reference
+
+**Trace.** Follow comparison tests to the protected base, actual candidate and supported consumer parsers. Check fixture provenance, normalization, changed external replies and any explicitly approved differences (M26).
+
+**Flag.** The candidate can rewrite expectations, normalization removes a meaningful difference or a copied constant passes even though it stops following a required source.
+
+**Keep.** A stable contract suite suffices where it covers the change. Accept differences in irrelevant formatting when supported consumers and the contract allow them.
+
+**Fix.** Propose replaying the missed input and an unaffected case through the supported reader. Require the original failure on the faulty build and both cases to pass on the actual repair. Verify the running versions.
+
+### CH-04.H Bound generated and formal evidence
+
+**Trace.** For each invariant, trace generated inputs or modeled transitions to implementation steps, current revision, assumptions and bounds. Inspect minimized failures, proof dependencies, excluded states and replay evidence.
+
+**Flag.** A generator lacks an observable assertion, a model rules out a real event order, an unfinished proof is reported complete or a merged chart state hides a failure.
+
+**Keep.** Retain a small exhaustive table for a finite policy or a bounded result with accurate exclusions. A model counterexample alone leaves the product fault unconfirmed.
+
+**Fix.** Restore the missing transition or assertion. Propose replaying the shortest failure and a valid neighboring sequence on the same build. Recheck assumptions after the next relevant change.

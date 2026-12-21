@@ -21,6 +21,15 @@ MAJORITY = {"votes": {"astra": YES, "neon": {"vote": "no", "reason": "Already co
                       "fable": YES}}
 
 
+def example_audit(parent):
+    return ('## Audit\n\n**Scope.** Every handoff.\n\n**Inventory.** Read the log.\n\n'
+            '**Gaps.** Two results.\n\n**Coverage.** One result.\n\n'
+            f'### {parent}.A Follow an attempt\n\n**Trace.** Find the request.\n\n'
+            '**Flag.** Repeated writes.\n\n**Keep.** Retried reads.\n\n**Fix.** Check the receipt first.\n\n'
+            f'### {parent}.B Check recovery\n\n**Trace.** Find the reply.\n\n'
+            '**Flag.** Lost work.\n\n**Keep.** Pending work.\n\n**Fix.** Read the queue.\n')
+
+
 class BookFixture(unittest.TestCase):
     def setUp(self):
         # Even the live write path runs on an isolated copy of the book.
@@ -43,6 +52,11 @@ class BookFixture(unittest.TestCase):
         editing = patch("tools.inbox.editorial.ask", side_effect=editor)
         self.editor = editing.start()
         self.addCleanup(editing.stop)
+        # These scripted replies cite one shared batch. Adapter tests exercise the
+        # real budget on all three books, and batching tests set a smaller limit.
+        budget = patch.object(arena, "TEXT_BUDGET", 1_000_000)
+        budget.start()
+        self.addCleanup(budget.stop)
         checker = patch("tools.inbox.consistency.ask", return_value={
             "status": "distinct", "reference": "engineering/01:1", "reason": "A new case."})
         self.checker = checker.start()
@@ -88,12 +102,12 @@ class IntakeTests(BookFixture):
         before = self.spot.path.read_bytes()
         result = self.checked(self.edit)
         chapter = next(handbook.BOOK.glob("01 *.md"))
-        chapter.write_bytes(chapter.read_bytes() + b"\n[Missing](unknown-local-file.md)\n")
+        chapter.write_bytes(b"[Missing](unknown-local-file.md)\n\n" + chapter.read_bytes())
         intake.apply_vote(result)
         self.assertIn("broken portable link", result["reason"])
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(self.spot.path.read_bytes(), before)
-        changed = before + b"Additional edit.\n"
+        changed = b"Additional edit.\n\n" + before
         self.spot.path.write_bytes(changed)
         intake.apply_vote(result)
         self.assertEqual(result["status"], "incomplete")
@@ -158,9 +172,15 @@ class IntakeTests(BookFixture):
         with TemporaryDirectory() as folder:
             state = Path(folder)
             urls = ["https://youtu.be/12345678901", "https://youtube.com/watch?v=12345678901"]
-            with ThreadPoolExecutor(2) as workers:
-                outcomes = list(workers.map(lambda url: intake.process(url, state, prepare, vote), urls))
-            self.assertCountEqual(outcomes, ["applied", "duplicate"])
+            # Submit the alias while the first review still owns the lock.
+            with ThreadPoolExecutor(1) as worker:
+                def overlap(url):
+                    other = worker.submit(intake.process, urls[1], state, prepare, vote)
+                    self.assertEqual(other.result(timeout=5), "busy")
+                    return self.edit
+
+                prepare.side_effect = overlap
+                self.assertEqual(intake.process(urls[0], state, prepare, vote), "applied")
             self.assertEqual(intake.process(urls[0], state, prepare, vote), "duplicate")
             self.assertEqual(json.loads(next(state.glob("*.json")).read_text(encoding="utf8"))["proposal"], self.edit)
             self.assertEqual(handbook.read(self.spot.path).count(self.edit["change"]), 1)
@@ -316,27 +336,27 @@ class IntakeTests(BookFixture):
         vote.assert_not_called()
 
     def test_replacing_an_audit_field_updates_the_export(self):
-        spot = adoption.locations()["02:inspect"]
-        edit = dict(self.edit, target="02:inspect", operation="replace", kind="verify",
+        spot = adoption.locations()["02:inventory"]
+        edit = dict(self.edit, target="02:inventory", operation="replace", kind="verify",
                     revision=spot.revision, current=spot.current)
         result = self.checked(edit)
         intake.apply_vote(result)
         self.assertEqual(result["status"], "applied")
         self.assertEqual(handbook.chapter_audits()["02"]["inspect"], edit["change"])
-        self.assertIn("**Inspect.** " + edit["change"], handbook.read(spot.path))
+        self.assertIn("**Inventory.** " + edit["change"], handbook.read(spot.path))
 
     def test_duplicate_or_empty_audit_field_fails_book_check(self):
         path = self.spot.path
         original = handbook.read(path)
-        field = next(line for line in original.splitlines() if line.startswith("**Inspect.** "))
-        for invalid in ("**Inspect.** ", field + "\n" + field):
+        field = next(line for line in original.splitlines() if line.startswith("**Inventory.** "))
+        for invalid in ("**Inventory.** ", field + "\n" + field):
             path.write_text(original.replace(field, invalid), encoding="utf8")
-            with self.assertRaisesRegex(ValueError, "one inspect field"):
+            with self.assertRaisesRegex(ValueError, "inventory field|single-line Audit"):
                 handbook.check()
 
     def changed_rule(self):
-        other = adoption.locations()["08:inspect"]
-        follow = dict(target="08:inspect", kind="supersede", operation="replace",
+        other = adoption.locations()["08:inventory"]
+        follow = dict(target="08:inventory", kind="supersede", operation="replace",
                       revision=other.revision, current=other.current,
                       change="Compare the same task with one worker and two. Retain the approval boundary.")
         return dict(self.edit, kind="retire", operation="remove", change="", edits=[follow],
@@ -366,12 +386,12 @@ class IntakeTests(BookFixture):
         self.assertNotIn(self.spot.current, handbook.read(self.spot.path))
         self.assertEqual(handbook.chapter_audits()["08"]["inspect"], edit["edits"][0]["change"])
         sent = json.loads(self.editor.call_args_list[0].args[1].splitlines()[-1])
-        self.assertEqual(sent["write"], {"08:inspect": edit["edits"][0]["change"]})
+        self.assertEqual(sent["write"], {"08:inventory": edit["edits"][0]["change"]})
 
     def test_retirement_requires_a_comparison_and_cannot_remove_audit_fields(self):
         edit = self.changed_rule()
         invalid = [dict(edit, comparison={}), dict(edit, edits=[edit["edits"][0]] * 2)]
-        for key in ("02:gap", "ENG-M11"):
+        for key in ("02:gaps", "ENG-M11"):
             spot = adoption.locations()[key]
             invalid.append(dict(edit, target=key, revision=spot.revision, current=spot.current))
         for proposal in invalid:
@@ -380,22 +400,22 @@ class IntakeTests(BookFixture):
 
     def test_related_changes_are_restored_on_a_failed_validation(self):
         edit = self.changed_rule()
-        paths = [self.spot.path, adoption.locations()["08:inspect"].path]
+        paths = [self.spot.path, adoption.locations()["08:inventory"].path]
         original = [path.read_bytes() for path in paths]
         with patch.object(handbook, "check", side_effect=ValueError("inconsistent")):
             with self.assertRaisesRegex(ValueError, "inconsistent"):
                 adoption.apply(edit)
         self.assertEqual([path.read_bytes() for path in paths], original)
-        paths[1].write_bytes(original[1] + b"New evidence.\n")
+        paths[1].write_bytes(b"New evidence.\n\n" + original[1])
         with self.assertRaisesRegex(ValueError, "changed"):
             adoption.apply(edit)
         self.assertEqual(paths[0].read_bytes(), original[0])
-        self.assertTrue(paths[1].read_bytes().endswith(b"New evidence.\n"))
+        self.assertTrue(paths[1].read_bytes().startswith(b"New evidence.\n"))
 
     def test_interrupted_batch_recovers_without_another_vote(self):
         edit = self.changed_rule()
         first = self.spot.path
-        second = adoption.locations()["08:inspect"].path
+        second = adoption.locations()["08:inventory"].path
         original = first.read_bytes()
         save = adoption.write
 
@@ -413,7 +433,7 @@ class IntakeTests(BookFixture):
             self.assertNotEqual(first.read_bytes(), original)
             self.assertTrue((state / "pending").exists())
             second.write_bytes(second.read_bytes() + b"Later user edit")
-            self.assertEqual(intake.process(url, state, lambda _: edit, vote), "duplicate")
+            self.assertEqual(intake.process(url, state, lambda _: edit, vote), "unfinished")
             self.assertEqual(first.read_bytes(), original)
             self.assertTrue(second.read_bytes().endswith(b"Later user edit"))
             self.assertFalse((state / "pending").exists())
