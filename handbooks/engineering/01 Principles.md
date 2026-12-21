@@ -1,6 +1,6 @@
 # 1. Principles
 
-An agent uses the instructions and evidence it can see to choose an action, observe the result and decide what to try next. A tool determines what it can actually do. The agent can reach the wrong conclusion even when every tool call succeeds.
+Every tool call can succeed while the agent still reaches the wrong conclusion. Tools determine what it can actually do. Its instructions and visible evidence shape what it tries, observes and decides next.
 
 Suppose a support agent reports a fix and a development agent runs the tests. If the tests ran on yesterday’s build, the report tells you nothing about today’s fix. The same mistake is possible when one agent does both jobs. Record which build produced the evidence and check it against the build that will ship.
 
@@ -106,7 +106,11 @@ Assess one workflow at a time. A team may automate documentation fixes while sup
 - **Enter stage 3** after a supervised run handles a duplicate trigger, a missing prerequisite and a failed verification without an unintended write.
 - **Enter stage 4** only for an explicitly authorized class of changes. Verify every merge condition in chapter 6 and demonstrate how to stop the workflow and recover a bad change.
 
-Set failure limits and review capacity before the trial. Before moving human review after merge, try the selection rule on past changes using only evidence available at review. Check the selected group against later incidents, user reports and failed releases, including faults fixed without a rollback. Keep prior review if that group exceeds its limit. Skip the replay if a supervised trial already covers those outcomes for the same group. Reduce authority when verification misses known errors and concurrency when unfinished work piles up. Recheck after a model, tool or permission change.
+Set failure limits and review capacity before the trial. Before moving human review after merge, replay the selection rule on past changes using only evidence available at review. Check the selected group against later incidents, user reports and failed releases, including faults fixed without a rollback. Keep prior review if that group exceeds its limit.
+
+Skip the replay if a supervised trial already covers those outcomes for the same group.
+
+Reduce authority when verification misses known errors and reduce concurrency when unfinished work piles up. Recheck after a model, tool or permission change.
 
 ## Where do changes wait longest?
 

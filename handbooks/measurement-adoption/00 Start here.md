@@ -13,7 +13,9 @@ Would you give agents more of the queue? Follow one fictional pilot through four
 
 ## Would you extend a migration to more repositories?
 
-Release records show that ten existing services shipped a new library and two rolled back within a week. Eight upgrades held. New repositories started with the library, so leave them out of the migration count. Hosted logs alone leave local agent use unverified. Before extending the rollout, compare staff time and rollbacks with the last similar migration.
+Release records show ten existing services shipped a new library and two rolled back within a week, leaving eight upgrades that held. Exclude new repositories that started with the library from the migration count.
+
+Hosted logs alone leave local agent use unverified. Before extending the rollout, compare staff time and rollbacks with the last similar migration.
 
 ## Check a claim with an agent
 
@@ -21,4 +23,6 @@ Give the agent the exact claim, the decision it would change and the records it 
 
 > Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) to check our rollout recommendation. Rebuild the figures from the supplied records. Show one case that could change the decision, what we can still say and the smallest check that would settle any doubt. Keep the records read-only.
 
-For a single claim, name the relevant chapter. Each ends with its audit question. The [research index](../../research/README.md) gives context for testing these ideas elsewhere.
+For a single claim, start with the relevant chapter’s audit question. For output per staff hour, use chapter 2 to check how staff assigned the work. Include the time spent on review (chapter 3) and repairs (chapter 4).
+
+If the follow-up period is still open, report what shipped and mark later outcomes as pending. The [research index](../../research/README.md) gives context for testing these ideas elsewhere.

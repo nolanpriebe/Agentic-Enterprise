@@ -75,7 +75,9 @@ When asked for an update, change nothing. Assume the person remembers only their
 
 List only product choices, approvals, irreversible actions or access only the person can provide. Leave out work the agent can still do. If nothing needs a decision, say so. Keep items awaiting a decision open. See *Catch-up report* in Reference C.
 
-Keep a brief for a single decision as a dated snapshot. If people return to it to decide what needs attention each day, try a maintained view. Name the person responsible for updates and show when the data last refreshed successfully so readers can spot a missed update. If only the format recurs, reuse the template with fresh data.
+Keep a brief for a single decision as a dated snapshot, and reuse the template with fresh data when only the format recurs.
+
+If people return to a brief each day to decide what needs attention, try a maintained view. Name who updates it and show the last successful refresh time so readers can spot a missed update.
 
 ## Delegate
 
@@ -130,11 +132,17 @@ For bulk edits, migrations and repeated checks, use the simplest command that le
 
 ### Does the extra worker or tool still help?
 
-Write down the failure the extra step prevents. Suppose five workers prepare, implement, test, review and release a fix. A new tool can perform the first three steps in one session. The test is whether it catches the same bad change, lets a good change through and stops when it lacks permission. A team that requires independent approval still needs a different approver. Changing roles inside one session does not create independence.
+Write down the failure an extra step prevents. Suppose five workers prepare, implement, test, review and release a fix, and a new tool handles the first three steps in one session. Test whether it catches the same bad change, lets a good change through and stops when it lacks permission.
 
-**Benchmark every change to how work is delegated.** Use the same starting revision and task with the current process, the proposed one and the simplest viable alternative. Include a past failure, a valid alternative and a case that must stop. Define unacceptable failures first. Count missed defects, unnecessary interventions and accepted results. Record elapsed time, cost per accepted result and human review minutes when available. Mark missing measurements unknown.
+Changing roles inside one session does not create independence. A team requiring independent approval still needs a different approver.
 
-Recheck after a model, tool or permission change. If agents use automatically generated notes between sessions, try the same task sequence with and without those notes. Give both runs read-only search of the same authorized workspace history. Check separately whether agents can recover a past fact and apply it to a new task after conditions change. Include the cost of preparing the notes. Remove an extra step when the simpler process preserves required outcomes across representative cases and costs less to run or maintain. Keep the regression check.
+**Benchmark every change to how work is delegated.** Run the current process, the proposed one and the simplest viable alternative on the same task and starting revision. Include a past failure, a valid alternative and a case that must stop.
+
+Define unacceptable failures first. Count missed defects, unnecessary interventions and accepted results. Record elapsed time, cost per accepted result and human review minutes when available, marking missing measurements unknown.
+
+Recheck after a model, tool or permission change. Remove an extra step when the simpler process preserves required outcomes across representative cases and costs less to run or maintain, keeping the regression check.
+
+If agents use automatically generated notes between sessions, test the same task sequence with and without them while giving both runs read-only search of the same authorized workspace history. Check separately whether agents recover a past fact and apply it to a new task after conditions change, and include the cost of preparing the notes.
 
 ### What if new evidence contradicts a rule?
 
@@ -154,7 +162,9 @@ Apply this to the handbook itself. Compare the same task with local instructions
 
 Separate **coverage** from **priority**. Complete the requested checks before selecting the most important findings to show. Ten readers can divide chapters, or one can follow the same list. Reuse observations across chapters. Resolve conflicting verdicts by checking the disputed behavior against the same revision.
 
-Keep the audit within the read access the owner authorized. When implementation is authorized, group findings with the same cause and split changes that need different owners or rollback plans. Follow local branch and review policy. Give each change a failing example, a valid case to preserve and a test of the result. Rerun the affected checks on the proposed revision. Leave unverified findings as questions until the missing evidence arrives.
+Keep the audit within the read access the owner authorized, and leave unverified findings as questions until the missing evidence arrives.
+
+When implementation is authorized, group findings with the same cause and split changes needing different owners or rollback plans. Follow local branch and review policy. Give each change a failing example, a valid case to preserve and a test of the result, and rerun the affected checks on the proposed revision.
 
 For the delivery example, one change can move eligibility into its own folder, update both callers and test the 100-point boundary. An unrelated change to deployment permissions belongs with its owner. Use the [change instructions](../../.agents/skills/apply-engineering/SKILL.md) to prepare a patch or review request.
 
@@ -177,19 +187,25 @@ For a comparison across tasks, the owning repository can use these folders. Refe
 | `checks/` | Runnable assertions and a scoring rubric withheld from workers |
 | `baselines/` | Approved settings, thresholds and a pointer to comparison runs |
 
-For independent diagnosis or repair, replay the bug using only evidence available at the time. For online trials, specify allowed lookups. Check that the original API documentation passes review while a later fix from the same site gets flagged. If a trial retrieves a later answer through Git history, a package release or another route, exclude the result, log why and rerun with the answer withheld. An explicit backport may use the fix.
+For independent diagnosis or repair, replay the bug with only the evidence available at the time. For online trials, specify allowed lookups and verify that original API documentation passes review while a later fix from the same site is flagged.
+
+If a trial retrieves a later answer via Git history, a package release or another route, exclude the result, log why and rerun with the answer withheld. An explicit backport may use the fix.
 
 If essential telemetry expired, use a capture from the original run or mark the diagnosis inconclusive. If the task is to handle missing evidence, score that response.
 
 Log decisions and interrupted trials. Repeat the comparison when models, tools or the task mix change.
 
-When you evaluate harder tasks you hope to delegate, score them separately from tasks the agent must keep passing. Gains on harder tasks must never offset a failed requirement. Between comparisons, move a hard task into the regression set once it passes reliably across independent trials and you intend to rely on it. Keep its inputs and checks fixed. Add a harder task that matters to the team. One case list with two labels is enough. Skip the split if every case must pass.
+Gains on harder tasks must never offset a failed requirement. Score harder tasks you hope to delegate separately from tasks the agent must keep passing.
+
+Between comparisons, move a hard task into the regression set once it passes reliably across independent trials and you plan to rely on it. Keep its inputs and checks fixed, and add a new harder task that matters to the team. One case list with two labels is enough. Skip the split if every case must pass.
 
 ## Hand work over
 
 ### How do you pause a run?
 
-Keep working within the agreed scope until asked to pause or a stop condition applies. “Keep going” never overrides those limits. At a safe boundary, make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action to pause. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
+Keep working within the agreed scope until asked to pause or a stop condition applies. “Keep going” never overrides those limits.
+
+To pause, stop at a safe boundary. Make one commit marked work in progress and save a resume note outside the conversation. Take no irreversible action. Tell the person what's on disk, what remains only in the conversation and what to do first on return. See *Pause for a resume* in Reference C.
 
 ### Resume from the last verified step
 
@@ -262,7 +278,9 @@ Capture a post-fix trace on the same surface. Load both traces into a queryable 
 
 ### Improve one metric over many attempts
 
-Choose one metric and state which direction means better. Set a target and a minimum attempt count (see *Metric improvement loop* in Reference C). Check that the benchmark distinguishes the target workload from easier ones. If the metric stands in for a user outcome, replay a known improvement on that workload. Replace the metric if it misses or reverses a gain larger than measurement noise. Freeze the benchmark.
+Choose one metric, state which direction is better and set a target and minimum attempt count (see *Metric improvement loop* in Reference C).
+
+Before freezing the benchmark, confirm it separates the target workload from easier ones. If the metric stands in for a user outcome, replay a known improvement on that workload and replace the metric if it misses or reverses a gain above measurement noise.
 
 If full runs limit exploration, try a cheaper test to rank candidates. Periodically run the full benchmark on the target hardware for a sample that includes low scorers. Drop the cheaper test if ranking differences beyond measurement noise change which candidates advance.
 

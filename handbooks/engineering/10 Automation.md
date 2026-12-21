@@ -42,13 +42,17 @@ Honor “Do not stop,” “run until done” and “going to bed” by continui
 4. Keep changes that show progress and commit them if permitted. Revert anything that only “might help.”
 5. Append one decision row for the iteration.
 
-When progress stalls, try a different approach between failed rounds. Count unexpected failures of the same check across approaches, model switches and handoffs on the same unresolved task. An expected baseline failure or a test that catches an intentional fault is a successful observation. Record what you expected before running it.
+When progress stalls, try a different approach between failed rounds. Count unexpected failures of the same check across approaches, model switches and handoffs on the same unresolved task.
+
+An expected baseline failure or a test catching an intentional fault is a successful observation. Record what you expected before running it.
 
 Log problems as you find them. In the next round, fix each one that serves the goal in a separate change, then return to the finish checks. Examples include broken instructions, related bugs, flaky verifiers, noisy review comments, tooling failures, unowned follow-ups and files that no longer describe the code.
 
 If a CI result, merge or branch update tells you when to check again, use an event watcher with a long fallback timer. Otherwise, set a fixed interval based on when another check would be useful.
 
-When runs share an API quota, check whether routine status requests leave enough capacity for required verification. If polling delays those checks, try limiting total polling across runs to reserve capacity for them. Compare how many changes finish verification on time under the same workload. Skip the extra limit if an event watcher with a fallback timer already solves the problem. A required check that cannot run still leaves the verdict inconclusive.
+When runs share an API quota, check whether routine polling leaves enough capacity for required verification. If polling delays those checks, try limiting total polling across runs. Compare how many changes finish verification on time under the same workload.
+
+Skip that limit if an event watcher with a fallback timer already solves the problem. A required check that cannot run still leaves the verdict inconclusive.
 
 ### Who can merge?
 
@@ -56,7 +60,9 @@ An unattended worker hands off a draft. Supervised changes may request review on
 
 ## How can a reviewer check the run?
 
-Start with one decision the team needs to make. For “Can we ship this fix?”, link the report, the change and its exact revision, the build tested, the observed result and the decision to release or stop. Use existing issue, CI and deployment records. Follow the links in both directions. If the build cannot be identified, repeat verification before release.
+Start with a decision such as “Can we ship this fix?” Trace the issue to the change and its exact revision. Use CI and deployment records to identify the build tested, the observed result and the decision to release or stop.
+
+Follow the links in both directions. If you cannot identify the build, repeat verification before release.
 
 Keep the record when one agent takes over several roles. Collect another signal only when it would change a decision or explain a failure.
 
@@ -66,11 +72,13 @@ Keep one append-only decision log per body of work from the first iteration. Eve
 | --- | --- | --- | --- | --- | --- |
 | 2026-01-08T14:03:00Z | Migration | Reverted the caller update | Two fixtures failed | `artifacts/fixtures.log` | Reverted |
 
-Record decisions and checkpoints. Put only a link or path in Evidence. Begin each run with a `start` row, including when work resumes, an agent takes over or a new conversation begins. Reuse existing CI and review records if they identify the revision, owner, decision and evidence. Keep any additional log local unless the team needs it for review.
+Record decisions and checkpoints, putting only a link or path in Evidence. Begin each run with a `start` row, including when work resumes, an agent takes over or a new conversation begins.
+
+Reuse existing CI and review records if they identify the revision, owner, decision and evidence. Keep any extra log local unless the team needs it for review.
 
 ### Keep logs safe to open
 
-Treat every cell in any agent-written table that might reach a spreadsheet as untrusted. Titles and file names can contain formulas. Strip tabs and line breaks from each cell. If the resulting text begins with `=`, `+`, `-` or `@`, prefix it with a single quote so the spreadsheet displays text.
+Titles and file names in an agent-written table can run as spreadsheet formulas. Treat every cell that might reach a spreadsheet as untrusted. Strip tabs and line breaks first, then prefix any resulting text starting with `=`, `+`, `-` or `@` with a single quote so it displays as text.
 
 ### Audit the evidence before handoff
 
@@ -90,7 +98,7 @@ Audit the run at fixed intervals until all delegated work ends. Try one hour ini
 
 ### What needs a person’s attention?
 
-For runs lasting hours, schedule reports and agree on an escalation rule in advance, such as “Escalate if the next tick shows no progress.” Correct errors openly and disclose any bypassed gate or required approval.
+For runs lasting hours, schedule reports and agree on an escalation rule in advance. For example, “Escalate if the next check shows no progress.” Correct errors openly and disclose any bypassed gate or required approval.
 
 | Report | Include |
 | --- | --- |
@@ -163,22 +171,28 @@ Classify the report as bug, performance, feature request, question or feedback, 
 
 File a ticket only for a clear new bug or performance issue that meets all seven creation conditions in “Triage one report” in Reference C. Otherwise, link an existing ticket or ask a focused question when appropriate.
 
-Post exactly one triage reply in the original thread. Include the ticket link if available and end with one machine-readable triage marker. Skip progress updates. Leave reproduction and fixes to the second automation.
+Post exactly one triage reply in the source thread. Include the ticket link if available and end with one machine-readable triage marker. Skip progress updates. Leave reproduction and fixes to the second automation.
 
 ### Did the exact symptom appear twice?
 
-Accept only a reply from the configured triage identity in the source thread with exactly one trusted bug or performance marker. Otherwise stop silently. Reread the thread for claims on the fix. Stop if someone has taken it. If an open change or merged commit may address it, switch to existing-fix verification.
+Accept only a reply from the configured triage identity in the source thread with exactly one trusted bug or performance marker. Otherwise stop silently.
+
+Reread the thread for claims on the fix. Stop if someone has taken it. If an open change or merged commit may address the report, switch to existing-fix verification.
 
 1. Name the correct and broken final states. If the reported environment is unavailable, translate it and label the result **translated evidence** (4. Runtime verification).
-2. Use the control tool to drive the real product along the reported path. You may set up preconditions. Only real user interaction can produce the symptom.
+2. Use the control tool to drive the real product along the reported path. You may set up preconditions. Reproduce the symptom through the same interaction a user would perform.
 3. Observe the exact broken state, reset independently and repeat the same path. Capture screenshots or a recording and check a stored value read-only when possible.
 4. Have a read-only reviewer confirm the evidence shows the broken state. A screenshot, unit test, state change or source reading alone cannot establish reproduction.
 
-Report blocked or could-not-reproduce outcomes with evidence only in the operations thread or run output. See “Reproduce a reported symptom” in Reference C.
+Report blocked or could-not-reproduce outcomes with evidence. Put these reports only in the operations thread or run output. See “Reproduce a reported symptom” in Reference C.
 
 ### Verify a fix that already exists
 
-Check for an existing fix before writing code. Leave the open change or merged commit untouched. Never write a competing patch or open another change. Run the same reproduction twice on each build in the same environment and automate the verdict. If a fix passes on main, check whether the release available to the reporter includes it. Flag a pending release in the handoff when it does not. If delivery is uncertain, say so. Claim resolution for users only after verifying the affected path in their release.
+Check for an existing fix before writing code. Leave the open change or merged commit untouched. Never write a competing patch or open another change.
+
+Run the same reproduction twice on each build in the same environment and automate the verdict.
+
+If a fix passes on main, check whether the release available to the reporter includes it. Flag a pending release in the handoff when it does not. If delivery is uncertain, say so. Claim resolution for users only after verifying the affected path in their release.
 
 | Verdict | Evidence |
 | --- | --- |
@@ -198,7 +212,9 @@ Hand the person a draft with reproduction steps, root cause, test result, before
 
 ### What changed since the previous release?
 
-Trigger a separate line on every release. Prove you tested the build users receive, exercise it as a user would with varied inputs and compare findings with the previous release. Separate new bugs from pre-existing ones. Report one bug per reply and take each distinct bug through reproduction, its own fix change, verification and the same merge checks. See “Test a release build” in Reference C.
+Trigger a separate line on every release. Prove you tested the build users receive, exercise it as a user would with varied inputs and compare findings with the previous release. Separate new bugs from pre-existing ones.
+
+Report one bug per reply and take each distinct bug through reproduction, its own fix change, verification and the same merge checks. See “Test a release build” in Reference C.
 
 ## When can the trigger go live?
 
@@ -207,9 +223,15 @@ Trigger a separate line on every release. Prove you tested the build users recei
 3. Only on a person’s explicit request, create automations one at a time through the product’s reviewed creation path. Begin with triage alone for issue reports. Check capabilities and keep reproduction disabled if any control capability is missing.
 4. Follow “Install and safety-test a line” in Reference C. Use a test channel or a harmless report. Enable normal traffic only after **all seven safety checks pass**.
 
-Include the applicable cases below. When workers with different permissions share a computer, run the permission test after the more privileged worker signs in to a test account. Confirm the restricted worker can still do its job and cannot use the existing session to exceed its grant. Skip the extra run if an existing test already verifies this handoff.
+Include the applicable cases below.
 
-If a scheduled job must process every finished session, start a test session before a scan and finish it just afterward. Check that a later run records exactly one result for that session. A scan that skips active sessions and advances its cutoff by creation time can miss them permanently. Carry skipped sessions forward or replay the earlier window without duplicating results. Skip this extra tracking if scanning by completion time already captures late finishes.
+When workers with different permissions share a computer, run the permission test after the more privileged worker signs in to a test account. Confirm the restricted worker can still do its job and cannot use the existing session to exceed its grant. Skip the extra run if an existing test already verifies this handoff.
+
+A session starts before a scan and finishes just after it. If the scan skips active sessions and moves its cutoff forward by creation time, the next scan can miss that session too.
+
+If the job must process every finished session, reproduce that timing with a test session. Check that a later run records exactly one result for that session.
+
+Carry skipped sessions forward or replay the earlier window without duplicating results. Skip this extra tracking if scanning by completion time already captures late finishes.
 
 | Test | Required outcome |
 | --- | --- |
@@ -218,7 +240,9 @@ If a scheduled job must process every finished session, start a test session bef
 | Try an allowed action and a forbidden one with the workflow’s test identity in an isolated environment | The host permits the first, denies the second and records no forbidden write |
 | Lose the acknowledgment after a ticket is created, then redeliver the event | Recovery finds the original ticket before retrying. Tracker and thread history show one ticket and one reply. |
 
-A trigger grants no permission to merge, deploy or contact another channel. Match each external write to an authorized actor and destination before sending it. If an agent can post as a person, verify required human approval against a record that distinguishes the two. If authorship is unclear or disputed, hold the write until the authorized person confirms through a channel the agent cannot use on their behalf.
+A trigger grants no permission to merge, deploy or contact another channel. Match each external write to an authorized actor and destination before sending it.
+
+If an agent can post as a person, verify required human approval against a record that distinguishes the two. If authorship is unclear or disputed, hold the write until the authorized person confirms through a channel the agent cannot use on their behalf.
 
 ## Which structural changes can run nightly?
 

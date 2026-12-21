@@ -22,7 +22,9 @@ For a first rollout, pick one recurring task that someone still checks by hand. 
 
 ## Give this handbook to an agent
 
-Unpack the handbook separately from the project and point the agent at both folders. For a question about code layout, that may be enough. To find out why customers still get the wrong email, let the agent follow the fix from the original report to the version the email job actually ran. Both tests could have passed before someone rolled back the release.
+Unpack the handbook separately from the project and point the agent at both folders. For code layout questions, that may be enough.
+
+If customers still get the wrong email after both tests pass, code alone will not show a rolled-back release. Let the agent trace the fix from the original report to the version the email job actually ran.
 
 Give the agent read-only access to the relevant records or share an export. Start with this request.
 

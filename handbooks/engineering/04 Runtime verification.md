@@ -20,7 +20,9 @@ Give the agent one command to bring up a repeatable environment with seeded data
 
 ### Check what the test actually observed
 
-If a check fails or passes too easily, inspect the check first. Script it so others can repeat it. Wait for the result or the screen’s empty state instead of sleeping for a fixed interval. Check what the product renders after submission. Reading the draft input only confirms what you typed. Check what dry-run and test modes actually skip. Some still contact the network.
+When a check fails or passes too easily, inspect the check first and script it so others can repeat it. Wait for the result or the screen’s empty state, never a fixed sleep.
+
+Reading the draft input confirms only what you typed, so check what the product renders after submission. Verify what dry-run and test modes actually skip, since some still contact the network.
 
 Keep the evidence accessible from the change. Identify the build, feature, entry point and verdict. One option is an untracked `artifacts/` directory with a link to the retained run.
 
@@ -72,7 +74,9 @@ Use test-only IDs only when the feature file names them. Never rely on generated
 
 ### What belongs in the repository?
 
-In `SKILL.md`, name the tasks that trigger the skill and environments where the agent skips it unless asked. Keep automatic discovery enabled unless the project requires an explicit call. In either case the committing agent must invoke the skill before commit if it has not run on the current changes. Report an unavailable check as inconclusive. Give a quick start with setup, restart, info, diagnose and cleanup commands in order, plus a help flag listing other commands.
+In `SKILL.md`, name the tasks that trigger the skill and the environments where the agent skips it unless asked. Keep automatic discovery enabled unless the project requires an explicit call. Either way, the committing agent must run the skill before commit if it has not run on the current changes, and report an unavailable check as inconclusive.
+
+Include a quick start with setup, restart, info, diagnose and cleanup commands in order, plus a help flag listing other commands.
 
 ```text
 .agents/skills/verify-<app>/

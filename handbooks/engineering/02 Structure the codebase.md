@@ -48,15 +48,19 @@ The application consists of features. The **platform** in `platform/` supports e
 
 ## How do I add a feature?
 
-**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Checkout and email can call delivery without owning its eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
+**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Within one zone, checkout and email can both call that package. Neither caller owns the eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
 
-For each feature, name the folder or report that it has none. A loose collection of files across layers is a layout gap even when today’s output is correct. Move one feature at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
+A loose collection of files across layers is a layout gap even when today’s output is correct. For each feature, name its owning folder or report that it has none.
+
+Move one feature at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
 
 ### Create the whole folder with one command
 
 Use **Feature folder layout** in Reference C as the scaffold template. The command must produce a folder that passes every check before anyone edits it. Include a manifest, entry point, surface lock, interface test and reserved files for any contributions.
 
-Fail the structure check on a missing required file, an unknown child, a loose source file in the features folder, a nested feature or an ownerless folder such as `utils`, `helpers`, `common`, `misc` or `lib`. Keep code in the feature that uses it. When two features need it, move it into a named platform module.
+Reject a missing required file or an unknown child. Also reject loose source files in the features folder, nested features and ownerless folders such as `utils`, `helpers`, `common`, `misc` or `lib`.
+
+Keep code in the feature that uses it. When two features need it, move it into a named platform module.
 
 ### Register contributions by file name
 
@@ -97,9 +101,13 @@ Keep decisions in pure functions under `core/`. They cannot read the clock, draw
 
 ### Delete wrappers that only forward
 
-Imagine deleting the wrapper. If callers would have to repeat its logic, keep it. If they could call the target directly, delete the pass-through (M3). Check one-caller wrappers, single-implementation adapters and forwarding methods. Supplying a default argument changes the parameters and earns the wrapper a place. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 3).
+Imagine deleting a wrapper. Keep it if callers would repeat its logic, and delete the pass-through if they can call the target directly (M3). Check one-caller wrappers, single-implementation adapters and forwarding methods.
 
-Can a new reader trace a value to its source and identify what can change it in under 30 seconds? If they cannot, cut forwarding calls and narrow the scope of state. Prefer a return value over mutation, then a local over a field, a field over module state and module state over a global. Derive values from their source and state each invariant once at the boundary.
+A wrapper supplying a default argument changes the parameters and earns its place. A new module awaiting more callers in a stack of related changes needs an expiring exception (M38, chapter 3).
+
+Can a new reader trace a value to its source and identify what can change it in under 30 seconds? If they cannot, cut forwarding calls and narrow the scope of state.
+
+Prefer a return value over mutation, then a local over a field, a field over module state and module state over a global. Derive values from their source and state each invariant once at the boundary.
 
 ### Run the deepening pass before review
 
@@ -126,7 +134,9 @@ Classify the dependency before merging modules or choosing how to test them. Pas
 
 ### Does the port have two adapters?
 
-Register each port, its category and its adapters. Delete adapters wired into neither the root nor a test. A production adapter and a test adapter count as two. If a required remote port has only a production adapter, add a test adapter and run the same contract suite against both. Remove an unnecessary local port. A human may approve a marked extension point for outside plug-ins with one built-in adapter.
+Register each port, its category and its adapters, and delete adapters wired into neither the root nor a test. A production adapter and a test adapter count as two. For a required remote port with only a production adapter, add a test adapter and run the same contract suite against both. Remove unnecessary local ports.
+
+A human may approve a marked extension point for outside plug-ins with one built-in adapter.
 
 Chapter 5 covers keeping adapters in agreement and limiting test doubles to declared ports (M24, M25).
 
@@ -205,7 +215,9 @@ Inside the boundary, trust the model and skip repeat validation. Never assert a 
 
 Give user IDs and order IDs distinct types even if both use the same primitive. The compiler should reject a user ID passed as an order ID. Leave collections without domain meaning unwrapped. Hot paths and tiny scripts may qualify for exceptions.
 
-Represent alternatives as explicit variants. Give each variant only the fields valid for that case. Handle every variant and ban catch-all branches over state types so a missing case fails the build. Without static types, use a table test that fails on any unhandled state and event pair. See **Domain type rules** in Reference C for design and review.
+Represent alternatives as explicit variants, giving each only the fields valid for that case. Handle every variant and ban catch-all branches over state types so a missing case fails the build.
+
+Without static types, use a table test that fails on any unhandled state and event pair. See **Domain type rules** in Reference C for design and review.
 
 ### Model the domain in one data structure
 

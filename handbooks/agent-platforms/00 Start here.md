@@ -1,6 +1,6 @@
 # Agent Platforms
 
-The tracker shows two issues for one report. Both agents say they filed one. The first agent lost its connection after the tracker saved the issue. A hosted worker inherited the request and an empty conversation. What could it have checked before filing again?
+One report produced two issues. The tracker saved the first issue, but the connection dropped before the agent saw the reply. A hosted worker took over with an empty conversation and filed again. What could it have checked first?
 
 Start with the record the next worker can see. An agent platform supplies the workspace, identity, tools and task history that shape what a worker can do. Follow what crosses from one run, host or team to another.
 

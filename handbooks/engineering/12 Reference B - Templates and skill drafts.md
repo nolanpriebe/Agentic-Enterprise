@@ -16,7 +16,7 @@ Set rules to enforce mode with empty baselines. Create these files and folders o
 6. Pair `tools/control-<app>/` with `.agents/skills/verify-<app>/`. Map the three to five most used features first.
 7. Keep evidence in `artifacts/` outside source control unless you need an audit trail.
 
-**Existing repository** — Leave code in place initially. Introduce each new rule in observe mode. For both cases, follow “Adoption order” in Reference A.
+**Existing repository** — Leave code in place initially. Introduce each new rule in observe mode. For new and existing repositories alike, follow “Adoption order” in Reference A.
 
 ### Where does each mechanism live?
 
@@ -102,7 +102,7 @@ Configure M26, M27 and M35 in CI and the change template. Give M3, M13, M22, M23
 
 ### Who can merge a guard change?
 
-Only a human owner can merge it (M35). CI runs checks from the base branch. Guards include checks and rule data (`architecture/`, `lint/rules/`, `tools/arch/checks/`), their CI configuration, baselines, exceptions, review guidance, `AGENTS.md` and `.agents/skills/`. See M35 for all protected paths.
+Only a human owner can merge a guard change (M35). CI runs checks from the base branch. Guards include checks and rule data (`architecture/`, `lint/rules/`, `tools/arch/checks/`), their CI configuration, baselines, exceptions, review guidance, `AGENTS.md` and `.agents/skills/`. See M35 for all protected paths.
 
 Normal merge conditions apply when the check’s own tool **only removes baseline entries or lowers counts**. Adding an entry or raising a count always requires a human owner.
 
@@ -289,8 +289,8 @@ Use the named area or, by default, the area with the largest boundary baseline. 
 
 ## Check each seam for four faults
 
-1. **Missing or unnecessary adapter** — Check registration and wiring. Add a contract-tested second adapter to a required remote port. Remove a needless local port. Respect approved plug-in exceptions (M7).
-2. **Missing** — A module calls a remote or third-party system without a port. Look for tests that replace internal functions or require network access.
+1. **Missing or unnecessary adapter** — Check registration and wiring. Recommend a second adapter with contract tests if a required remote port lacks one. Flag unnecessary local ports for removal. Respect approved plug-in exceptions (M7).
+2. **Missing port** — A module calls a remote or third-party system without a port. Look for tests that replace internal functions or require network access.
 3. **Leaky** — Look for transport, storage or vendor types in the declarations of exports listed in `surface.lock`, callers catching vendor errors or entry points callers must invoke in a fixed order.
 4. **Misplaced** — Three or more callers repeat a call sequence, or recent changes repeatedly touch both sides together.
 
@@ -300,7 +300,7 @@ Check whether a new reader can answer both questions in under 30 seconds. Ask �
 
 ## Rank fixes by reach and frequency
 
-Keep only findings supported by a path, graph edge or command output. Rank by affected caller count and recent change frequency in the files. Describe each proposed fix in one sentence. Choose the first level that would preserve it, trying L1 Structure, L2 Types, L3 Static checks and L4 Tests and verification (an interface test) in order.
+Keep only findings supported by a path, graph edge or command output. Rank by affected caller count and recent change frequency in the files. Describe each proposed fix in one sentence. Choose the first level that can prevent the fault from recurring. Try L1 Structure, L2 Types, L3 Static checks and L4 Tests and verification (an interface test) in order.
 
 **Reply** — Return a ranked table with fault type, evidence, affected callers, target shape and level. Pick the first three fixes and name the behavior tests must cover before each.
 ```
@@ -454,7 +454,7 @@ Check the build on real infrastructure before moving users to it.
 - **Agent harness** — Runs the agent and loads skills. Qualify other harnesses by purpose, such as test, measurement or comparison.
 - **Agent instruction file** — The root guard file every agent reads (`AGENTS.md`). It contains judgment calls and the rule table.
 - **Application** — The features built on the platform.
-- **Automated line (staged line)** — An event starts a sequence of stages. Each can stop the run or pass evidence onward. Unattended runs open drafts by default. Chapter 6 sets the conditions for merge.
+- **Automated line (staged line)** — A sequence of stages that an event starts. Each stage can stop the run or pass evidence onward. Unattended runs open drafts by default. Chapter 6 sets the conditions for merge.
 - **Baseline** — Known violations of one rule, stored for the ratchet to compare against each change.
 - **Blocking hook** — An L3 command the agent harness runs at a fixed point, such as task completion. A deterministic check blocks progress on failure.
 - **Boundary** — A folder or import rule limiting which code may reference other code. A seam determines where behavior can vary.
@@ -474,7 +474,7 @@ Check the build on real infrastructure before moving users to it.
 - **Enforce mode** — A new violation fails the build.
 - **Entry point** — The only module file other modules may reference.
 - **Exception** — A source line exempts one occurrence from a rule and records a reason and expiry. A generated ledger collects every exception.
-- **Feature map** — An index, one file per user-facing feature and cross-cutting flows in `.agents/skills/verify-<app>/references/features/`. Use the names people use for features and describe their actions.
+- **Feature map** — The files in `.agents/skills/verify-<app>/references/features/`. They hold an index, one file per user-facing feature and the cross-cutting flows. Use the names people use for features. Describe what users can do with each one.
 - **Finish condition** — Checks specified before work begins that an agent can run to establish completion.
 - **Fixture** — A sample that tests a rule. `fixtures/bad` must fail and `fixtures/good` must pass.
 - **Guard file** — A file that checks or directs changes. Only human owners merge guard changes. See “Who can merge a guard change?” for protected files and the baseline exception.
@@ -494,7 +494,7 @@ Check the build on real infrastructure before moving users to it.
 - **Port** — An abstract interface declared at a seam.
 - **Protected path** — Holds guard files. CI runs base-branch checks and a human owner approves guard changes (M35).
 - **Ratchet** — Fails only for violations beyond the baseline. Remove resolved cases from the baseline until every violation fails.
-- **Refactor pin** — Base-branch interface tests run against a reshape to verify unchanged behavior.
+- **Refactor pin** — Interface tests from the base branch, run against a reshape to verify unchanged behavior.
 - **Remote but owned dependency** — Your own network service. Use a port with an in-memory test adapter and a production network adapter.
 - **Reserved file** — Its name tells the platform what it contributes.
 - **Rule file** — Any file containing written rules, including skills and the agent instruction file.
@@ -504,7 +504,7 @@ Check the build on real infrastructure before moving users to it.
 - **Structural change** — Adds a module, port, exports, zone or layer edge, state owner or exception, or edits rule data. Requires a design record (M27). Regeneration or baseline shrinkage alone doesn’t qualify.
 - **Surface lock** — Committed list of module exports, one per line with name, kind and parameter count. CI regenerates it to expose growth in the diff (M2).
 - **Triage marker** — Machine-readable last line of a triage reply. The next stage checks who posted it before acting.
-- **Triage reply** — The automated line’s single reply in a report thread classifies it as bug, performance, feature request, question or feedback, or reroute. Classification carries no verdict (Chapter 10).
+- **Triage reply** — The automated line’s single reply in a report thread. It classifies the report as bug, performance, feature request, question or feedback, or reroute. Classification carries no verdict (Chapter 10).
 - **True external dependency** — A third-party service outside your control. Inject a port and use a mock adapter in tests.
 - **Verdict** — Verification or review names one commit and returns `pass` (possibly with nonblocking notes), `fail` (list required changes) or `inconclusive` (never a pass). “Needs a person” routes the verdict. A new commit voids the verdict unless it qualifies under Chapter 6’s rules for retaining an earlier verdict.
 - **Verification skill** — Launches the app, checks health, drives mapped features through the control tool, captures evidence and cleans up. Lives in `.agents/skills/verify-<app>/`.

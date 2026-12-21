@@ -12,7 +12,9 @@ Use fast, reliable unit tests for individual pieces of logic. The feature can st
 
 ### Would the test catch a bug and survive a refactor?
 
-Apply both questions to every test you write, change or keep. Start with five in the area you change most. Rewrite or remove tests that fail either check. If a brittle test guards a security or legal requirement, preserve its coverage. Before removing it, show that another test catches the same violation in the implementation. Keep any test the governing policy requires.
+Apply both questions to every test you write, change or keep, starting with five in the area you change most. Rewrite or remove tests that fail either check.
+
+If a brittle test guards a security or legal requirement, preserve its coverage and show that another test catches the same violation in the implementation before removing it. Keep any test the governing policy requires.
 
 | What would you change? | What should the test do? | If it doesn't, look for |
 | --- | --- | --- |
@@ -21,7 +23,9 @@ Apply both questions to every test you write, change or keep. Start with five in
 
 Derive expected results from the requirement. Check what callers can observe and act on, including return values, error kinds, state they can read back and effects on outside systems. Check the error kind instead of matching message text. Pair each case where an effect must never occur with one where it must occur.
 
-Avoid tests that depend on timing or unrelated global state, mostly exercise mocks or become obsolete with the fix. When removing a feature, verify the removal once. Skip a lasting test that merely records the deletion. If the feature’s return would violate a current requirement, test that violation through the public interface. Keep policy-required tests and the migration check for new references.
+Avoid tests that depend on timing or unrelated global state, mostly exercise mocks or become obsolete with the fix.
+
+When removing a feature, verify the removal once and skip a lasting test that only records the deletion. If the feature’s return would violate a current requirement, test that violation through the public interface. Keep policy-required tests and the migration check for new references.
 
 When the same agent writes the code and the tests, deliberately break the code and confirm a test fails. Mutation testing automates this check. Use coverage reports to find gaps. Never gate a change on coverage.
 
@@ -65,7 +69,9 @@ Keep the simple reference implementation in the test folder. A reviewer should b
 
 For a running product, let the generator type long strings with mixed scripts and symbols, toggle settings, open dialogs over the screen or leave drafts unsent. Check every property after every action. Report the shortest sequence that triggers the failure.
 
-To test recovery under load, monitor a failover in isolated staging that mirrors production. Does the document reopen within the agreed time with every acknowledged edit? Keep a script if it exercises the same failures and checks both guarantees. Otherwise, let an agent use traces to choose the next permitted disruption. Apply chapter 8's stop rules before each action. Investigate any breach and replay the same scenario after the fix.
+To test recovery under load, monitor a failover in isolated staging that mirrors production. Does the document reopen within the agreed time with every acknowledged edit?
+
+Keep a script if it exercises the same failures and checks both guarantees. Otherwise, let an agent use traces to choose the next permitted disruption while applying chapter 8's stop rules before each action. Investigate any breach and replay the same scenario after the fix.
 
 ### Compare against the old system
 
@@ -77,7 +83,9 @@ When a written specification has drifted, use the running system as the referenc
 
 ## Where should tests live?
 
-Make each test easy to find from the behavior it covers. One layout puts module tests beside the entry point and shared helpers and cross-module suites in `tests/`. Use registered adapters for remote dependencies. For policies with finitely many states, such as merge readiness, put a truth table beside the policy module. For file transformations, keep a **golden corpus** with one folder per case containing the input and every expected output. Check every tool change against it.
+Make each test easy to find from the behavior it covers. One layout puts module tests beside the entry point and shared helpers and cross-module suites in `tests/`. Use registered adapters for remote dependencies.
+
+For finite-state policies such as merge readiness, put a truth table beside the policy module. For file transformations, keep a **golden corpus** with one folder per case containing the input and every expected output. Check every tool change against it.
 
 ### What can a module test call?
 
@@ -112,14 +120,18 @@ Choose the least costly tool that answers your question. Prefer one the develope
 
 ### What must the next agent be able to verify?
 
-Leave a skill in the codebase so the next agent can find and run affected checks, distinguish bugs from modeling errors and update checks when behavior changes intentionally. When a separate model could omit a possible event order, try replaying recorded runs from the covered revision through the model. If it rejects an observed sequence within scope, treat the affected guarantee about the code as unverified until you resolve the mismatch. Matching samples alone cannot establish full agreement. Skip this replay when the verifier checks the transitions directly in the implementation.
+Leave a skill in the codebase so the next agent can find and run affected checks, separate bugs from modeling errors and update checks after intentional behavior changes.
+
+If a separate model could miss a possible order of events, try replaying recorded runs from the covered revision through it. If the model rejects an observed sequence within scope, treat the affected guarantee as unverified until you resolve the mismatch. Matching samples alone cannot establish full agreement. Skip this replay when the verifier checks transitions directly in the implementation.
 
 - State the property and the harm in one plain sentence each. Specify the bounds and exclusions.
 - Map model steps to code. Treat a step as indivisible only if the code guarantees it. Record the files and functions each check covers and the commit where you last confirmed the match.
 - Provide one command fast enough to rerun on every relevant change.
 - Treat failures as findings until investigated. Describe each counterexample as a short sequence of steps using the code's own terms. Never weaken a property or model to get a pass.
 
-Before handoff, break each property in an authorized, isolated copy of the code. If the check misses it, fix the check and repeat with the same fault. Discard the copy and confirm the original results return. On a read-only task, use an existing fixture and mark the skill as a draft until tested on real code.
+Before handoff, break each property in an authorized, isolated copy of the code. If the check misses the fault, fix the check and repeat with the same fault. Discard the copy and confirm the original results return.
+
+On a read-only task, use an existing fixture and mark the skill as a draft until tested on real code.
 
 Report what you verified, the tool and why you chose it, the bounds, findings in plain language, the command and what remains unchecked. Leave product files untouched unless the task authorizes edits.
 
@@ -150,7 +162,9 @@ Replay each failing path against the real code. If the failure doesn't reproduce
 
 ### Would a failing result turn the dashboard red?
 
-A release index can list every requirement as passed while a linked report says the run failed. Try an empty report, an explicit failure and a pass from another build. None establishes a pass for this build. Also try a genuine pass. Check the result and its revision before counting a success. A skipped or unavailable run belongs in the denominator of attempted work and outside the count of successes.
+A release index can mark every requirement passed while a linked report shows a failure. Test an empty report, an explicit failure, a pass from another build and a genuine pass. Only the genuine pass for this build establishes a pass.
+
+Verify the result and its revision before counting a success. Keep skipped or unavailable runs in the denominator of attempted work and outside the success count.
 
 ### Did the benchmark measure successful requests?
 
@@ -199,7 +213,9 @@ Only B meets the target. Repeat the comparison before choosing a default (chapte
 3. Count all attempts, tools, compute and verification. Count shared charges once. Track human review and repair separately unless you use a common labor rate.
 4. Divide spend by accepted tasks. With no acceptances, report spend and zero passes. The ratio is undefined.
 
-Report acceptance rate, elapsed time, human minutes and cost. Check whether savings shifted work to people. Count a success after retries only if the workflow can identify and use the correct result within budget. To assess reliability, report how many cases passed every independent trial and how many trials each case had.
+Report acceptance rate, elapsed time, human minutes and cost, and check whether savings shifted work to people. Count a retry success only if the workflow can identify and use the correct result within budget.
+
+To assess reliability, report how many cases passed every independent trial and the trial count per case.
 
 ## Audit
 

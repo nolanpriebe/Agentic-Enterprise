@@ -88,11 +88,13 @@ For skills that must never load automatically, use the harness's explicit-invoca
 
 ### Validate every skill in CI
 
-Run the skill format's reference validator on every skill folder to check metadata and naming. Quote every description because a colon can break strict parsers. A harness may warn about malformed skills or silently skip them. It skips skills with missing descriptions or unreadable metadata.
+A harness may warn about a malformed skill or silently skip it. It skips skills with missing descriptions or unreadable metadata. Run the skill format's reference validator on every skill folder to check metadata and naming. Quote every description because a colon can break strict parsers.
 
 ### Which steps belong in the skill?
 
-Write for an experienced engineer new to the project. Keep only steps every run needs and details the agent would otherwise get wrong. Show how to handle the class of task with short steps and one working example. Give one default and name an alternative only when you can state when to use it. Allow discretion where several approaches work. Specify the exact command where mistakes are costly.
+Write for an experienced engineer new to the project. Keep only steps every run needs and details the agent would otherwise get wrong. Show how to handle the class of task with short steps and one working example.
+
+Give one default. If you name an alternative, say when to use it. Allow discretion where several approaches work. Specify the exact command where mistakes are costly.
 
 Move occasional detail to `references/`. Link directly from `SKILL.md` with a relative path and an explicit condition, such as “Read `references/errors.md` if the call returns an error status.” Keep references one level deep. Put shared vocabulary in one skill the others load.
 
@@ -107,7 +109,9 @@ Move occasional detail to `references/`. Link directly from `SKILL.md` with a re
 
 ### Design scripts for an agent that reads only their output
 
-List each script in SKILL.md with a one-line purpose and one command to run it by path from the skill root. Declare dependencies in the script or document them. Pin every external tool’s version. Before sharing a script across machines, try the command in a clean supported environment with only the declared setup. Check that it produces the expected result without relying on the author’s local paths, cached files or extra tools. An existing clean CI run that checks the same result suffices.
+List each script in SKILL.md with a one-line purpose and one command to run it by path from the skill root. Declare dependencies in the script or document them, and pin every external tool’s version.
+
+A script can pass locally while relying on the author’s paths, cached files or extra tools. Before sharing it across machines, run the command in a clean supported environment with only the declared setup and verify the expected result. An existing clean CI run checking the same result suffices.
 
 Never prompt for input. Bound the output, send data to standard output and diagnostics to standard error, and tell the agent what to try after an error. Give every destructive operation a dry-run flag. These conventions also apply to the control tool in 4. Runtime verification. See “Script conventions for agents” in Reference C.
 
@@ -129,7 +133,9 @@ If reading the code or records settles the question, investigate without buildin
 
 ### Choose the tests the change needs
 
-Match the edit to the table. For a wording correction that changes neither selection nor behavior, check the rendered text and links. When meaning changes, use the table below. Keep the revision, request, observed activation and result with each run. If a trace is missing, mark the result unverified.
+For a wording correction that changes neither selection nor behavior, check only the rendered text and links. When meaning changes, match the edit to the table below.
+
+Keep the revision, request, observed activation and result with each run. If a trace is missing, mark the result unverified.
 
 | Change | Required evaluation |
 | --- | --- |
@@ -159,7 +165,9 @@ Read traces from real tasks for wasted steps caused by vague or irrelevant instr
 
 ### Does an instruction earn its place?
 
-Try the same task with the full instructions and with one paragraph removed. Include a related task where that paragraph should have no effect. If both versions work equally well, prefer the shorter one. If neither agent read the instructions, the comparison tells you nothing. Preserve required policy and safety constraints.
+Run the same task with the full instructions and with one paragraph removed, plus a related task where that paragraph should have no effect. If both versions work equally well, prefer the shorter one.
+
+If neither agent read the instructions, the comparison tells you nothing. Preserve required policy and safety constraints.
 
 ## How do you edit agent-written prose?
 

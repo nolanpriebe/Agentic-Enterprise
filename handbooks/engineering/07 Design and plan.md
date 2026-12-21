@@ -1,6 +1,6 @@
 # 7. Design and plan
 
-For a local, reversible edit with an obvious approach, explain why you can proceed without a sketch. Even a one-file change can move a decision or create a public interface. Check the structural triggers below first.
+Even a one-file change can move a decision or create a public interface. Check the structural triggers below first. For a local, reversible edit with an obvious approach, explain why you can skip a sketch.
 
 ## How much design does this change need?
 
@@ -59,7 +59,9 @@ Name the decision before building anything. An agent can often settle a question
 
 M27 requires a design record in the change description when a change adds a module, port, export, zone or layer edge, state owner or exception, or edits rule data. Regenerated files and baselines that only shrink do not trigger this requirement.
 
-For M27, explain the choice and sketch the exported interface. Compare at least two designs. Keeping the current approach counts if it is viable. Use M28 if you lack a real alternative. Record a pure rename as **mechanical** and skip comparison when the export count and parameters stay unchanged.
+For M27, explain the choice, sketch the exported interface and compare at least two designs. Keeping the current approach counts if viable, and M28 applies if you lack a real alternative.
+
+Record a pure rename as **mechanical** and skip comparison when export count and parameters stay unchanged.
 
 Use *Design record fields* in Reference C. M27 checks for the record. A reviewer who didn't write the change evaluates the decision (M30, Chapter 6).
 
@@ -127,7 +129,9 @@ For a feature large enough to delegate, trace the subsystem and decide the types
 
 Give each worker file paths, the data shape, the organizing structure (for example, a state machine, lookup table or typed model) and success criteria. Where several approaches could work for error handling, an abstraction layer or test structure, commission competing attempts and review each separately.
 
-The coordinator delegates implementation and verifies the result where the change takes effect. An inconclusive check or one run on the wrong surface cannot pass. Run an adversarial review before shipping a contested design. Report what the team built, the choice and reasons, the checkpoint and open decisions. Compare alternatives in a table. Chapter 8 covers delegation and handovers.
+The coordinator delegates implementation and verifies results where the change takes effect. An inconclusive check or one run on the wrong surface cannot pass. Run an adversarial review before shipping a contested design.
+
+Report what the team built, the choice and reasons, the checkpoint and open decisions, comparing alternatives in a table. Chapter 8 covers delegation and handovers.
 
 ### Verify each change before starting the next
 
@@ -141,7 +145,9 @@ For sweeps, migrations, repeated edits and commit stacks, begin from a known-goo
 
 ### When may a check fail between steps?
 
-A regression test should fail locally before the fix. Commit it with the fix once it passes. Only a planned rewrite or migration with explicit phase boundaries may allow temporary failures. Declare in advance which checks may fail and between which boundaries. This avoids adding compatibility code solely to keep intermediate steps stable.
+A regression test should fail locally before the fix. Commit it with the fix once it passes.
+
+Only a planned rewrite or migration with explicit phase boundaries may allow temporary failures. Declare in advance which checks may fail and between which boundaries, avoiding compatibility code added solely to keep intermediate steps stable.
 
 Keep reliable regression checks running for the affected areas. Require full static and runtime verification at completion (Chapter 4). For a pure refactor, the tests that pin behavior must pass at every step (Chapter 3).
 

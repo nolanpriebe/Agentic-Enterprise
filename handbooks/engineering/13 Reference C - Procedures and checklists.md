@@ -45,7 +45,7 @@ Verify that the structure check rejects each case independently.
 
 Could a caller pass a user ID where an order ID belongs? Check new or loosened types against M9 and M17.
 
-- Give each domain meaning a distinct type, even for the same primitive. Validate once at creation. Leave collections of plain values without domain meaning unwrapped. Hot paths and tiny scripts may skip costly wrappers.
+- Give each domain meaning a distinct type, even when two meanings share a primitive. Validate once at creation. Do not wrap collections of plain values that have no domain meaning. Hot paths and tiny scripts may skip costly wrappers.
 - Derive types from the owning schema or an existing type before declaring new ones. Choose the simplest type that makes every operation safe. Strengthen it only to eliminate an unchecked assumption.
 - Make invalid values impossible to construct. Use a nonempty list or represent an interval with a start and duration.
 - Model alternatives as explicit variants. Optional fields can contradict each other. Narrow only by the variant tag. Avoid inferring variants from structure or runtime checks.
@@ -70,7 +70,7 @@ Feature code keeps reading settings directly from the environment. Apply the cor
 
 **Pattern extraction**
 
-1. Search review comments and reverts for faults visible in a diff that occurred in at least two changes.
+1. Search review comments and reverts for faults that occurred in at least two changes and are visible in a diff.
 2. Try to disprove each proposed rule. Replay the original fault and a valid near miss. Reject a rule that misses the fault or flags valid code.
 3. Submit each surviving rule for human approval in its own change. Only a human owner merges guard changes.
 
@@ -106,7 +106,7 @@ Never treat a correctness or safety suppression as an ordinary comment. Restore 
 ### Comment pass with two roles
 
 1. **Independent reviewer agent.** Delete comments and flag symbols within scope. Never edit application code.
-2. **Main agent.** Audit the report against "Comment kinds that may stay". Reject deletions of any kind permitted for that file and restore those comments. Reject reports that change application code, exceed scope or misstate a reason. For a "do not remove" comment with little or no explanation, trace the symbol or its history before deciding. If still unclear, remove the comment or leave it deleted. Preserve required notices and confirmed exceptions.
+2. **Main agent.** Audit the report against "Comment kinds that may stay". Reject the deletion of any comment whose kind is permitted for that file and restore the comment. Reject reports that change application code, exceed scope or misstate a reason. For a "do not remove" comment with little or no explanation, trace the symbol or its history before deciding. If still unclear, remove the comment or leave it deleted. Preserve required notices and confirmed exceptions.
 3. On rejection, name the failure and rerun the reviewer once. A second rejection fails the pass.
 4. As the main agent, fix trivial findings directly. Delete dead paths, drop unused parameters and call the real interface. For other findings, make the smallest in-scope fix at the cause. Remove every workaround the report names.
 5. Propose a check for each constraint comment. Build only approved checks. Delete the comment even if approval is missing and report the constraint as open.
@@ -131,7 +131,7 @@ For refactors beyond local cleanup, keep behavior fixed throughout.
 4. Reshape in small steps. Run the pin after each step and keep it passing. Migrate callers and remove the old interface together unless chapter 3’s staged migration or outside contract applies.
 5. Run the real artifact to prove equivalence. For larger changes, compare outputs, replay a recorded baseline or smoke-test the real surface (see 5. Tests, formal checks and measurement, and 4. Runtime verification).
 6. Revert unless readers have fewer layers to trace or less hidden state to remember.
-7. Order commits by removal, reshape and follow-on cleanup. Open the change.
+7. Commit removal first, then the reshape, then follow-on cleanup. Open the change.
 
 Report the structural change, pin, equivalence evidence, changes in layers and hidden state, and what shipped or was reverted.
 
@@ -251,12 +251,14 @@ Keep the tool and tests in `tools/control-<app>/`. Declare capabilities before r
 
 ### Run the maintenance pass
 
-Schedule the pass. We suggest running it at least daily initially. Limit edits to `.agents/skills/verify-<app>/` and `tools/control-<app>/`. Never edit product code. The skill is a guard file. The unattended pass may open at most one draft change and must never merge it. Only a human owner merges changes to the protected skill (M35).
+Schedule the pass. We suggest running it at least daily initially. Limit edits to `.agents/skills/verify-<app>/` and `tools/control-<app>/`. Never edit product code.
+
+The skill is a guard file. The unattended pass may open at most one draft change and must never merge it. Only a human owner merges changes to the protected skill (M35).
 
 1. If several verification skills qualify, ask which to maintain. If none exist, stop and point to "Generate the verification skill".
 2. Correct missing, extra, duplicate and dead index entries.
 3. Assign one read-only agent per feature in parallel. Each explains the feature, cites source code for suspected drift and returns one live verification recipe. These agents never drive the product or edit files.
-4. Combine overlapping recipes to minimize product states. Spot-check citations for drift. Review recent changes for unmapped user-facing surfaces. Require a concrete source path before declaring one missing.
+4. Combine overlapping recipes to minimize product states. Spot-check citations for drift. Review recent changes for unmapped user-facing surfaces. Require a concrete source path before declaring a surface missing from the map.
 5. The coordinator alone drives every feature at least once, even if the source review found nothing.
 6. Classify findings below. Reread every changed file before opening a draft. Keep brief run notes in scratch space and never commit them.
 
@@ -288,9 +290,11 @@ Call a feature unreachable only after reporting the exact prerequisite and route
 
 ### Formal verification maintenance pass
 
-After a merge or refactor touches verified code without rerunning its checks, compare each check with the code it covers. Never edit product code unless asked or weaken a property or model to get a pass. Preserve bounds unless the change invalidates them. Report any reduction.
+A merge or refactor can touch verified code without rerunning its checks. When that happens, compare each check with the code it covers.
 
-1. Find skills that run a model checker, prover or other verifier against specific code. Names vary. Record each property, covered code, bounds, assumptions, command and last matching commit. If the sync commit is missing, use the last commit that changed the verification files and note the substitution.
+Never weaken a property or model to get a pass. Edit product code only if asked. Preserve bounds unless the change invalidates them. Report any reduction.
+
+1. Find skills that run a model checker, prover or other verifier against specific code. Names vary. Record each property, covered code, bounds, assumptions and command. Record the sync commit, the last commit where the check matched the code. If you cannot identify it, use the last commit that changed the verification files and note the substitution.
 2. Run each check unchanged. A pass covers only the old description. Reserve judgment on failures until you compare the code.
 3. Read every change to covered code since the sync commit, including moves, renames, splits and new writers to guarded state. Classify each against the model using the table.
 4. Write updates from the code before rerunning. Keep verification changes separate from product fixes.
@@ -304,7 +308,7 @@ After a merge or refactor touches verified code without rerunning its checks, co
 
 **Does the check still catch a violation?** If it passes, simulate the guarded fault in a test, confirm the check catches it and remove the fault. Edit product code only if asked.
 
-**Can the code reproduce the failure?** Replay each counterexample step against the code. An impossible step means the verification is wrong. If every step is possible, identify the commit that introduced the bug, describe the steps using the code's terms and summarize the harm in one sentence. Flag any earlier pass on a stale description if the update exposed a failure.
+**Can the code reproduce the failure?** Replay each counterexample step against the code. An impossible step means the verification is wrong. If every step is possible, identify the commit that introduced the bug, describe the steps using the code's terms and summarize the harm in one sentence. If the update exposed a failure, flag any earlier pass that rested on a stale description.
 
 | Outcome | Report when |
 | --- | --- |
@@ -433,9 +437,9 @@ Put run histories, worker logs, commit lists and metric tables in a file or comm
 When safety depends on something outside the diff, spend most of the review identifying and testing the one fact that would clear most risks.
 
 1. Read every added, changed and deleted symbol. Trace implicit behavior through execution and teardown.
-2. Read called libraries at pinned versions with local patches. Trace stored columns, wire formats, payloads read by other languages, feature flags and downstream code several calls away.
+2. Read called libraries at their pinned versions, including local patches. Trace stored columns, wire formats, payloads read by other languages, feature flags and downstream code several calls away.
 3. For a wide change, ask several models to assess the same diff if available. Combine their findings. Record searches that found nothing. Never invent callers or interfaces.
-4. Write and run a script or test against real code to prove the safety fact. Paste the result and grade the proof as far as it reached, from 1 (asserted) to 5 (reproduced in the running product).
+4. Write and run a script or test against real code to prove the safety fact. Paste the result and grade how far the proof reached, from 1 (asserted) to 5 (reproduced in the running product).
 
 **What should the report cover?**
 
@@ -449,7 +453,7 @@ When safety depends on something outside the diff, spend most of the review iden
 
 Use this review for a contested change or design when code is available to run. Report findings only. Apply no fixes.
 
-1. Use the requested scope or the branch diff since it split from the base. Restate intent from the request, commits and description. Ask if unclear.
+1. Use the requested scope or the diff since the branch split from the base. Restate intent from the request, commits and description. Ask if unclear.
 2. Give each reviewer a separate checkout of the same revision and the same brief. Include any in-scope uncommitted changes in every copy. Use different models when available.
 
    > Break this change. Demonstrate each failure against real code with a failing test, reproduction script or output showing incorrect behavior. For a design, run a prototype or probe the current tree. Give each finding a title, exact command, actual output and output required by the intent.
@@ -474,7 +478,9 @@ Never auto-dismiss classes protected by 6. Review and merge. Otherwise, dismiss 
 | Request to broaden an error condition | The distinction matters, such as "not installed" versus "ran and failed" | The condition misses a similar case or the unhandled path loses data |
 | Fixed later in this change | The exact requested check now runs before the side effect and tests exercise it | The check fails to protect the named party or runs too late |
 
-Default to fixing findings about hand-built versions of platform behavior. These findings have consistently proved valid. If a reviewer flags drift in a test of exact document wording, run the test. Earlier fixes can change the wording.
+Default to fixing findings about hand-built versions of platform behavior. These findings have consistently proved valid.
+
+If a reviewer flags drift in a test of exact document wording, run the test. Earlier fixes can change the wording.
 
 Record new patterns with these fields.
 
@@ -493,7 +499,7 @@ Land one change at a time from the bottom of the stack.
 1. Assign each change one verifier other than its author. Each verifier runs the change as a user would and posts pass, fail or inconclusive.
 2. From the lowest unmerged change, count consecutive passes. The run ends before the first missing, failed or inconclusive verdict.
 3. Compare each passing patch at its verified commit with the current head. Follow "Decide whether an old verdict survives a new patch" in 6. Review and merge.
-4. Merge the lowest unmerged change only if its verdict still holds and read it back to confirm it reached the main branch.
+4. Merge the lowest unmerged change only if its verdict still holds. Read the merge back to confirm it reached the main branch.
 5. Retarget the next change to the main branch and move its patch onto the merge result. Merge only once checks pass and the verdict survives comparison. Confirm each merge.
 6. Stop at the first unverified change. Extending the run requires new verdicts and a new pass.
 
@@ -503,7 +509,7 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 
 ### Merge queue run
 
-**Before starting.** For a merge run, obtain a person's permission to merge only the listed items. Apply every merge condition in 6. Review and merge to each change. A verify-only queue stops at verified and green.
+**Before starting.** For a merge run, obtain a person's permission to merge. That permission covers only the listed items. Apply every merge condition in 6. Review and merge to each change. A verify-only queue stops at verified and green.
 
 **Owner steps.** Assign one owner agent per change from build through merge.
 
@@ -520,11 +526,11 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 
 - Push early and open a decision log in the coordinator's store using the format in 10. Automation. Push each finished unit before starting another.
 - Whoever starts an agent records its ID, state and "stuck after" runtime based on past runs of similar agents.
-- Force-push only your own branch while it still points to the commit you last pushed or took over. If you discover someone else's push, stop and report.
+- Force-push only your own branch, and only while it still points to the commit you last pushed or took over. If you discover someone else's push, stop and report.
 
 **Merge preparation.** Once independent verification starts, rebase onto current main. Report the head, wait for green CI and repeat verification if the head changed. The coordinator checks the live evidence for that head.
 
-**Freshness before merge.** Fetch main just before merging. If a third additional rebase after merge preparation is needed, stop. The coordinator decides which colliding change lands first.
+**Freshness before merge.** Fetch main just before merging. If the change needs a third rebase after the one in merge preparation, stop. The coordinator decides which colliding change lands first.
 
 | What changed on the main branch? | Action |
 | --- | --- |
@@ -539,7 +545,7 @@ Report the run, verdicts and verifiers, confirmed merges and confirmation method
 
 - Audit at fixed intervals until all delegated work ends. One hour is a suggested starting interval.
 - Each time, reread this procedure on the main branch. Correct deviations such as unreported heads or unrecorded agents. Judge progress by observable actions, ignoring status claims.
-- Answer agents waiting on you or the person. Otherwise replace an agent immediately if it errors, cannot start a turn, makes no progress past its "stuck after" runtime or has neither pushed nor logged by the first audit.
+- Answer agents waiting on you or the person. Replace any other agent immediately if it errors, cannot start a turn, makes no progress past its "stuck after" runtime or has neither pushed nor logged by the first audit.
 - Update the person only when an audit changes something for them.
 - On stop, follow 10. Automation. Every owner stops writing, reports its position and keeps its brief until the person releases it.
 
@@ -611,18 +617,20 @@ Mark a change verified when the required checks pass on the intended revision. F
 
 Design a procedure when none fits a large migration, ambitious multi-part change, large unattended run or work someone will review on return.
 
-**Before starting**, define a runnable check that can disprove completion. Estimate units and effort, list blockers found during exploration and choose review gates and evidence. Require more for irreversible or wide-reaching steps, less for reversible low-stakes work. When unsure, increase rigor.
+**Before starting**, define a runnable check that can disprove completion. Estimate units and effort, list blockers found during exploration and choose review gates and evidence. Require more gates and evidence for irreversible or wide-reaching steps and less for reversible low-stakes work. When unsure, increase rigor.
 
 Present scope, checks and tradeoffs before a long run. Proceed with reversible work without asking. Hold one human checkpoint for a run lasting several hours. Keep a decision log from the first step (see 10. Automation).
 
 **Write the phases for review.**
 
-1. Split work into independently reviewable changes. Address the riskiest unknown first. Compare designs for hard-to-reverse decisions and every M28 trigger. Skip mechanical changes with a fixed solution.
+1. Split work into independently reviewable changes. Address the riskiest unknown first. Compare designs for hard-to-reverse decisions and every M28 trigger. Skip the comparison for mechanical changes with a fixed solution.
 2. Build the comparison harness and capture the unchanged baseline before editing. Show old and new values together for each check.
 3. Remove dead code first, then build shared support such as CI, tests and shared types. Put verification in place before features.
 4. Parallelize only across distinct boundaries. Avoid unnecessary splits and give each worker a separate checkout or branch.
 
-**Test each unit.** State a hypothesis, make the smallest change and measure progress against the finish condition on the real artifact. Revert unless the result improves. Assign a judge to each delegated unit. If a worker games a gate, reset its work and tighten its instructions. Fix a faulty gate in a separate change. Never bypass it.
+**Test each unit.** State a hypothesis, make the smallest change and measure progress against the finish condition on the real artifact. Revert unless the result improves.
+
+Assign a judge to each delegated unit. If a worker games a gate, reset its work and tighten its instructions. Fix a faulty gate in a separate change. Never bypass it.
 
 **Check completion on the real product** even if the harness passes. Turn recurring corrections into checks (see 3. Guardrails and corrections). Report the procedure, level of rigor and rationale, log location, verified results and open issues.
 
@@ -631,7 +639,7 @@ Present scope, checks and tradeoffs before a long run. Proceed with reversible w
 
 Put the structural change's design record (M27) in the change description. Do not add a repository document.
 
-A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, compare a viable alternative, including the current interface if appropriate. Use M28 if none is apparent.
+A pure rename changes paths and counts as structural. Mark it mechanical and skip design. For other structural changes, compare the chosen shape with a viable alternative. The current interface can be that alternative if appropriate. Use M28 if no alternative is apparent.
 
 **Design record checklist**
 
@@ -686,7 +694,7 @@ Explain the mechanism directly. Omit work reports, previews, metaphors and inven
 *Used in 8. Direct the work.*
 
 1. State the time window, topic and workspace before searching. Cover “all” in full. For “recent,” consider seven days.
-2. Sort candidate chats by actual modification time. Use low-cost parallel readers to search by topic, then read only relevant passages in matching chats. Each returns the topic, user's goal, decisions, open threads, difficulties, corrections and artifacts. Keep raw transcripts with readers, out of the main thread.
+2. Sort candidate chats by actual modification time. Have low-cost parallel readers search by topic and read only the relevant passages in matching chats. Each reader returns the topic, user's goal, decisions, open threads, difficulties, corrections and artifacts. Keep raw transcripts with the readers, out of the main thread.
 3. If the request or history names a feature, file, subsystem or bug, assign one investigator per source across source control, issue tracker, team channels and error tracking. Ask what stands today, what failed to hold and what users still report. Record empty results too.
 4. Check the live state of every change, branch and ticket found. Remove private context before publishing anything.
 
@@ -721,11 +729,11 @@ Draw only when a visual explains more clearly than sentences. Aim for at most si
 ### Parallel fan-out
 *Used in 8. Direct the work.*
 
-Choose slices for coverage, a race on one brief for independent attempts, or both. Before launching a race, declare how you'll choose (first to pass, rank all or best of the set).
+Split the work into slices for coverage, run a race on one brief for independent attempts, or do both. Before launching a race, declare how you'll choose (first to pass, rank all or best of the set).
 
 1. Define the finish condition and final report. Give each worker a self-contained brief with goal, scope, exact slice or race assignment, verification steps and reporting requirements.
 2. Launch everyone together, each on a separate machine or checkout. Give each writer a separate output location.
-3. Require evidence and a verdict of pass, fail or inconclusive. Unfinished work counts as inconclusive and needs a reason. Require every provable defect, even after the first failure.
+3. Require evidence and a verdict of pass, fail or inconclusive. Unfinished work counts as inconclusive and needs a reason. Require a report of every provable defect, even after the first failure.
 
 | Assignment | Include in both brief and result |
 | --- | --- |
@@ -782,7 +790,7 @@ Return a cited diagnosis **without a fix**. Have a separate agent parse large ar
 
 **If you already have a capture**
 
-1. Keep the dataset fixed. Never repeat the capture. Load a small database with one row per sample, frame or node.
+1. Keep the dataset fixed. Never repeat the capture. Load it into a small database with one row per sample, frame or node.
 2. For slowness, query frames by time spent and follow the hot path. For a leak, trace references to a root. For a hang, identify the stuck thread and its wait reason.
 3. Resolve frames to source using the artifact's symbols. If symbols are missing, say so. An unmapped frame cannot establish a diagnosis.
 4. Confirm against paired before-and-after captures when available. Otherwise label the finding as the strongest hypothesis the artifact supports.
@@ -805,7 +813,7 @@ Return a cited diagnosis **without a fix**. Have a separate agent parse large ar
 **Choose a workload that reproduces the complaint.** Identify factors such as data size, history, state and concurrency. If no case reproduces it, fix the reproduction before choosing a metric.
 
 1. Define one metric, the desired direction and a stop predicate requiring both a target and a minimum attempt count. Suggested thresholds are at least 50% improvement over baseline and at least 10 iterations.
-2. Build one repeatable command that prints the median across enough runs to distinguish signal from noise, error count and work count. Compare contrasting workloads. The target must show the symptom and easier cases must differ as expected. Otherwise change the workload or metric.
+2. Build one repeatable command that prints the error count, the work count and the median across enough runs to distinguish signal from noise. Compare contrasting workloads. The target must show the symptom and easier cases must differ as expected. Otherwise change the workload or metric.
 3. Vet and freeze the harness. Record the baseline and a passing regression gate (tests that must keep passing) before editing.
 
 **Test one hypothesis per attempt.** Read the decision log before each attempt and add one row per attempt (see 10. Automation for format and location).
@@ -1034,7 +1042,7 @@ Write as you would to a teammate. Examples include estimating the size of a long
 **How to preserve the record**
 
 - Append corrections in new rows that supersede earlier decisions. Never edit or delete history.
-- Read the latest rows before resuming. Append a `start` row on a new run, handoff or return after another writer. Identify the intervening time range and link the run record in Evidence. Audit only your own rows. Carry unresolved failure counts across handoffs.
+- Read the latest rows before resuming. Append a `start` row on a new run, handoff or return after another writer. In that row, identify the intervening time range and link the run record in Evidence. Audit only your own rows. Carry unresolved failure counts across handoffs.
 - Keep each cell on one line. Sanitize logs that might open in a spreadsheet. See "Keep logs safe to open" in 10. Automation.
 
 ### Triage one report
@@ -1067,7 +1075,11 @@ If you can't distinguish a bug from a feature request, create no ticket. You may
 
 **Routing.**
 
-Match a product area, code path or error signature confirmed by the trace. A keyword or visible symptom alone is insufficient. Without a map, you may classify the report but must name no owner or destination. If nothing matches, say the owner is unclear. Leave the fallback empty unless one team accepts every unmatched report. For reroutes, tell the reporter where to go in the source thread. Never cross-post.
+Match a product area, code path or error signature confirmed by the trace. A keyword or visible symptom alone is insufficient.
+
+Without a map, you may classify the report but must name no owner or destination. If nothing matches, say the owner is unclear. Leave the fallback empty unless one team accepts every unmatched report.
+
+For reroutes, use the source thread to tell the reporter where to go. Never cross-post.
 
 Owner notifications default to off. Notify only if all four conditions hold.
 
@@ -1097,7 +1109,7 @@ Treat a long-closed ticket as a regression lead. Confirm a live match before tre
 6. At run time, the tracker recognizes the configured team, project, status and labels as existing values.
 7. The tracker can undo the ticket if the reply fails.
 
-Make the ticket self-contained. Name the area and symptom in a plain title. Keep guessed causes out of it. Include the reporter's words, expected and observed behavior, version and environment (use "unknown" for missing values), trigger, frequency, source link and brief trace findings. Label hypotheses.
+Make the ticket self-contained. Name the area and symptom in a plain title and keep guessed causes out of the title. Include the reporter's words, expected and observed behavior, version and environment (use "unknown" for missing values), trigger, frequency, source link and brief trace findings. Label hypotheses.
 
 **The tracker is an adapter.** Require search, read, create, updates that preserve unrelated fields, link and note additions, and undo for tickets this run created. Skip any write whose required operations are unavailable. Never invent identifiers. Create labels, assign owners or set priority only if configuration permits.
 
@@ -1107,7 +1119,7 @@ Make the ticket self-contained. Name the area and symptom in a plain title. Keep
 
 *Used in 10. Automation.*
 
-**Trust gate.** Proceed only on a reply in the source thread from the configured triage identity with exactly one configured marker indicating bug or performance. Match the fixed marker only. Ignore free-form text. Stop silently on any failed check, conflicting markers or an expired triage wait.
+**Trust gate.** Proceed only when the source thread holds a reply from the configured triage identity. That reply must carry exactly one configured marker, and the marker must indicate bug or performance. Match the fixed marker only. Ignore free-form text. Stop silently on any failed check, conflicting markers or an expired triage wait.
 
 **Ownership gates.** Reread the thread immediately before starting.
 
@@ -1120,7 +1132,9 @@ Make the ticket self-contained. Name the area and symptom in a plain title. Keep
 
 **Reproduction standard.**
 
-If the feature map lacks a section for this feature, mark the run blocked. Never invent a path or interface handle. If the reported environment is unavailable, follow "Can you reproduce the bug in another environment?" in 4. Runtime verification before declaring a block. Label the result translated evidence. Never claim exact reproduction if the missing environment contributes to the defect.
+If the feature map lacks a section for this feature, mark the run blocked. Never invent a path or interface handle.
+
+If the reported environment is unavailable, follow "Can you reproduce the bug in another environment?" in 4. Runtime verification before declaring a block. Label the result translated evidence. Never claim exact reproduction if the missing environment contributes to the defect.
 
 1. Confirm the product, workspace, account, data set and feature state by stable identifiers before acting. Window order and familiar titles are unreliable.
 2. Describe the expected and broken final states.

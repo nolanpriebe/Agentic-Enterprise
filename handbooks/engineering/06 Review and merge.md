@@ -33,7 +33,9 @@ Chapter 4 covers runtime evidence. For long or unattended work, keep a decision 
 
 ### Test the assumption the change depends on
 
-When you change a stored record, show the real reader loading an old record that lacks the new field. If a migration must keep accepting writes, rehearse the switch in isolation. Match client requests during the switch to their responses and stored results. Report rejected writes even if retries succeed and all copied records match. For an agreed pause in writes, verify that the pause stays within its limits and writes resume.
+When changing a stored record, show the real reader loading an old record without the new field.
+
+If a migration must keep accepting writes, rehearse the switch in isolation. Match client requests during the switch to their responses and stored results, and report rejected writes even when retries succeed and all copied records match. For an agreed write pause, verify the pause stays within its limits and writes resume.
 
 Look beyond the diff for what could break. Check library source, execution order, stored formats, flags and code several calls downstream. Verify that callers and interfaces exist. A caller list alone can’t establish safety.
 
@@ -61,7 +63,9 @@ See *Blast-radius check* in Reference C.
 
 ## How should reviewers judge a change?
 
-Before merge, if a specification governs the change, trace each mandatory requirement in scope to a finish check. Identify each requirement by its source document and unique identifier. A direct link to the exact clause suffices. Keep optional recommendations separate. Mark coverage inconclusive if a requirement has no check. Compare every finish check with its artifact, then sample the code. An agent reviewer must use fresh context and must have had no part in writing the change.
+Before merge, if a specification governs the change, trace each mandatory requirement in scope to a finish check. Identify it by source document and unique identifier, or link directly to the exact clause, and keep optional recommendations separate. Mark coverage inconclusive if any requirement lacks a check.
+
+Compare every finish check with its artifact, then sample the code. An agent reviewer must use fresh context and have had no part in writing the change.
 
 Only at the last trust stage, with every merge condition met, may people move their review after merge (Chapter 1). Changes from outside engineering still require an engineer’s review and approval.
 
@@ -162,13 +166,15 @@ Check which actors the host actually allows to merge, including after a new push
 
 ### Which changes require a person?
 
-Reserve for people any item a person claimed, anything outside the granted queue, any interaction change and any class that policy assigns to named human reviewers, such as adding or removing a dependency.
+Leave the work to a person if someone has claimed it, it falls outside the authorized queue or it changes an interaction. Also reserve any category that policy assigns to named human reviewers. Adding or removing a dependency is one example.
 
 **A human owner must merge every guard change** (M35, M38, Chapter 3). Guards include checks and their rule data, the CI configuration that runs them, baselines, exceptions, review guidance, the agent instruction file and skills. Adding, editing or removing an exception always counts.
 
 A baseline update qualifies for normal merge rules only if the check’s own tool produced it and it only removes entries or lowers counts.
 
-Never supply, bypass or downgrade a required human approval. Bot approvals don’t count. Get the blocked change and its entire stack green, keep the evidence in a note at the top of the change and wait. Read the review count in the policy check’s output before declaring the gate open. The host may show “cleared” too soon.
+Never supply, bypass or downgrade a required human approval, and never count bot approvals. Get the blocked change and its entire stack green, keep the evidence in a note at the top of the change and wait.
+
+The host may show “cleared” too soon. Read the review count in the policy check’s output before declaring the gate open.
 
 Loosening a gate, such as raising a budget or adding an allowlist entry, requires a verifier’s proof and a fresh countersignature. Always restore disabled or soft-failed checks to blocking.
 
@@ -176,7 +182,9 @@ Loosening a gate, such as raising a budget or adding an allowlist entry, require
 
 Compare the patches first. A result can carry over only if the code it exercised builds identically apart from noise and the check itself is unchanged. Rerun changed tests and lint rules. Guard changes still require their owner.
 
-Count only embedded commit identifiers and differences also seen between two builds of the same commit as noise. Report each kind and the affected files. Rerun checks without build output and reverify anything else that drifted. Give the new work fresh checks and review.
+Noise includes only embedded commit identifiers and differences also seen between two builds of the same commit. Report each kind and the affected files.
+
+Rerun checks without build output, reverify anything else that drifted and give new work fresh checks and review.
 
 | Change since the verdict | Independent verification required |
 | --- | --- |

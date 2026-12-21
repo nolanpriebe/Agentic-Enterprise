@@ -6,7 +6,9 @@ Three customers needed replacement instructions. Their returns included items fo
 
 ## Give mistakes time to surface
 
-The desk wants instructions sent within 24 hours that need no routing correction in the next seven days. Customers usually ship within a week. Compare groups after equal follow-up. Show newer cases as pending with the date their week ends. Link corrections to the original request even when the customer starts a new conversation.
+Customers usually ship within a week. The desk counts a request as successful if staff send instructions within 24 hours and those instructions need no routing correction in the next seven days.
+
+Compare groups after equal follow-up. Mark newer cases pending with the date their week ends. Link corrections to the original request even when the customer starts a new conversation.
 
 ![Of 20 requests per group, the group offered help had 18 timely replies and the usual process had 16. Excluding replies needing correction within seven days leaves 15 versus 16.](figures/seven-day-reversal.svg)
 
@@ -25,14 +27,16 @@ Both groups sent all ten single-warehouse replies on time and none needed correc
 
 For single destinations, delivery tied. Check whether staff saved time. If they gained nothing, drop the extra drafting step.
 
-Before extending help to split orders, compare new drafts for the three failures and a correct case with the destinations on the orders. Try fresh split returns. Expand if the revised approach delivers more timely, correct replies than the usual process within the same staff budget. Include time spent on later repairs. If the same routing error returns, narrow the work again.
+Before extending help to split orders, compare new drafts for the three failures and a correct case against the order destinations, then test fresh split returns.
+
+Expand if the revised approach delivers more timely, correct replies than the usual process within the same staff budget, including later repair time. If the same routing error returns, narrow the work again.
 
 ## Audit
 
 **Decision.** Which requests should agents handle next, and what can the team tell the board?
 
-**Inspect.** Trace the headline count to original requests, dated corrections and repair time. Compare like cases with equal follow-up and identify the condition for reversing course.
+**Inspect.** Trace the reported count back to the original requests. Match each correction and its date to the request and check how much time staff spent on repairs. Compare similar cases after the same follow-up period. Identify what would make the team reverse its decision.
 
-**Gap.** A rollout counts new replies as error-free before customers could respond or hides a recurring error by pooling different kinds of work.
+**Gap.** The team counts new replies as error-free before customers have time to respond or hides a recurring error by pooling different kinds of work.
 
 **Accept.** The team limits the decision to supported cases and names what would change it. An early report can describe delivery alone while later quality remains unknown.

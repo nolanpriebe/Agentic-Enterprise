@@ -54,7 +54,7 @@ Before the first rule in a new codebase, create the rule-to-enforcer table and l
 | Code in one runtime cannot import code from the other. | L1 (M14), L3 backstop | Separate top-level folders and a CI dependency check |
 | Decide whether a new feature deserves its own folder. | L5 | No automatic check. The decision requires judgment about the feature’s scope. |
 
-**M37 Rule-to-enforcer table check** verifies that each named enforcer exists. Every new L5 row must explain why stronger levels cannot work. Initialize the count when you adopt the table. After that, any increase requires a separate guard change approved by the human owner (M31).
+**M37 Rule-to-enforcer table check** verifies that each named enforcer exists. Every new L5 row must explain why stronger levels cannot work. Record the initial L5 row count when you adopt the table. Any increase requires a separate guard change approved by the human owner (M31).
 
 Only a person may raise the line budget for prose outside the table. M37 also rejects new prose files outside allowed folders. Agents put design notes in the change description and add prose documents only on request. See **9. Rules and skills**.
 
@@ -66,7 +66,9 @@ Give the reader enough information to fix the problem from the message alone. Fo
 
 > Environment access rule failed at `src/client.py:42`. Replace the direct environment read with `settings.timeout`. The settings module validates timeouts before clients use them.
 
-Name the rule, give an openable path to the file or symbol and point to an existing file, type or function. Explain the reason in one sentence. Avoid hedges like “consider,” “may want to” and “as appropriate.” For an unsafe shortcut, name the module that owns the supported path so the agent knows where to extend it. If the check requires human review, tell the reviewer why.
+Name the rule and give the path to the offending file or symbol. Point to an existing file, type or function the agent can use instead. Explain the reason in one sentence. Avoid hedges like “consider,” “may want to” and “as appropriate.”
+
+For an unsafe shortcut, name the module that owns the supported path so the agent knows where to extend it. If the check requires human review, tell the reviewer why.
 
 **M36 Rule admission test** requires evidence for every rule.
 
@@ -89,7 +91,9 @@ Give every rule an owner. Record its mode and the date it entered that mode. **M
 
 **Existing codebase.** Run every new rule or gate in observe mode first. The owner reviews the log, fixes false positives and switches to enforce when false positives are rare.
 
-At enforcement, record existing violations in a baseline. Match a violation by rule and content across a verified file move. Count duplicate occurrences separately so copying a file cannot hide a new violation. After each merge, have the check’s own tool remove resolved entries and lower counts. This **ratchet** blocks new violations while old ones disappear. At zero, every violation fails. Increasing a count or adding an entry requires a separate guard change by a human owner.
+At enforcement, record existing violations in a baseline. Match each violation by rule and content across verified file moves, and count duplicate occurrences separately so copying a file cannot hide a new violation.
+
+After each merge, have the check’s own tool remove resolved entries and lower counts. This **ratchet** blocks new violations while old ones disappear, and at zero every violation fails. Adding an entry or raising a count requires a separate guard change by a human owner.
 
 ### Did this session verify the commit?
 
@@ -119,13 +123,17 @@ Apply these rules to changes that touch protected files or an inline exception.
 
 **M38 Exceptions as architecture changes** limits each exception to one rule on the offending line. Include the rule name, reason, expiry date and approving person. Reject missing fields, unknown rules, expired exceptions and exceptions covering a file, folder or all rules.
 
-Require a short design record explaining why the supported path fails. Check whether the rule itself needs to change. The human rule owner must approve, cannot be the change author and must merge the exception. For a hotfix, create the blocking follow-up and set the expiry before merge. Only ordinary review can wait. Required owner approval and countersignatures still apply.
+Require a short design record explaining why the supported path fails and check whether the rule itself should change. The human rule owner must approve and merge the exception and cannot be the change author.
+
+For a hotfix, create the blocking follow-up and set the expiry before merge. Only ordinary review can wait. Required owner approval and countersignatures still apply.
 
 Treat renewal as a new exception. Ratchet the exception count per rule. When a reason repeats, apply the correction ladder to the underlying mistake.
 
 ## Which comments can stay?
 
-For files outside M22, keep only legal headers, explanations of externally imposed behavior, tool directives, public interface contracts and links to issues or standards. In application source, M22 permits legal and generated headers plus approved exception lines. Express public contracts in types, tests and examples. Preserve any legally required notice.
+In application source, M22 permits only legal and generated headers plus approved exception lines. Express public contracts in types, tests and examples, and preserve any legally required notice.
+
+In files outside M22, keep only legal headers, explanations of externally imposed behavior, tool directives, public interface contracts and links to issues or standards.
 
 Separate deletion from independent review. One option is to split the work between two agents.
 
