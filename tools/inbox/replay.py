@@ -52,6 +52,8 @@ def resumable(items):
         if item["status"] == "incomplete":
             continue
         if item["status"] == "accepted":
+            if resolve_vote(item) != "accepted":
+                continue
             proposal = item["proposal"]
             if "diagram" in proposal or "figure_hash" in proposal:
                 try:

@@ -89,9 +89,12 @@ def validate(spot, edit):
     if operation not in ("after", "replace") or (
             operation == "replace" and edit["target"].startswith("ENG-M")):
         raise ValueError("Invalid paragraph operation")
-    if (not isinstance(change, str) or not change or not change[0].isalpha()
-            or not change.isprintable() or len(change) > 1000 or re.search(r"[<>\[\]|;]|```|://", change)):
-        raise ValueError("Expected one plain prose paragraph")
+    limit = 1 if spot.prefix or edit["target"].startswith("ENG-M") else 3
+    parts = change.split("\n\n") if isinstance(change, str) else []
+    if (not parts or len(parts) > limit or len(change) > 1000
+            or any(not p or not p[0].isalpha() or not p.isprintable() for p in parts)
+            or re.search(r"[<>\[\]|;]|```|://", change)):
+        raise ValueError(f"Expected up to {limit} plain paragraphs separated by blank lines")
 
 
 def reviewed_edits(proposal):
@@ -145,6 +148,21 @@ def action(edit):
     return edit["operation"], edit["change"], edit.get("figure_hash")
 
 
+def preview(proposal):
+    """Compare the same excerpts we publish, including retained text, field labels and figures."""
+    edits, figure = _review(proposal)
+    excerpts = {}
+    for spot, edit in edits:
+        if edit["operation"] == "remove":
+            excerpts[edit["target"]] = ""
+            continue
+        original = spot.path.read_bytes()
+        lines = render(original, [(spot, edit, figure)]).decode("utf8").splitlines()
+        tail = len(original.splitlines()) - (spot.figure_end or spot.line) - 1
+        excerpts[edit["target"]] = "\n".join(lines[spot.line:len(lines) - tail])
+    return excerpts
+
+
 def render(original, edits):
     lines = original.decode("utf8").splitlines(keepends=True)
     for spot, edit, figure in sorted(edits, key=lambda pair: pair[0].line, reverse=True):
@@ -155,15 +173,17 @@ def render(original, edits):
             del lines[spot.line:end]
             continue
         change = edit["change"]
-        if change in (line.rstrip("\r\n") for line in lines):
+        parts = change.split("\n\n")
+        if len(set(parts)) != len(parts) or set(parts).intersection(line.rstrip("\r\n") for line in lines):
             raise ValueError("Paragraph already present")
         after = edit["operation"] == "after"
         index = spot.figure_end if after and spot.figure_end is not None else spot.line
         current = lines[index].rstrip("\r\n")
         end = lines[index][len(current):]
-        prefix = current + (end or "\n") * 2 if after else spot.prefix
+        newline = end or "\n"
+        prefix = current + newline * 2 if after else spot.prefix
+        change = change.replace("\n", newline)
         if figure:
-            newline = end or "\n"
             change += newline * 2 + figure.markdown.replace("\n", newline)
         lines[index] = prefix + change + end
     return "".join(lines).encode("utf8")

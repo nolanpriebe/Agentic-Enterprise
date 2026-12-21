@@ -29,20 +29,22 @@ class FigureFlowTests(BookFixture):
                        rows=[["Same release", "Check health", "Rolled out"],
                              ["Other release", "Wait", "Stopped"]])
         def reviewer(name, prompt):
-            if "Independent read-only critic" in prompt:
-                return {}
             self.assertIn("prose_only", prompt)
             return dict(vote="no", prose_only="no" if name == "neon" else "yes",
                         reason="The figure reports expected outcomes as observed. The check stands alone.")
 
+        final = "Two agents deploy at once. Before acting, check which release each health check tested."
+        self.editor.side_effect = lambda name, prompt, **options: (
+            {self.target: final} if name == "neon" else dict(preserves=True, reason="Same test."))
         run = Mock(side_effect=reviewer)
         with patch.object(arena, "ask", return_value=dict(self.draft, change=change, diagram=diagram)):
             result = inbox.review(URL, inbox.frame, lambda p: arena.compare(p, run))
-        self.assertEqual(run.call_count, 4)
+        self.assertEqual(run.call_count, 3)
         self.assertEqual(result["status"], "accepted")
         self.assertEqual(result["votes"]["astra"]["vote"], "no")
         self.assertEqual(result["votes"]["astra"]["prose_only"], "yes")
-        self.assertEqual(result["proposal"]["change"], change)
+        self.assertEqual(result["approved"]["change"], change)
+        self.assertEqual(result["proposal"]["change"], final)
         self.assertNotIn("diagram", result["proposal"])
         self.assertNotIn("figure_hash", result["proposal"])
         figure = diagrams.build(result["rejected_package"]["diagram"])
@@ -56,7 +58,7 @@ class FigureFlowTests(BookFixture):
         self.assertEqual(replay.compatible([saved]), [])
         inbox.apply_vote(result)
         self.assertEqual(result["status"], "applied")
-        self.assertIn(change, publication.read(self.spot.path))
+        self.assertIn(final, publication.read(self.spot.path))
         self.assertFalse((publication.BOOK / "figures" / figure.name).exists())
 
     def test_prose_requires_two_explicit_votes_and_a_complete_package_rejection(self):
@@ -97,7 +99,7 @@ class FigureFlowTests(BookFixture):
         diagram = dict(FIGURE, source_url=post["url"])
         figure = diagrams.build(diagram)
         self.checker.assert_called_once()
-        self.assertEqual(run.call_count, 4)  # Three voters and the existing nonvoting critic.
+        self.assertEqual(run.call_count, 3)
         ballots = [call for call in run.call_args_list if "images" in call.kwargs]
         self.assertCountEqual([call.args[0] for call in ballots], arena.VOTERS)
         for call in ballots:

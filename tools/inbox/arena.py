@@ -96,7 +96,7 @@ def launch(args, **kwargs):
     return subprocess.run(args, **kwargs)
 
 
-def ask(name, prompt, search=False, images=()):
+def ask(name, prompt, search=False, images=(), *, timeout=420):
     with TemporaryDirectory(prefix="handbook-reader-") as folder:
         work = Path(folder).resolve()
         args = command(name, prompt, search)
@@ -108,7 +108,7 @@ def ask(name, prompt, search=False, images=()):
             args[-2:] = ["--input-format", "stream-json", "--output-format", "stream-json", "--print="]
             data = json.dumps({"event": "user", "message": {"content": [{"type": "text", "text": prompt}]}}) + "\n"
         result = launch(args, cwd=work, input=data, capture_output=True,
-                        encoding="utf-8", errors="replace", timeout=420,
+                        encoding="utf-8", errors="replace", timeout=timeout,
                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode:
             raise RuntimeError(f"{name} failed with exit code {result.returncode}")
@@ -193,7 +193,7 @@ def compare(proposal, run=ask):
     times = frame_times(proposal)
     brief = GUIDANCE + (
         "Work independently. No external actions, other sources or agents. "
-        "Two yes votes apply this edit verbatim. Review the exact wording and placement. "
+        "Two yes votes approve the decision and placement. Neon writes the final prose. "
         "Check the cited compare_with passage and adjacent rules for conflicts, including changed "
         "permissions and stop conditions. A pending/ citation is another draft that might never "
         "land. The edit must work with or without it. Name the decision or evidence that would "
@@ -241,21 +241,4 @@ def compare(proposal, run=ask):
             except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError, TypeError) as exc:
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 
-    valid = [v for v in votes.values() if v["vote"] in ("yes", "no")]
-    status = verdict(votes, times, allow_prose=illustrated)
-    # The critic reviews the reasoning only. It has no ballot or veto.
-    critique = None
-    if status != "incomplete":
-        try:
-            judge = run("neon", GUIDANCE + (
-                "Independent read-only critic. No tools or nested runs. Assess the anonymous "
-                "rationales, including their visual observations, without independently viewing "
-                "media. Name the best reasoning and any material objection in 80 words. "
-                'Return only JSON {"note":"..."}. '
-                + json.dumps([{k: shared[k] for k in ("target", "current", "change", "evidence", "test",
-                                                      "comparison", "edits", "diagram", "figure_markdown") if k in shared},
-                              valid], ensure_ascii=False)))
-            critique = str(judge.get("note") or "")[:1000] or None
-        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, TypeError, KeyError):
-            pass
-    return {"status": status, "votes": votes, "critique": critique}
+    return {"status": verdict(votes, times, allow_prose=illustrated), "votes": votes}

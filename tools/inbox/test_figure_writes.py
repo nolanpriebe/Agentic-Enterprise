@@ -68,8 +68,11 @@ class FigureWrites(BookFixture):
         for unsafe in (retire, dict(self.draft, **replacement)):
             with self.assertRaises(ValueError):
                 adoption.reviewed_edits(unsafe)
-        adoption.apply(after)
         block = "\n\n" + self.fig.markdown + "\n\n"
+        self.assertEqual(adoption.preview(after)[after["target"]], lead + block + after["change"])
+        self.assertEqual(adoption.preview(replacement)[replacement["target"]],
+                         replacement["change"] + "\n\n" + self.fig.markdown)
+        adoption.apply(after)
         self.assertIn(lead + block + after["change"], publication.read(self.spot.path))
         adjacent = edit_at(after["change"], "Inspect the other input.", operation="replace", kind="verify")
         replacement["revision"] = adjacent["revision"]
@@ -113,7 +116,7 @@ class FigureWrites(BookFixture):
         changed = dict(self.draft["diagram"], scope="Two lost replies")
         other = dict(self.draft, diagram=changed, figure_hash=diagrams.digest(diagrams.build(changed)))
         for rival in (other, dict(self.edit, change=self.draft["change"])):
-            items = [dict(MAJORITY, status="accepted", proposal=p) for p in (self.draft, rival)]
+            items = [self.checked(p) for p in (self.draft, rival)]
             self.assertEqual(replay.compatible(items), [])
             self.assertEqual([i["status"] for i in items], ["conflict", "conflict"])
             with self.assertRaisesRegex(ValueError, "Conflicting"):

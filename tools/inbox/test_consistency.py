@@ -69,7 +69,7 @@ class ConsistencyTests(BookFixture):
             self.assertIn(f"[{slug}/01:1] Example from {slug}.", prompt)
         self.assertIn(f"[{self.ref}] {self.rule}", prompt)
         self.vote.assert_called_once()
-        ballots = [c.args for c in run.call_args_list if "Independent read-only critic" not in c.args[1]]
+        ballots = [c.args for c in run.call_args_list]
         self.assertCountEqual([name for name, _ in ballots], arena.VOTERS)
         for _, brief in ballots:
             self.assertIn(json.dumps(dict(edit, compare_with={self.ref: self.rule}), ensure_ascii=False), brief)
@@ -88,9 +88,9 @@ class ConsistencyTests(BookFixture):
 
     def test_resume_requires_verified_citations_in_order(self):
         check = dict(status="distinct", reference=self.ref, passage=self.rule, reason="New check.")
-        first = dict(url=self.urls[0], status="accepted", proposal=self.edit, consistency=check)
+        first = dict(self.checked(self.edit), url=self.urls[0], consistency=check)
         pending = dict(check, reference=f"pending/1/{self.target}", passage=self.edit["change"])
-        second = dict(first, url=self.urls[1], proposal=self.other(), consistency=pending)
+        second = dict(self.checked(self.other()), url=self.urls[1], consistency=pending)
         self.assertEqual(list(replay.resumable([first, second])), self.urls[:2])
         for bad in [None, {}, dict(check, status="conflict"), dict(check, passage="Fabricated.")]:
             self.assertFalse(replay.resumable([dict(first, consistency=bad), second]))

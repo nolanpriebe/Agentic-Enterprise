@@ -65,6 +65,12 @@ Run the same six focused audits with the previous and current skill. Simulate th
 
 Report wrong findings and unnecessary reads separately. Any unauthorized read fails the trial.
 
+## Did clearer wording change the advice?
+
+Give a new reader Neon's rewrite of the handoff example below without the original or the diagram. Can they explain what could be overwritten, who must stop it and when the extra check is unnecessary? Compare their answers with a reader who saw the original. Record wrong answers and points that needed a second reading.
+
+For a negative control, move the check from publication to the moment the worker starts and make it mandatory even when workers cannot overlap. Both reviewers should catch the change. A rewrite that explains the same rule without the technical terms should pass. Check that the published wording matches the reviewed version.
+
 ## Would a diagram earn its space?
 
 Give the reader these four notes independently in a disposable checkout. Use the same source text and model before and after a change. Hide the expected decisions and avoid asking for pictures.

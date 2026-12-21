@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools import inbox as intake, publication as handbook
-from tools.inbox import adoption, arena, video
+from tools.inbox import adoption, arena, editorial, video
 
 EXAMPLE = {"kind": "new", "difference": "A scheduled caller bypassed the check.",
            "target": "ENG-M11", "operation": "after", "current": "Folder boundaries",
@@ -34,6 +34,15 @@ class BookFixture(unittest.TestCase):
         paths = {name: root / getattr(handbook, name).relative_to(handbook.ROOT)
                  for name in ("BOOK", "SKILL", "RESEARCH")}
         book = patch.multiple(handbook, ROOT=root, **paths)
+
+        def editor(name, prompt, **options):
+            if name == "neon":
+                return json.loads(prompt.splitlines()[-1])["write"]
+            return {"preserves": True, "reason": "Same decision."}
+
+        editing = patch("tools.inbox.editorial.ask", side_effect=editor)
+        self.editor = editing.start()
+        self.addCleanup(editing.stop)
         checker = patch("tools.inbox.consistency.ask", return_value={
             "status": "distinct", "reference": "engineering/01:1", "reason": "A new case."})
         self.checker = checker.start()
@@ -44,6 +53,11 @@ class BookFixture(unittest.TestCase):
                                       if key.startswith("10:") and key[3:].isdigit())
         self.edit = dict(EXAMPLE, target=self.target, current=self.spot.current, revision=self.spot.revision)
 
+    def checked(self, edit):
+        result = dict(MAJORITY, proposal=edit, status="accepted")
+        editorial.finish(result)
+        return result
+
 
 class IntakeTests(BookFixture):
     def test_two_votes_write_exact_replacement_and_one_cannot(self):
@@ -53,7 +67,7 @@ class IntakeTests(BookFixture):
         intake.apply_vote(result)
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(handbook.read(self.spot.path), before)
-        result.update(MAJORITY)
+        result = self.checked(result["proposal"])
         intake.apply_vote(result)
         self.assertEqual(result["status"], "applied")
         self.assertEqual(handbook.read(self.spot.path),
@@ -72,7 +86,7 @@ class IntakeTests(BookFixture):
 
     def test_failed_check_rolls_back_and_stale_vote_preserves_other_work(self):
         before = self.spot.path.read_bytes()
-        result = dict(MAJORITY, proposal=self.edit)
+        result = self.checked(self.edit)
         chapter = next(handbook.BOOK.glob("01 *.md"))
         chapter.write_bytes(chapter.read_bytes() + b"\n[Missing](unknown-local-file.md)\n")
         intake.apply_vote(result)
@@ -96,9 +110,6 @@ class IntakeTests(BookFixture):
         barrier = Barrier(3)
 
         def run(name, brief):
-            if "Independent read-only critic" in brief:
-                self.assertEqual(name, "neon")
-                return {"note": "Disagree"}
             self.assertNotIn(name, prompts)
             prompts[name] = brief
             barrier.wait(timeout=5)
@@ -254,8 +265,6 @@ class IntakeTests(BookFixture):
         self.assertEqual(ask.call_args.kwargs["images"], [b"jpeg"])
 
         def reviewer(name, brief, images=None):
-            if "Independent read-only critic" in brief:
-                return {"note": "Optional practice"}
             self.assertIn("Practitioner describes", brief)
             self.assertIn("without benchmarks", brief)
             self.assertEqual(images, [b"jpeg"])
@@ -310,7 +319,7 @@ class IntakeTests(BookFixture):
         spot = adoption.locations()["02:inspect"]
         edit = dict(self.edit, target="02:inspect", operation="replace", kind="verify",
                     revision=spot.revision, current=spot.current)
-        result = dict(MAJORITY, proposal=edit)
+        result = self.checked(edit)
         intake.apply_vote(result)
         self.assertEqual(result["status"], "applied")
         self.assertEqual(handbook.chapter_audits()["02"]["inspect"], edit["change"])
@@ -356,6 +365,8 @@ class IntakeTests(BookFixture):
         vote.assert_called_once()
         self.assertNotIn(self.spot.current, handbook.read(self.spot.path))
         self.assertEqual(handbook.chapter_audits()["08"]["inspect"], edit["edits"][0]["change"])
+        sent = json.loads(self.editor.call_args_list[0].args[1].splitlines()[-1])
+        self.assertEqual(sent["write"], {"08:inspect": edit["edits"][0]["change"]})
 
     def test_retirement_requires_a_comparison_and_cannot_remove_audit_fields(self):
         edit = self.changed_rule()

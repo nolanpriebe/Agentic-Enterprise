@@ -212,8 +212,6 @@ class ReplayTests(BookFixture):
     def test_timeout_retries_only_the_missing_ballot(self):
         calls = []
         def run(name, prompt):
-            if "Independent read-only critic" in prompt:
-                return {}
             calls.append(name)
             if name == "astra" and calls.count(name) == 1:
                 raise TimeoutError()

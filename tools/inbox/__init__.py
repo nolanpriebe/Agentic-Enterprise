@@ -1,4 +1,4 @@
-"""Apply the exact handbook edit approved by two independent reviewers."""
+"""Approve a decision, write it in plain language and check the result before applying it."""
 import argparse
 from hashlib import sha256
 import json
@@ -9,7 +9,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from http.client import HTTPException
 
 from .. import publication as handbook
-from . import adoption, arena, consistency, diagrams, recovery, routing, sources, video
+from . import adoption, arena, consistency, diagrams, editorial, recovery, routing, sources, video
 from .sources import public_post
 
 INBOX = handbook.ROOT / "research/inbox"
@@ -137,7 +137,8 @@ def frame(url):
         "test is not an observation. Use research when evidence is inconclusive. For these two kinds only, "
         "include directly dependent changes in optional edits, an array of target, kind (supersede or retire), "
         "operation and change. Never delete an audit field, override policy or retire a permanent ID. "
-        "Two yes votes write change verbatim. Write one plain paragraph starting with a letter, "
+        "Propose the decision for review. Neon will write the final prose after approval. "
+        "Write one plain paragraph starting with a letter, "
         "without markup, labels, links, semicolons, editing directions or quotes. Show how to tell when "
         "the recommendation applies and when an alternative works. Put attribution and limits in evidence. "
         "Default to prose. Omit diagram if a sentence, list or table conveys the decision as well. "
@@ -145,7 +146,7 @@ def frame(url):
         "in the owning chapter before choosing an Audit field such as :inspect. Use that prose where "
         "available. Attach diagram only to one substantive after or replace on standalone prose, "
         "never Audit, ENG-M, removal or dependent edits. Write change as a standalone takeaway that "
-        "can be approved verbatim without the figure. Never refer to a figure or table in change. "
+        "stands alone without the figure. Never refer to a figure or table in change. "
         "Omit diagram if the rows repeat the paragraph. Distinguish expected outcomes from observed "
         "results throughout, including labels and scope. Extract the relationship from the article, "
         "source diagram or video in your own words. Never copy artwork. Avoid repeated diagrams in a "
@@ -233,17 +234,25 @@ def bind_proposal(item, spots, sections, catalog):
             **{field: item.get(field) for field in ("evidence", "difference", "test")}}
 
 
-def resolve_vote(result):
-    """Select the exact approved variant and recheck the same choice at write time."""
-    package = result.get("rejected_package", result["proposal"])
+def select_variant(result):
+    """Reconstruct the voted text, including any explicit prose-only fallback."""
+    original = result.get("approved", result["proposal"])
+    package = result.get("rejected_package", original)
     status = arena.verdict(result.get("votes"), arena.frame_times(result), allow_prose="diagram" in package)
     if status == "prose_only":
         prose = {k: v for k, v in package.items() if k not in ("diagram", "figure_hash")}
-        if "rejected_package" in result and result["proposal"] != prose:
-            return "incomplete"
+        if "rejected_package" in result:
+            return "accepted" if original == prose else "incomplete"
         result.update(rejected_package=package, proposal=prose)
         return "accepted"
     if "rejected_package" in result and status == "accepted":
+        return "incomplete"
+    return status
+
+
+def resolve_vote(result):
+    status = select_variant(result)
+    if status == "accepted" and not editorial.verified(result):
         return "incomplete"
     return status
 
@@ -282,7 +291,7 @@ def review(url, prepare, vote, pending=()):
                 # Share the actual passage, never another model's judgment.
                 context = {check["reference"]: check["passage"]}
                 decision = vote(dict(proposal, compare_with=context))
-                result.update(votes=decision.get("votes"), critique=decision.get("critique"), proposal=approved)
+                result.update(votes=decision.get("votes"), proposal=approved)
             else:
                 result.update(status="covered" if check["status"] == "covered" else "research",
                               reason=f"{check['reference']} {check['reason']}")
@@ -303,9 +312,16 @@ def review(url, prepare, vote, pending=()):
     result.update(url=url, version=handbook.version(book) if book else None,
                   models=arena.MODELS, reviewed_at=time.time_ns())
     if "proposal" in result:
-        result["status"] = resolve_vote(result)
+        result["status"] = select_variant(result)
         if result["status"] == "incomplete":
             result["reason"] = "No usable majority or missing evidence. Check the local receipt."
+        if result["status"] == "accepted":
+            try:
+                editorial.finish(result, proposal.get("section"))
+                result["status"] = resolve_vote(result)
+            except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, KeyError, TypeError) as exc:
+                detail = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+                result.update(status="incomplete", reason=f"Editing incomplete. {detail[:300]}")
     return result
 
 
@@ -364,7 +380,7 @@ def process(url, state=STATE, prepare=frame, vote=arena.compare, *, retry=False,
             with recovery.writer(state) as pending:
                 if routing.revision() != before:
                     result.update(status="incomplete", reason="Handbook changed during review. Use --retry.")
-                elif "proposal" in result:
+                elif result["status"] == "accepted":
                     apply_vote(result, pending, receipt)
                 save(receipt, result)
                 if pending.exists():
