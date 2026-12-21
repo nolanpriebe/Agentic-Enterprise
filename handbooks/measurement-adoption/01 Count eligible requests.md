@@ -21,7 +21,7 @@ Trace a handoff and a missed deadline back to the queue. A tick on the request c
 
 **Decision.** How often did staff use agents on eligible requests, and how many replies did they send on time?
 
-**Inspect.** Match local runs, hosted runs and sent replies to the original requests in the dated queue. Check handoffs and unanswered requests. If a team infers a change in adoption from token spending, compare the share of eligible requests that used agents in each period. An agent update can change how many tokens each request consumes. For a claim limited to usage valued at list prices, check the token counts and rates.
+**Inspect.** Match local runs, hosted runs and sent replies to the original requests in the dated queue, including handoffs and unanswered cases. Token counts and rates show the value of usage at list prices. An update can change tokens per request. To compare adoption, check the share of eligible requests that received agent help in each period.
 
 **Gap.** The same return counts twice after a handoff, or the delivery rate drops unanswered requests from its denominator.
 

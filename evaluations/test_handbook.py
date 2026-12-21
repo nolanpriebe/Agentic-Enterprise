@@ -48,7 +48,9 @@ class HandbookTests(unittest.TestCase):
                 self.assertTrue(all(n.startswith(("handbooks/engineering/", ".agents/", "research/", "tools/"))
                                     for n in names))
                 self.assertIn(".agents/skills/audit-engineering/SKILL.md", names)
-                self.assertEqual(sum(n.endswith(".png") for n in names), 2)
+                figures = {p.relative_to(h.ROOT).as_posix() for p in (h.BOOK / "figures").iterdir()
+                           if p.suffix in {".png", ".svg"}}
+                self.assertEqual({n for n in names if n.endswith((".png", ".svg"))}, figures)
                 self.assertEqual(archive.read("handbooks/engineering/VERSION").decode().strip(),
                                  h.version())
                 for name in names:

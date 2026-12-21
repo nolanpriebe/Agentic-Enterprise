@@ -65,7 +65,7 @@ Keep the simple reference implementation in the test folder. A reviewer should b
 
 For a running product, let the generator type long strings with mixed scripts and symbols, toggle settings, open dialogs over the screen or leave drafts unsent. Check every property after every action. Report the shortest sequence that triggers the failure.
 
-When a service must preserve data through failures under load, try a monitored rehearsal before release in isolated staging that mirrors production. Let the agent use diagnostic traces to choose the next permitted disruption. For example, after a failover, check that a document reopens within the agreed time and still contains every acknowledged edit. Have the agent investigate each breach and replay the same scenario after a fix. Pause for human approval before any change that is hard to reverse. Keep a scripted test if it already exercises the same failures and checks the same guarantees.
+To test recovery under load, monitor a failover in isolated staging that mirrors production. Does the document reopen within the agreed time with every acknowledged edit? Keep a script if it exercises the same failures and checks both guarantees. Otherwise, let an agent use traces to choose the next permitted disruption. Apply chapter 8's stop rules before each action. Investigate any breach and replay the same scenario after the fix.
 
 ### Compare against the old system
 
@@ -160,7 +160,9 @@ A server that rejects requests quickly can look faster. Before acting on through
 - Read the script. Identify what it times, counts and ignores. Check machine load. If you can't stop competing work, interleave the alternatives so both see the same noise and disclose the interference.
 - Check the method and counts first. If either is unreliable, the comparison is inconclusive. For a valid comparison, report no measurable difference when the spread exceeds the effect.
 
-For evaluations, including reviewer scores in chapter 6, check whether every run completed the task, the gap holds across trials and models, and the scenario matters. Before a disputed coding case decides which agent to use, trace the expected behavior to the brief or the repository available to the agent at the starting revision. Keep the check if that evidence resolves the ambiguity. If the grader contradicts the task, imposes an undiscoverable requirement or accepts an incomplete fix, treat any comparison that depends on the case as inconclusive. Correct the case between comparisons and rerun all candidates.
+For evaluations, including reviewer scores in chapter 6, check that the task matters and that each run completed it. Does the difference hold across trials and models?
+
+Resolve disputed expectations from the brief or the repository available to the agent at the starting revision. If the grader contradicts the task, imposes a hidden requirement or accepts a partial fix, mark affected comparisons inconclusive. Correct the case between comparisons and rerun all candidates.
 
 ### How many benchmark runs do you need?
 
@@ -197,7 +199,7 @@ Only B meets the target. Repeat the comparison before choosing a default (chapte
 3. Count all attempts, tools, compute and verification. Count shared charges once. Track human review and repair separately unless you use a common labor rate.
 4. Divide spend by accepted tasks. With no acceptances, report spend and zero passes. The ratio is undefined.
 
-Report acceptance rate, elapsed time, human minutes and cost. Check whether savings shifted work to people. When an agent must handle the same task consistently, also report how many cases passed every independent trial and how many trials each had. One success among several attempts can establish that a case was solved within budget only if the workflow can identify and use a correct result within those limits.
+Report acceptance rate, elapsed time, human minutes and cost. Check whether savings shifted work to people. Count a success after retries only if the workflow can identify and use the correct result within budget. To assess reliability, report how many cases passed every independent trial and how many trials each case had.
 
 ## Audit
 

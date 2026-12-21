@@ -110,7 +110,7 @@ def bundle(slug="engineering"):
     else:
         scripts.append(ROOT / ".agents/skills" / f"audit-{slug}" / "SKILL.md")
     return sorted([p for p in book.rglob("*") if p.is_file() and
-                   (p.suffix in {".md", ".png"} or p.name == "VERSION")] + [RESEARCH] + scripts)
+                   (p.suffix in {".md", ".png", ".svg"} or p.name == "VERSION")] + [RESEARCH] + scripts)
 
 
 AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
@@ -177,11 +177,43 @@ def _checked_catalog(slug):
     return data
 
 
+def _check_figures(path, text):
+    lines = text.splitlines() + [""] * 6  # A truncated block should fail with the same guidance.
+    for i, line in enumerate(lines):
+        if "![" not in line and not re.search(r"<img\b", line, re.I):
+            continue
+        where = f"{path.name}:{i + 1}"
+        image = re.fullmatch(r"!\[([^\]]*)\]\(figures/[^/\s)]+\.(?:svg|png)\)", line)
+        alt = image[1].strip() if image else ""
+        if (len(alt.split()) < 2 or not re.search(r"\w", alt)
+                or re.fullmatch(r"(figure|diagram|image|chart)\s+\d+|alt text", alt, re.I)):
+            raise ValueError(f"{where}: use ![descriptive alt text](figures/name.svg) or PNG")
+
+        # Local citations resolve against the portable book in _check_links. Stay offline for HTTPS.
+        caption = re.fullmatch(r"<sub>Source · \[([^\]]+)\]\(([^)\s]+)\) · ([^<>]+)</sub>", lines[i + 2])
+        link = caption[2] if caption else ""
+        section = re.fullmatch(r"(?:[^:#]+\.md)?#[^#]+", link)
+        external = link.startswith("https://") and urlsplit(link).hostname
+        if (not caption or lines[i + 1] or not re.search(r"\w", caption[1])
+                or caption[1].strip().lower() in {"source", "link", "here"}
+                or not re.search(r"\w", caption[3]) or not (section or external)):
+            raise ValueError(f"{where}: add a blank line then <sub>Source · [label](link) · scope</sub> "
+                             "with a local section or HTTPS URL")
+
+        header, separator, data = lines[i + 4:i + 7]
+        if (lines[i + 3] or not all(row.startswith("|") and row.strip("| ") for row in (header, data))
+                or not re.fullmatch(r"(\|\s*:?-+:?\s*)+\|?", separator)
+                or header.rstrip("| ").count("|") != separator.rstrip("| ").count("|")):
+            raise ValueError(f"{where}: add a blank line then a text table with a header, separator and data")
+
+
 def _check_links(paths, portable=None):
     for path in sorted(paths):
         if path.suffix != ".md":
             continue
         text = read(path)
+        if path.match("[0-9][0-9] *.md"):
+            _check_figures(path, text)
         links = re.findall(r"\]\(([^)\n]+)\)", text)
         links += re.findall(r'<(?:a|img|source)\b[^>]*?\b(?:href|src|srcset)="([^"]+)"', text)
         for link in links:
@@ -200,9 +232,6 @@ def _check_links(paths, portable=None):
                             for title in re.findall(r"(?m)^#+ (.+)$", dest)]
                 if fragment not in anchors:
                     raise ValueError(f"Missing section {link} in {path.name}")
-        for image in re.findall(r"!\[.*?\]\((figures/[^)]+)\)", text):
-            if not text.split(f"]({image})", 1)[1].lstrip().startswith("|"):
-                raise ValueError(f"Missing text table for {image}")
 
 
 def _check_all():

@@ -4,12 +4,14 @@ Three handbooks for teams deciding what to delegate to agents and how to tell wh
 
 Start with a task that went wrong. What would catch the same mistake next time?
 
-<a href="handbooks/engineering/01%20Principles.md">
+<a href="handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/enforcement-dark.svg">
-    <img src="handbooks/engineering/figures/enforcement.png" alt="Chapter 1. Structure, types and static checks can block violations automatically. Tests catch only the cases they cover. Written rules and human review depend on judgment.">
+    <img src="handbooks/engineering/figures/enforcement.png" alt="L1 structure, L2 types and L3 static checks can block violations automatically. L4 tests cover only the cases they run. L5 instructions and L6 human review rely on judgment.">
   </picture>
 </a>
+
+<sub>Source · [Engineering 1, enforcement levels](handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most) · Original handbook synthesis. L1–L3 block violations only on paths they cover.</sub>
 
 [Engineering](handbooks/engineering/00%20Start%20here.md) · [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) · [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) · [Research](research/README.md)
 
@@ -25,9 +27,11 @@ An agent issues a refund, gets no reply and tries again. The dashboard shows two
 
 ## How many places would you edit to change one rule?
 
-Follow a route or command to the code that makes the decision ([ENG-M11](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11)).
+Follow a route or command to the code that makes the decision.
 
-[![One repository splits the rule across features, web and jobs. In the other, the orders package owns it.](.github/eng-m11.svg)](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11)
+[![Following the same rule leads to three folders on the left (features, web and jobs) and one on the right (orders).](.github/eng-m11.svg)](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11)
+
+<sub>Source · [ENG-M11, feature ownership](handbooks/engineering/11%20Reference%20A%20-%20Mechanism%20catalogue.md#eng-m11) · The folder names are examples. Trace who owns the rule.</sub>
 
 ## Ask an agent to check feature ownership
 

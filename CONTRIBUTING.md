@@ -24,3 +24,15 @@ Choose one home for each decision. Engineering owns the change and its verificat
 - Use an independent tag such as `engineering/v0.1.0` for a published release. Cite the version and revision in each assessment. A new commit to research alone does not release a handbook.
 - Keep a permanent ID when the intended result stays the same. For a different result, issue a new ID, preserve the old anchor and record the replacement. Never recycle retired numbers.
 - Before adopting a change, [check the source and counterexamples](research/README.md#review-a-link). If a simpler procedure performs as well, remove the unnecessary steps.
+
+## When does a diagram help?
+
+Add a diagram only when it clarifies a decision better than the table alone. Intake currently writes only prose.
+
+Follow the [enforcement example](handbooks/engineering/01%20Principles.md#which-repeated-mistake-costs-you-the-most). Separate these blocks with blank lines.
+
+1. A self-contained SVG from `figures/` with short alt text stating the main point.
+2. `<sub>Source · linked source name · scope</sub>` linking the exact section or original evidence.
+3. A Markdown table conveying the same values, relationships and stop conditions.
+
+Before publishing, check each rendered figure for readability at reading width on light and dark backgrounds. Verify labels and arrows against the table.

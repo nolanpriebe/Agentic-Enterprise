@@ -12,6 +12,60 @@ from tools import publication as h
 
 
 class CatalogTests(unittest.TestCase):
+    def test_chapter_figures_need_descriptions_sources_and_data(self):
+        image = "![A retry reuses the first request ID.](figures/retry.svg)"
+        source = "<sub>Source · [Retry policy](#retry-policy) · One request per order.</sub>"
+        table = "| Attempt | ID |\n|---|:---:|\n| First | A |\n| Retry | A |"
+        block = f"{image}\n\n{source}\n\n{table}"
+        with TemporaryDirectory() as tmp, patch.object(h, "ROOT", Path(tmp)):
+            chapter = h.ROOT / "handbooks/engineering/01 Recovery.md"
+            figures = chapter.parent / "figures"
+            figures.mkdir(parents=True)
+            research = h.ROOT / "research/README.md"
+            research.parent.mkdir()
+            research.write_text("## Retry evidence\n", encoding="utf-8")
+            for suffix in ("png", "svg"):
+                (figures / f"retry.{suffix}").touch()
+
+            def check(text):
+                chapter.write_text(f"## Retry policy\n\n{text}\n", encoding="utf-8")
+                h._check_links([chapter], set(figures.iterdir()) | {chapter, research})
+
+            check(block + "\n\n" + block.replace(".svg", ".png"))
+            check(block.replace("#retry-policy", "../../research/README.md#retry-evidence"))
+            check(block.replace("#retry-policy", "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2"))
+            with self.assertRaisesRegex(ValueError, "Missing section"):
+                check("`[Retry policy](#missing)`")
+            for old, new, error in [
+                (image, "![](figures/retry.svg)", "alt"),
+                (image, "![Figure 1](figures/retry.svg)", "alt"),
+                (source + "\n\n", "", "Source"),
+                ("<sub>Source ·", "<sub>Source:", "Source"),
+                ("Retry policy](", "Source](", "Source"),
+                ("#retry-policy", "#missing", "Missing section"),
+                ("#retry-policy", "../../research/README.md#missing", "Missing section"),
+                ("#retry-policy", "https:///missing-host", "Source"),
+                ("#retry-policy", "http://example.org/data", "Source"),
+                ("#retry-policy", "01%20Recovery.md", "Source"),
+                ("One request per order.", " ", "Source"),
+                ("\n\n<sub>", "\n<sub>", "Source"),
+                ("</sub>\n\n", "</sub>\n", "table"),
+                (table, "| Just prose |", "table"),
+                ("|---|:---:|", "| Attempt | ID |", "table"),
+                (table, "| Attempt | ID |\n|---|---|", "table"),
+            ]:
+                with self.subTest(old=old, new=new), self.assertRaisesRegex(ValueError, error):
+                    check(block + "\n\n" + block.replace(old, new))
+
+    def test_portable_books_include_svg_and_png(self):
+        with TemporaryDirectory() as tmp, patch.object(h, "BOOK", Path(tmp) / "engineering"):
+            for slug in h.BOOKS:
+                figures = h.book_path(slug) / "figures"
+                figures.mkdir(parents=True)
+                for suffix in ("png", "svg"):
+                    (figures / f"retry.{suffix}").touch()
+                self.assertTrue(set(figures.iterdir()).issubset(h.bundle(slug)))
+
     def test_repository_check_reports_every_book(self):
         summary = subprocess.check_output([sys.executable, h.ROOT / "tools/handbook.py", "check"], text=True)
         for slug in h.BOOKS:

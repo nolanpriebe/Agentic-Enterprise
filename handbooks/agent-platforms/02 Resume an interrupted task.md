@@ -10,13 +10,18 @@ Give the intended action a reference both hosts can use, such as `report-81/crea
 
 Check whether the task has stopped and how many attempts remain. If the laptop used the last allowed attempt, the hosted worker can still look up the result within its permissions but cannot try again.
 
+![The tracker creates issue 542 but its reply is lost. Filing again creates duplicate 543. Matching the reference lets the hosted worker reuse 542.](figures/issue-recovery.svg)
+
+<sub>Source · [Report 81 handoff](#plt-02) · Hypothetical outcomes after a lost reply</sub>
+
 | What the replacement finds | What to do |
 | --- | --- |
-| The tracker links the reference to issue 542 in the intended project | Reuse 542. Continue with any remaining authorized work. |
+| The laptop timed out while filing an issue for report 81 | Check the tracker. Here it created issue 542 before the reply was lost. Filing again creates duplicate issue 543. |
+| The tracker links `report-81/create-issue` to issue 542 in the intended project | Reuse 542. Continue with any remaining authorized work. |
 | The tracker rejected the request before saving it | Retry within the remaining allowance if the cause is fixed. |
 | The search is empty and the first request could still finish | Retry only if the tracker guarantees one issue for that reference. Otherwise hold the write until the outcome is known. |
 
-Drop the tracker reply in a test project and hand the task to another host. If the platform summarizes conversations or replaces failed sandboxes, try resuming without the last attempt in the summary or access to the old workspace. Check how the replacement determines whether another attempt is allowed. Count issues at the destination. Repeat with cancellation during handoff. Account for the first request and verify that neither host starts a new write. Use the tracker history if it already ties each attempt to its result.
+In a test project, drop the reply and switch hosts. Try the handoff without the old workspace or with the last attempt missing from the summary. Can the new worker recover the attempt count and result? Count issues at the destination. The tracker's own history may suffice. Repeat with cancellation mid-handoff. Account for the first request and verify neither host starts another write.
 
 ## Audit
 

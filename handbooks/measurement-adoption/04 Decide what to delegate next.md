@@ -8,7 +8,11 @@ Three customers needed replacement instructions. Their returns included items fo
 
 The desk wants instructions sent within 24 hours that need no routing correction in the next seven days. Customers usually ship within a week. Compare groups after equal follow-up. Show newer cases as pending with the date their week ends. Link corrections to the original request even when the customer starts a new conversation.
 
-| Pilot group | On time | Needed correction among those on time | On time without correction |
+![Of 20 requests per group, the group offered help had 18 timely replies and the usual process had 16. Excluding replies needing correction within seven days leaves 15 versus 16.](figures/seven-day-reversal.svg)
+
+<sub>Source · [Replacement instructions pilot](#mea-04) · Hypothetical groups with seven days of follow-up</sub>
+
+| Pilot group | Sent within 24 hours | Timely replies needing correction within seven days | On time without correction |
 | --- | --- | --- | --- |
 | Offered help | 18 of 20 | 3 of 18 | 15 of 20 |
 | Usual process | 16 of 20 | 0 of 16 | 16 of 20 |

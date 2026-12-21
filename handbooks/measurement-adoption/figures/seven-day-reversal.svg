@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc">
+  <title id="title">Three routing corrections reverse the lead</title>
+  <desc id="desc">Each group has 20 requests. Offered help drops from 18 replies sent within 24 hours to 15 on time without a routing correction in the next seven days. The usual process stays at 16 because none of its timely replies needed correction.</desc>
+  <rect width="960" height="438" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#192f45">
+    <text x="36" y="51" font-size="32" font-weight="700">Three routing corrections reverse the lead</text>
+    <text x="924" y="50" text-anchor="end" font-size="20">20 requests per group</text>
+    <path d="M36 76H924" stroke="#c5d1d9" stroke-width="2"/>
+
+    <g font-size="17" font-weight="700" letter-spacing="1.4" fill="#495f72">
+      <text x="36" y="114">WITHIN 24 HOURS</text>
+      <text x="924" y="114" text-anchor="end">AFTER SEVEN DAYS</text>
+    </g>
+    <g font-size="24" font-weight="700">
+      <text x="36" y="147">On time</text>
+      <text x="924" y="147" text-anchor="end">On time without correction</text>
+    </g>
+
+    <path d="M275 185V406 M685 185V406" stroke="#c5d1d9" stroke-width="2"/>
+    <g id="usual-process">
+      <path d="M275 330H685" stroke="#192f45" stroke-width="5"/>
+      <rect x="267" y="322" width="16" height="16"/>
+      <rect x="677" y="322" width="16" height="16"/>
+      <g font-size="22">
+        <text x="36" y="337">Usual process</text>
+        <text x="924" y="337" text-anchor="end">Usual process</text>
+      </g>
+      <g font-size="36" font-weight="700">
+        <text x="249" y="342" text-anchor="end">16</text>
+        <text x="711" y="342">16</text>
+      </g>
+    </g>
+    <g id="offered-help" fill="#006e68">
+      <path d="M275 202L685 394" stroke="#ffffff" stroke-width="13"/>
+      <path d="M275 202L685 394" stroke="#006e68" stroke-width="5"/>
+      <circle cx="275" cy="202" r="9"/>
+      <circle cx="685" cy="394" r="9"/>
+      <g font-size="22">
+        <text x="36" y="209">Offered help</text>
+        <text x="924" y="401" text-anchor="end">Offered help</text>
+      </g>
+      <g font-size="36" font-weight="700">
+        <text x="249" y="214" text-anchor="end">18</text>
+        <text x="711" y="406">15</text>
+      </g>
+      <path d="M430 261V231H450" fill="none" stroke="#006e68" stroke-width="2"/>
+      <text x="463" y="238" font-size="21">3 needed correction</text>
+    </g>
+  </g>
+</svg>

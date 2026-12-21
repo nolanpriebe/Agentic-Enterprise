@@ -136,7 +136,9 @@ Share a workflow only when the team uses the same routing, permissions and budge
 
 A feedback post, ticket, chat message, schedule or monitoring alert can start a run. Separate read-only triage from reproduction, repair and verification. Use two automations or isolate the stages within one. Pass evidence forward only when the stage succeeds.
 
-![An issue moves from triage through reproduction, repair and verification to a draft change. Each stage can stop the run.](figures/automation.png)
+![A bug report moves through triage, reproduction, repair and verification to a draft change. Each stage must pass evidence to the next or stop.](figures/automation.png)
+
+<sub>Source · [Engineering 10, issue automation](#how-does-an-issue-report-become-a-draft-fix) · Original handbook synthesis of the steps for a new bug fix.</sub>
 
 | Stage | Evidence passed forward | Next stage | When to stop this path |
 |---|---|---|---|

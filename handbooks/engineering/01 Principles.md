@@ -10,7 +10,9 @@ List the three mistakes you spend the most time correcting. For each, ask whethe
 
 **1. Enforce each rule at the strongest level available.** Start at L1. Check every known path to the mistake. If the first control covers only some paths, close the remaining ones at the next effective level.
 
-![L1 structure, L2 types and L3 static checks block violations. L4 tests cover the cases they run. L5 skills and L6 review depend on judgment.](figures/enforcement.png)
+![L1 structure, L2 types and L3 static checks can block violations automatically. L4 tests cover only the cases they run. L5 instructions and L6 human review rely on judgment.](figures/enforcement.png)
+
+<sub>Source · [Engineering 1, enforcement levels](#which-repeated-mistake-costs-you-the-most) · Original handbook synthesis. L1–L3 block violations only on paths they cover.</sub>
 
 | Level, cheapest to costliest | How it works | What it blocks |
 |---|---|---|

@@ -18,7 +18,7 @@ Without a fair comparison, report what the team handled, what it delivered and t
 
 An agent searched a year of returns for routing mistakes. The desk could never spare a person for that search. Report the new capacity, what the search cost, how many errors staff confirmed and what they fixed. With no earlier search to time, a speedup is undefined.
 
-If counts of confirmed results answer the question, skip estimating hours. When a decision depends on the equivalent staff hours of agent output, estimate how long a qualified person would need to produce the usable result with the same starting information. Exclude agent detours and solutions staff supplied. On requests held back from tuning, compare the predicted total with the sum of staff estimates for the same work. Report the gap and leave the decision open if it could change the outcome. Agreement on the total cannot establish individual accuracy or actual hours saved.
+If the decision depends on equivalent staff hours, estimate how long a qualified person would take to produce the usable result from the same inputs. Exclude agent detours and solutions staff supplied. On cases withheld from tuning, compare the predicted total with the sum of staff estimates for the same work. Report the gap and leave the decision open if the gap could reverse it. Matching totals can hide errors on individual cases and cannot establish hours saved.
 
 [Anthropic's scaling study](../../research/README.md#evidence-about-scale) puts agent work volume in October 2026 at 195× the March level in Figure 8. A model estimated how long people would need, including work they might never attempt. The figure cannot tell a board how much faster the company delivered or how many staff hours it saved.
 
