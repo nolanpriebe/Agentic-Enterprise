@@ -10,6 +10,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools import publication as h
+from tools.assessment import plan
 
 
 class CatalogTests(unittest.TestCase):
@@ -112,6 +113,26 @@ class CatalogTests(unittest.TestCase):
                     with patch.multiple(h, ROOT=root, BOOK=other.parent, RESEARCH=root / "research/README.md"):
                         h.check(slug)
 
+    def test_combined_copy_uses_one_entry_and_each_books_own_plan(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "enterprise.zip"
+            h.pack(package, "all")
+            received = root / "received"
+            with ZipFile(package) as archive:
+                names = archive.namelist()
+                self.assertEqual(len(names), len(set(names)))
+                self.assertFalse(any(p.startswith(("evaluations/", "research/inbox/", ".git/")) for p in names))
+                archive.extractall(received)
+            skill = ".agents/skills/audit-enterprise/SKILL.md"
+            self.assertIn(skill, h.read(received / "README.md"))
+            instructions = h.read(received / skill)
+            for slug in h.BOOKS:
+                self.assertIn(f"../audit-{slug}/SKILL.md", instructions)
+                actual = subprocess.check_output(
+                    [sys.executable, "-I", received / "tools/audit.py", "plan", "--book", slug], cwd=root)
+                self.assertEqual(json.loads(actual), plan(book=slug))
+
     def test_unknown_book_cannot_skip_repository_checks(self):
         with TemporaryDirectory() as tmp, patch.object(h, "BOOK", Path(tmp) / "engineering"):
             book = h.BOOK.parent / "new-book"
@@ -122,7 +143,6 @@ class CatalogTests(unittest.TestCase):
                 h.check()
 
     def test_zip_keeps_checked_plan_even_if_source_changes_during_pack(self):
-        from tools.assessment import plan
         slug = "agent-platforms"
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -210,8 +230,26 @@ class CatalogTests(unittest.TestCase):
                     self.assertTrue(all(isinstance(v, str) and v.strip() for v in fields.values()))
         self.assertEqual(list(h.chapter_audits())[2], "07")
 
+    def test_outcome_belongs_to_one_chapter_and_survives_a_focused_export(self):
+        slug = "agent-platforms"
+        with TemporaryDirectory() as tmp:
+            book = shutil.copytree(h.book_path(slug), Path(tmp) / slug)
+            chapter = next(book.glob("01 *.md"))
+            original = h.read(chapter)
+            marker = next(line for line in original.splitlines() if line.startswith("**Capability.** "))
+            with patch.object(h, "BOOK", book.parent / "engineering"):
+                for bad in ("", marker + "\n\n" + marker, "**Capability.**   ", marker + "\nDetached."):
+                    chapter.write_text(original.replace(marker, bad), encoding="utf8")
+                    with self.assertRaisesRegex(ValueError, "Capability"):
+                        plan(book=slug)
+                chapter.write_text(original.replace(marker, "**Capability.** A colleague can resume work."),
+                                   encoding="utf8")
+                updated = plan([1], slug)["checks"]
+                self.assertEqual(updated["PLT-05"]["capability"], "A colleague can resume work.")
+                self.assertNotIn("PLT-06", updated)
+
     def test_malformed_audit_cannot_hide_or_detach_procedures(self):
-        parent = ('# 3. Sample\n\n<a id="ch-07"></a>\n\n## Audit\n\n'
+        parent = ('# 3. Sample\n\n<a id="ch-07"></a>\n\n**Capability.** Both routes work.\n\n## Audit\n\n'
                   '**Scope.** Routes.\n\n**Inventory.** Compare jobs with callers.\n\n'
                   '**Gaps.** Missing route.\n\n**Coverage.** Explain each route.\n')
         a = ('\n### CH-07.A Check callers\n\n**Trace.** Read the route.\n\n'

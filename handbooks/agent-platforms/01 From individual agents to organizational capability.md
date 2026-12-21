@@ -74,6 +74,8 @@ Address serious harm immediately. Then review recurring problems by how much har
 
 [Continue to chapter 2](02%20Anatomy%20of%20an%20agent%20platform.md) →
 
+**Capability.** Teams can repeat a workflow locally or on a shared runner, identify steps that need supervision and verify that shared defaults preserve the receiving team's approvals.
+
 ## Audit
 
 **Scope.** Bound the teams, systems and period. Use one item per workload and execution path, distinguishing owner, trigger, host, supervision and effective authority. Split regional and contractor paths when obligations differ. Include one-off local exceptions to shared policy.

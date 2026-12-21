@@ -24,14 +24,14 @@ The next decision depends on the result returned to the model. A failure naming 
 
 ## How do you assess the whole repository?
 
-Start with the revision, local changes, supported builds and period of history you can inspect. Follow one change to learn the route, then check what that route leaves out.
+Pin the revision, local changes, supported builds and review period. Follow one change to learn the route. Build a list another engineer can reproduce even if the feature map and incident history are empty.
 
 1. **Find the work.** List applications, packages, tools and generated outputs from workspace manifests, build targets and release jobs. Compare that list with tracked source roots. Look for scripts and separately deployed jobs outside the main build.
-2. **Find the behavior.** Enumerate routes, screens, commands, events and schedules. Match them to features, including admin and recovery paths. Trace each to its decision, public interface, state owner, readers and tests. Start again at storage writes and subscriptions to find callers missing from the front end.
+2. **Find the behavior.** Cite the registrations or dispatch tables that enumerate each build’s commands, screens, routes, exports, events and jobs. Keep the entry names or a reference to the exact list. Work back from subscriptions, storage writes and shipped artifacts to find additional callers. Reconcile both sets with the feature map. Follow aliases, admin actions and recovery paths to their actual decisions, owners and tests. Retain unmatched entries and unresolved branches.
 3. **Find the ways code changes.** Compare pull requests with direct pushes, generated updates, dependency bots, manual releases and emergency fixes. Check how continuous integration (CI) selects files and jobs on each route. A path filter can leave a package out even when its check is required elsewhere.
 4. **Find the corrections.** Compare diffs, review requests, failed jobs, reverts, workarounds and customer reports with written rules. Where did two reviewers explain the same restriction? Where did a passing build precede a failure?
 
-For a new project, follow the first planned operation through its scaffold, build and proposed authority. Distinguish what the structure already prevents from what still needs a first run. With no agents deployed, inspect the same paths people use. You can identify a missing owner or a bypass today without guessing what an agent would have done.
+For a new project, distinguish planned operations from implemented paths. Inspect what the scaffold, build and grants already permit. If only the request exists, propose who will own the first decision and what a second engineer should observe before repeating the work. With no agents deployed, inspect the paths people use.
 
 ## Which repeated mistake costs you the most?
 
@@ -172,6 +172,8 @@ Compare candidate models on the same changes, including retries and human repair
 If the same check works across repositories, first share the command and its tests. Consider a shared runner when isolation, access or unattended execution needs to survive a developer’s session. Keep a simpler script for uniform edits. For shared execution, see “Map the roles onto systems you have” in Agent Platforms chapter 2. [Chapter 10](10%20Improving%20the%20engineering%20system.md) shows how to check whether removing a step would let an old fault through.
 
 [Contents](00%20Start%20here.md) · Continue reading [2. Designing for change](02%20Designing%20for%20change.md) →
+
+**Capability.** A fresh agent can find the supported action, trace its effect on real state and tell which checks enforce the rule and who supervises the work.
 
 ## Audit
 

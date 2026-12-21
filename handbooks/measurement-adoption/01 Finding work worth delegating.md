@@ -4,8 +4,6 @@
 
 [Contents](00%20Start%20here.md) · [MEA-05](#audit) · [2. Establishing a baseline](02%20Establishing%20a%20baseline.md) →
 
-The first decision is where an agent could change what the organization delivers. Find work people need and isolate a part that a person can safely hand over.
-
 An engineer demonstrates a library upgrade in minutes. The migration lead offers to run the same agent on 100 services. The demonstration covered a standard call that a script could replace. The services taking weeks have custom encoders and other teams depend on exactly how they round amounts.
 
 ## Screen the work
@@ -42,6 +40,8 @@ Reserve review time and agree how much disruption the team can tolerate. In this
 The team can share the consumer check while keeping drafts local. To test delegation, [compare agent drafts with manual edits on fresh cases](04%20Measuring%20productivity%20and%20quality.md#decide-how-much-the-comparison-can-explain). Keep the required checks before publication and record when people intervene. If a script takes over or checking consumes the gain, retire the extra drafting step.
 
 [Continue to chapter 2](02%20Establishing%20a%20baseline.md) →
+
+**Capability.** Teams can find recurring work beyond current agent use, compare manual and scripted options and agree who checks the result and when to stop delegation.
 
 ## Audit
 

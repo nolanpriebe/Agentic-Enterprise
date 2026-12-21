@@ -75,11 +75,11 @@ The application consists of features. The **platform** in `platform/` is reusabl
 
 A customer earns exactly 100 points. Checkout gives them free delivery. The weekly email tells them to earn one more point. Both teams have passing tests. Trace both paths at 99, 100 and 101 points before changing anything. Confirm the intended threshold with the owner and verify both paths after the fix.
 
-**One folder per feature in each zone where it runs.** Start with the behavior people use. Keep the feature’s decisions, public interface and local tests together. A package such as `packages/delivery/` counts. Within one zone, checkout and email can both call that package through approved edges (M13). Across zones, have the owner return the decision through a contract. Neither caller owns the eligibility rule. A folder named `features/` full of screens that call unrelated handlers leaves the decision scattered.
+**One folder per feature in each zone where it runs.** For each entry in the [repository inventory](01%20How%20agents%20work%20with%20software.md#how-do-you-assess-the-whole-repository), follow every distinct decision to its owning folder, public interface and local test. Several commands can reach one decision. A single command can also dispatch to several independent features. A shared root alone establishes no ownership.
 
-A loose collection of files across layers is a layout gap even when today’s output is correct. For each feature, name its owning folder or report that it has none.
+If checkout and email each compute eligibility in the same zone, move the rule and its boundary tests into a dedicated delivery folder. Keep presentation with each caller. If `packages/delivery/` already owns the rule, keep it and route only the bypassing caller through its entry point (M13). Across zones, have the authoritative owner return the decision through a contract. Keep each zone’s part of the feature in its own folder.
 
-Move one feature at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
+Scattered ownership is a layout gap even when the outputs agree. Move one decision at a time and prove each old entry point still works. Apply the specific scaffold and file names below only where adopted.
 
 ### Create the whole folder with one command
 
@@ -267,6 +267,8 @@ Keep clear, local code simple when the data shape is unlikely to grow. Skip abst
 *Reference A* — M9. Parse at the boundary into domain types · M17. Closed state variants
 
 [Contents](00%20Start%20here.md) · Continue reading [3. Making an existing codebase agent-ready](03%20Making%20an%20existing%20codebase%20agent-ready.md) →
+
+**Capability.** Agents can change features in parallel through tested public interfaces, with one owning folder per feature in each execution zone and a clear owner for every write.
 
 ## Audit
 

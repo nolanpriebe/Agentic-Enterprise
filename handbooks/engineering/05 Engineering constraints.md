@@ -225,6 +225,8 @@ Before removing anything, compare the old and simpler paths on the same past vio
 
 [Contents](00%20Start%20here.md) · Continue reading [6. Giving agents organizational knowledge](06%20Giving%20agents%20organizational%20knowledge.md) →
 
+**Capability.** Trusted checks catch recurring mistakes across callers, accept legitimate changes and keep exceptions within their approved scope.
+
 ## Audit
 
 **Scope.** Cover serious faults, repeated mistakes and each adopted or claimed rule across the changes and delivery routes in scope. Include local hooks, CI, host policy, baselines, exceptions, guard changes and cleanup jobs.

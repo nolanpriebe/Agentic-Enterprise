@@ -426,6 +426,8 @@ Replay each failing path against the real code. If the failure does not reproduc
 
 [Contents](00%20Start%20here.md) · Continue reading [5. Engineering constraints](05%20Engineering%20constraints.md) →
 
+**Capability.** An independent reviewer can tie each tested path to a build and session and compare the observed result at its destination with the agreed behavior.
+
 ## Audit
 
 **Scope.** Assess each observable requirement by feature, entry path, supported environment and candidate build. Include negative outcomes, stored effects, consumers and any performance, visual or formal guarantees the team claims.

@@ -22,7 +22,8 @@ MAJORITY = {"votes": {"astra": YES, "neon": {"vote": "no", "reason": "Already co
 
 
 def example_audit(parent):
-    return ('## Audit\n\n**Scope.** Every handoff.\n\n**Inventory.** Read the log.\n\n'
+    return ('**Capability.** The next worker can find every delivered request.\n\n'
+            '## Audit\n\n**Scope.** Every handoff.\n\n**Inventory.** Read the log.\n\n'
             '**Gaps.** Two results.\n\n**Coverage.** One result.\n\n'
             f'### {parent}.A Follow an attempt\n\n**Trace.** Find the request.\n\n'
             '**Flag.** Repeated writes.\n\n**Keep.** Retried reads.\n\n**Fix.** Check the receipt first.\n\n'

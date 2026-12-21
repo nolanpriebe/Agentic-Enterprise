@@ -54,6 +54,8 @@ If rarely used tool descriptions crowd out the assignment, try loading them on d
 
 Before withdrawing an old version, check the longest relevant schedule and resume interval, contact remaining owners and retire or redirect dormant references. If old tasks can resume indefinitely, reject unsupported calls clearly at execution. Remove obsolete grants, triggers and distribution entries when the last dependency goes. Keep the failure case and proof of what replaced the control.
 
+**Capability.** Maintainers can identify the versions each caller loaded, verify compatibility at the destination before wider use, restore affected results and retire unused dependencies.
+
 ## Audit
 
 **Scope.** Cover each distinct combination of caller and shared component in use or eligible to resume across the change window. Include local copies, default and optional skills, models, policies, tool interfaces and retiring paths where they affect behavior.

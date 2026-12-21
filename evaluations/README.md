@@ -34,6 +34,14 @@ Repeat on a new repository. Distinguish the rules already enforced on the first 
 
 For a cross-book decision, follow the same work through each relevant audit. Link the caller and revision to the attempt, the destination’s record and the outcome after follow-up. Keep the unit straight. Several attempts can serve one request. An independent register can confirm a result even when the local transcript is absent.
 
+## Check what the default audit returns
+
+Hand a fresh reader the trusted copy and the same short audit request on both versions. Leave the expected deliverable and any example fixes out of the request. Keep the first answer. Record any later prompting separately.
+
+Check whether a team could start from that answer alone. It should name the next work to delegate, connect the necessary changes in order and explain what evidence would justify going further. Check that the proposed ownership changes cover the entry points, the operating view accounts for repeated attempts, and the business measure counts the accepted result once. Verify the inventory against a second source, even when the totals match.
+
+Include a healthy, lightly staffed project with no incident history. A useful answer might keep local execution, describe the first representative trial and say what demand would warrant a shared runner. A list of unknowns, an invented failure and an unconditional platform build all miss that decision. None of these judgments follows from the coverage checker passing.
+
 ## Judge outcomes before revealing versions
 
 Shuffle the answers under neutral labels. For each expected decision, record what each answer found, the cited path or record and the effect on the recommendation. Split a partly correct answer into the parts it got right and the parts it missed. Credit equivalent reasoning. Verify unexpected findings against the packet before changing the key, then apply the same correction to both answers.

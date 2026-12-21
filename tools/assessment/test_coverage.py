@@ -110,6 +110,7 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(full.get("book", "engineering"), book)
             parents = publication.book_audits(book)
             procedures = publication.procedures(book)
+            capabilities = publication._checked_catalog(book)["capabilities"]
             partition = []
             for number, (chapter, fields) in enumerate(parents.items(), 1):
                 key = f"CH-{chapter}" if book == "engineering" else chapter
@@ -117,6 +118,8 @@ class CoverageTests(unittest.TestCase):
                 partition.extend(part)
                 expected = dict(zip(("scope", "inventory", "gaps", "coverage"),
                                     (fields[k] for k in ("decision", "inspect", "gap", "accept"))))
+                expected["capability"] = capabilities[key]
+                self.assertTrue(expected["capability"].strip())
                 self.assertEqual(part[key], expected)
                 children = {k: v for k, v in procedures.items() if k.startswith(key + ".")}
                 self.assertGreaterEqual(len(children), 2)
@@ -125,6 +128,7 @@ class CoverageTests(unittest.TestCase):
                 if book != "engineering":
                     self.assertEqual(set(part), {key, *children})
             self.assertCountEqual(partition, full["checks"].keys())
+            self.assertEqual(set(capabilities), {k for k in partition if "capability" in full["checks"][k]})
             self.assertEqual({k for k in partition if "." in k}, set(procedures))
             with self.assertRaisesRegex(ValueError, "Unknown chapters"):
                 plan([1, len(parents) + 1], book)

@@ -74,6 +74,8 @@ Completing review frees review time for other work. The remaining 90 services st
 
 [Continue to chapter 8](08%20Observability%20and%20operational%20control.md) →
 
+**Capability.** Teams can verify the combined result of concurrent work, keep urgent jobs moving and limit new starts to available review and rollout capacity.
+
 ## Audit
 
 **Scope.** Use one item per workload and shared resource or coordination path. Cover worker groups, storage, destinations, accounts and review pools in the period, including competing traffic outside the main scheduler.

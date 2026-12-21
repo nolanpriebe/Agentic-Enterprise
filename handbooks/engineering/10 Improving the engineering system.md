@@ -93,6 +93,8 @@ To assess reliability, report how many cases passed every independent trial and 
 
 Before relying on a benchmark, verify that its tests count the effects the user cares about. The [interface tests in chapter 4](04%20Making%20correctness%20observable.md#which-test-should-you-write-first) should catch a missing action and a duplicate, even if both runs report success.
 
+**Capability.** Teams can trace failures to the first missed decision and compare simpler workflows on the same cases, counting all attempts, repairs and accepted outcomes.
+
 ## Audit
 
 **Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Cover the engineering decisions to add, change, keep or retire a check, skill, tool or delegation step. Include recurring failures with no proposed repair, benchmark claims and any rollout decisions they support in the review window.

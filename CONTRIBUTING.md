@@ -29,7 +29,9 @@ Choose one home for each decision. Engineering owns the change and its verificat
 
 ## Write a chapter audit
 
-Teach the decision in the chapter. End with `## Audit` and preserve its existing chapter anchor. Give **Scope.**, **Inventory.**, **Gaps.** and **Coverage.** one paragraph each. Bound the work, explain how to reconcile independent records, identify what blocks a conclusion and specify the evidence needed for each item. Cover missing access and a project that has yet to run.
+Teach the decision in the chapter. Give one observable result in a single `**Capability.**` paragraph immediately before `## Audit`, separated by blank lines. The plan reads that result from the chapter. A reader should be able to propose the next useful change even when no failure has occurred.
+
+Preserve the chapter anchor. Give **Scope.**, **Inventory.**, **Gaps.** and **Coverage.** one paragraph each. Bound the work, explain how to reconcile independent records, identify what blocks a conclusion and specify the evidence needed for each item. Cover missing access and a project that has yet to run.
 
 Write at least two independently testable procedures. Use the permanent chapter ID and a letter in each heading, for example `### CH-07.A Trace the callers` in Engineering reading chapter 3. Follow each heading with four paragraphs in this order.
 

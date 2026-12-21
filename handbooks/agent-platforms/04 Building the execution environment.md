@@ -54,6 +54,8 @@ Compare the guarantees each host promises. A local job that returns a patch may 
 
 [Continue to chapter 5](05%20Authority%20and%20trust.md) →
 
+**Capability.** On each host, jobs use isolated state and reach only the tools and services they need. The host enforces limits and leaves a clean environment for the next run.
+
 ## Audit
 
 **Scope.** Bound the runner pools, host types, profiles and versions in use or proposed. Use one item per materially distinct execution environment, including local launchers, reusable workers, remote tools and privileged exceptions.

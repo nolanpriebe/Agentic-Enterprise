@@ -6,7 +6,7 @@
 
 A team halves drafting time. Its neighbor adopts the same workflow, waits for the same release slot and delivers nothing sooner. The first team may have used earlier drafts to catch a release cutoff that its neighbor already meets.
 
-To decide where to expand, find out what produced the gain and what the next team would need to reproduce it. A team might benefit from a shared compatibility test while keeping its own build, reviewers and release process. Moving execution to a shared service and giving an agent more authority each need their own justification.
+A team might benefit from a shared compatibility test while keeping its own build, reviewers and release process. Moving execution to a shared service and giving an agent more authority each need their own justification.
 
 ## Find the work that could benefit
 
@@ -74,6 +74,8 @@ Where policy allows, the owner can then try dropping only a duplicate manual com
 If the shared procedure itself adds work, try the same cases without it. [Uber's skill evaluations](../../research/README.md#shared-execution) compare answers with and without a skill against variation between unchanged runs. Use this to screen changes, then verify what reached consumers. Retire a helper when the simpler route preserves the outcome and costs less to maintain.
 
 [Continue to chapter 7](07%20Reporting%20impact%20and%20directing%20investment.md) →
+
+**Capability.** Teams can test which gains transfer under local release schedules and shared review limits, and show when to expand, pause, resume or simplify.
 
 ## Audit
 

@@ -232,6 +232,8 @@ After fixing the three faults, apply “Machine-prose patterns” in Reference C
 
 Remove padding from code in a separate pass. Send comments to a reviewer who didn't write them (see 5. Engineering constraints).
 
+**Capability.** A fresh worker can find stable rules in interfaces or tests, check changing facts at their source and apply both to a new case.
+
 ## Audit
 
 **Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Cover the work each team delegates, including tasks with no written procedure. Include every supported invocation path, shared and local instructions, scripts, examples, review guidance and handoff text at the audited revision.

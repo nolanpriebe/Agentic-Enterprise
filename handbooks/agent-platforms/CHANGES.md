@@ -1,5 +1,9 @@
 # Agent Platforms changes
 
+## 1.1.0
+
+Audits now lead with a transformation roadmap. Each chapter names a capability. Chapters 2 and 8 show how to track local and hosted work together. Procedure IDs, verdicts and the assessment format are unchanged.
+
 ## 1.0.0
 
 This version introduces a **breaking change to the assessment format**. The version marks that compatibility boundary. It makes no claim about validated performance, operational maturity or the existence of a published release tag.

@@ -1,16 +1,14 @@
 # Measurement & Adoption
 
-This handbook helps team leads, engineers and people introducing agents at work decide which tasks to delegate next. Trace what an agent does on a laptop or shared system to the result people receive. Count everyone’s time, including review and repairs. Use that evidence to decide when to offer help more widely, keep a decision with a person or drop an extra step.
+Decide what to delegate, expand, hold or stop. Follow **one work request → attempts → verified change → accepted outcome**. Count each request once. Include every attempt, review and repair in the cost.
 
-Start with one recurring task. Follow a recent case with the person who handled it. Ask the next person what they had to check or redo. Find the record that would show a mistake later. With no history, follow the next few ordinary cases before changing the process.
+Lead with a **transformation roadmap** even for “audit this repo” or a project with no incidents. Show what the team can delegate today and which change would let it go further. With no history, choose a step the owner can check and stop. Follow comparable work on the usual route until the recipient has had time to use it and report a mistake.
 
-At a returns desk, senior staff pick 20 requests for which clerks can ask an agent to draft instructions. The median wait for a draft falls by half. Clerks reply within 24 hours on 18 of those requests, compared with 16 of 20 handled as usual. Within a week, three returns in the first group need corrected instructions. Check what went wrong, then [compare similar orders arriving on the same shift](04%20Measuring%20productivity%20and%20quality.md#decide-how-much-the-comparison-can-explain) before attributing the difference to the tool.
-
-The book follows that desk and a software group replacing the serialization library that turns values into messages for 100 existing services. The worked examples are fictional. The [studies](../../research/README.md#evidence-about-scale) suggest what to check.
+At a returns desk, [compare similar orders arriving on the same shift](04%20Measuring%20productivity%20and%20quality.md#decide-how-much-the-comparison-can-explain). For a library migration across 100 services, match the message formats their consumers expect. Both examples are fictional. The [studies](../../research/README.md#evidence-about-scale) suggest what to check.
 
 ## Chapters
 
-Follow the links before each audit to keep reading. Choose audits by chapter number. Each has a permanent ID. Chapter 3 (MEA-01) asks who used agent help. Its tests begin at MEA-01.A. Chapters 5 and 6 ask how much that help costs per request and whether another team should adopt it.
+Choose audits by chapter number. Each chapter has a permanent ID. Chapter 3 (MEA-01) begins with procedure MEA-01.A.
 
 | Chapter | Question | Audit |
 | --- | --- | --- |
@@ -24,25 +22,33 @@ Follow the links before each audit to keep reading. Choose audits by chapter num
 
 ## Connect the records as work spreads
 
-| Question | Where to look | What to carry forward |
+From day one, follow every eligible request, including work handled as usual. Use existing records. Add a missing field at its source only if it could change the decision. Use work IDs and team totals. Omit names and message contents.
+
+| Who records it | Where | What to keep |
 | --- | --- | --- |
-| What work could receive help? | Intake queue or dated service list | Original ID, team, work type, eligibility and offer |
-| What did people delegate? | Local task note, shared or scheduled job history | Original ID on each attempt, version used, step attempted and work people took back |
-| What left the team? | Sent reply or deployed revision | Exact result and time, including cases still waiting at the deadline |
-| What happened next? | Receiving team's checks, corrections and rollbacks | Failures and repair effort linked to the original, plus the last date observed |
+| Queue owner | Intake | Request ID, arrival, team, work type, eligibility, offer and usual route. Keep requests nobody starts. |
+| Engineer or job owner | Local or shared task history | Request ID, step, version, result and effort for each attempt, including retries, handoffs and abandoned work. |
+| Reviewer | Review record | Revision checked, result, review request and decision times, active minutes and rejections. |
+| Release owner | Delivery record | Verified revision, delivery time and release effort. |
+| Recipient and repair team | Acceptance and correction records | Use, acceptance time, corrections, rollbacks, repair hours and last date checked, linked to the delivered revision. |
+| Budget owner | Bills and time records | Reconcile charges across attempts once, by batch if needed. Include staff effort across teams. |
 
-Keep each system’s existing IDs. In the migration, the job history links task `ser-mig-billing-ledger` to two attempts. The second attempt (`job-57`) opened draft 418 in the service repository. The code host links that draft to merged revision `a94c21e`. Deployment records link the revision to release `2026.05.14-3` and its rollback. Count one service attempted and retain both worker attempts. A dated list of these links is enough when the tools cannot follow them directly.
+Keep each system’s IDs. In the migration, task `ser-mig-billing-ledger` took two attempts. The second (`job-57`) opened draft 418. The code host links it to merged revision `a94c21e`, and deployment records link that revision to release `2026.05.14-3` and its rollback. A dated list of these links suffices while it reconciles intake and corrections. Check that the totals include one service and the cost of both attempts.
 
-For the same migration, **Engineering** explains how to test the messages in “Making correctness observable”. **Agent Platforms** traces a release to the attempt and explains how to stop further work in “Observability and operational control”. Here, those records tell you which upgrades held and what each one cost.
+For this migration, **Engineering** covers testing the messages in “Making correctness observable”. **Agent Platforms** covers tracing and stopping runs in “Observability and operational control”. Here, those records tell you which upgrades held and what each cost.
 
-When teams repeatedly reconcile the same exports, share the rule for matching IDs and counting results. Check a handoff, a failure and a case with no agent after each change to the rule. Agree which team counts each shared outcome and include everyone’s effort. Teams can share dated counts without exporting messages or ranking employees. Retire a special log when an existing record answers the same question.
+Compare similar arrivals on the usual and proposed routes with the same deadline and follow-up. Show time to acceptance, unfinished work and corrections to date. For a staffing decision, check which queue limits delivery. Divide each route’s staff hours and fees separately by the number of results that held. With none, report totals only. If hours are missing, sample ordinary cases by work type on both routes and label estimates.
 
 ## Check a claim with an agent
 
-Give the agent this book, the matching skill, a decision, the teams and dates in scope, and authorized read access or exports. With no existing claim, ask where a first trial would help.
+Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) with authorized read-only records. Reconcile intake with what recipients see, including manual queues and local jobs outside the pilot. State access and sampling limits.
 
-> Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) to assess where we could delegate more work. Keep the target read-only. Find workloads inside and outside the pilot. Rebuild the comparisons and show the evidence for each judgment. Identify what to keep, what to change first and which missing result could reverse the decision. Propose a test with an owner and a stopping condition. Do not run it.
+Group changes once in dependency order. For each, name the capability, evidence, owner, affected records and proof that would justify going further. Keep working alternatives. Use incidents as evidence and leave the trace by ID behind the roadmap.
 
-Check the inventory against the teams that receive the work. A complete list of audit IDs can still miss a queue. A sample supports conclusions about the cases it covers.
+**Transformation roadmap for a fictional returns desk**
 
-[Version 1.0.0 changes the assessment format](CHANGES.md). Check old reports with their original tools and reassess the new procedures before comparing coverage.
+> **Keep split returns with staff.** Median time to first draft fell from 20 minutes to ten. Of 20 requests offered help, 18 got replies within 24 hours. Three of those needed correction within a week, all on split orders. That leaves 15 of 20 against 16 of 20 on the usual route. Staff chose the offers, so the cause remains open.
+>
+> **Measure effort before expanding.** Single destinations tied at ten of ten. Have clerks link drafting, review and repair minutes to the original request on both routes. The desk lead can extend supervised drafting to similar orders if it lowers hours per timely, uncorrected reply within budget and quality holds. Drop the extra step on a tie. Stop if an omission recurs.
+
+[Version 1.1.0 adds the roadmap](CHANGES.md). Check older reports with their original tools.

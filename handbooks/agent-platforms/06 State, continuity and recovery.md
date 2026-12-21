@@ -73,6 +73,8 @@ An owner can rehearse both failures without the original workspace. Drop a track
 
 [Continue to chapter 7](07%20Orchestration%20and%20scale.md) →
 
+**Capability.** A replacement can recover the task, limits and stops, reconcile uncertain writes at the destination and continue without duplicating an effect or allowing a displaced worker to write.
+
 ## Audit
 
 **Scope.** Cover each recoverable operation by workload, destination and handoff method in the review window. Include automatic retries, interrupted approvals, manual restarts, host changes and concurrent replacements where possible.

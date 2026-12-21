@@ -60,6 +60,8 @@ The fixtures missed cases even though the publication gate worked. A skipped che
 
 [Continue to chapter 4](04%20Building%20the%20execution%20environment.md) →
 
+**Capability.** Teams can script routine steps, delegate reviewable changes to agents, verify the exact candidate and return unresolved work to the owner within budget.
+
 ## Audit
 
 **Scope.** Bound the work families, owners, versions and period. Use one item per workload variant with a distinct method, authority, acceptance rule or stop. Include manual and scripted alternatives, refusals and eligible work never launched.

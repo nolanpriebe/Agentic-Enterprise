@@ -1,5 +1,9 @@
 # Engineering changes
 
+## 1.1.0
+
+Engineering audits now lead with a transformation roadmap, even before the first change. Each chapter names the capability to assess. The roadmap connects feature ownership, parallel work and independent verification to the next delegation decision. The assessment format and verdicts are unchanged.
+
 ## 1.0.0
 
 **Breaking change to the assessment format.** Each permanent chapter ID now groups separately identified procedures. Keep the ten chapter IDs and forty ENG-M IDs when tracing older findings. Use the current reading number for `--chapter`. Rebuild the plan with the matching skill and tools. Old one-answer chapter results cannot establish coverage under this format.

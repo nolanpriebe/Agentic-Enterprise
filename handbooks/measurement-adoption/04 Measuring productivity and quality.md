@@ -4,7 +4,7 @@
 
 [Contents](00%20Start%20here.md) · [MEA-02](#audit) · [5. The economics of agent work](05%20The%20economics%20of%20agent%20work.md) →
 
-A team can halve drafting time and still give customers worse instructions. To decide whether to delegate more work, follow comparable assignments to the result people need. Count all the effort and check for harm where the work lands.
+A team can halve drafting time and still give customers worse instructions.
 
 ## Compare the same work
 
@@ -75,6 +75,8 @@ If the next staffing decision needs an estimate of equivalent human effort, give
 [Anthropic's scaling study](../../research/README.md#evidence-about-scale), Figure 8, estimates October 2026 agent work volume at 195× March's. For about 20,000 sampled sessions per month, a model estimated the time a person would need to do each session’s work. The researchers extrapolated to monthly volume across agents. October had 31 × 24 = 744 hours. At the combined rate of all those agents working in parallel, matching March's estimated volume would take 744 ÷ 195 ≈ 3.8 hours. That calculation excludes waits for people and experiments. It cannot tell us how long March's actual projects would take. Agent numbers, software and models changed. Figure 6 instead groups output tokens, and Figure 7 groups sessions involving people that the model judged successful. None of those denominators measures the staff hours this desk saved or how many customers received correct instructions.
 
 [Continue to chapter 5](05%20The%20economics%20of%20agent%20work.md) →
+
+**Capability.** Teams can compare time to acceptance, corrections and lasting results per staff hour across teams and show how case selection or missing outcomes affect the conclusion.
 
 ## Audit
 

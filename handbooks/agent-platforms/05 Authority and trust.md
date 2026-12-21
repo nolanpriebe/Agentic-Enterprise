@@ -60,6 +60,8 @@ An owner can test this in the disposable project by trying another write through
 
 [Continue to chapter 6](06%20State,%20continuity%20and%20recovery.md) →
 
+**Capability.** Owners can trace each write to its requester, worker and acting account, enforce current permissions at the target and withdraw access from workers and delegates.
+
 ## Audit
 
 **Scope.** Cover each distinct path from a requester or trigger to an operation and destination under the policies in force during the review window. Include local, hosted, delegated, scheduled and resumed work. Split paths where a supplier or region changes authority or evidence access.

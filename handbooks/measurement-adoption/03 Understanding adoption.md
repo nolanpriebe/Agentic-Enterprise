@@ -4,7 +4,7 @@
 
 [Contents](00%20Start%20here.md) · [MEA-01](#audit) · [4. Measuring productivity and quality](04%20Measuring%20productivity%20and%20quality.md) →
 
-A shared agent platform can report twice as many runs after a team moves work off laptops. People may still delegate exactly the same tasks. To decide where adoption is growing, measure who had an opportunity, which step they handed over, whether they repeated it and what they chose to do themselves.
+A shared agent platform can report twice as many runs after a team moves work off laptops. People may still delegate exactly the same tasks.
 
 ## Start from the queue
 
@@ -53,6 +53,8 @@ Use the same definitions in each period. Show each team's counts before combinin
 [Uber's skill evaluation](../../research/README.md#engineering-sources) records the skill version and whether a person or the agent invoked it, without sending prompt or file contents in those events. Apply that distinction when a default changes. A rise in automatic calls could explain a jump in activity while people make the same choices. Compare actual loaded versions and work steps across local and hosted tools. Licenses can show entitlement, and tokens at list prices estimate usage charges. Neither counts delegated requests.
 
 [Continue to chapter 4](04%20Measuring%20productivity%20and%20quality.md) →
+
+**Capability.** Teams can link offers and local or shared attempts to eligible requests, verify delivery independently and explain repeat use or non-use where the evidence allows.
 
 ## Audit
 

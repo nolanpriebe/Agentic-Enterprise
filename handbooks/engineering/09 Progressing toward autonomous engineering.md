@@ -296,6 +296,8 @@ Use M34 for nightly maintenance under the same contract, log and merge rules. Be
 5. Apply M34’s cap on open automation changes and pause after its specified number of consecutive nights with rejected changes.
 6. Record one nightly summary with counts of changes opened, closed and paused.
 
+**Capability.** Each unattended task stays within its permissions, handles retries without duplicate effects and stops safely until its owner verifies recovery.
+
 ## Audit
 
 **Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Account for each unattended or proposed task by trigger, actor, target and maximum effect. Include local and hosted jobs, chained workers, scans, queue watchers, retry paths, issue handling, release checks and maintenance. Include human-started jobs that continue without supervision.

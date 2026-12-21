@@ -190,6 +190,8 @@ Keep reliable regression checks running for the affected areas. Require full sta
 
 [Contents](00%20Start%20here.md) · Continue reading [4. Making correctness observable](04%20Making%20correctness%20observable.md) →
 
+**Capability.** Teams can change existing code in small steps, verify each caller’s contract from outside the module and hand off the remaining migration work.
+
 ## Audit
 
 **Scope.** Cover every subsystem in the target revision, including those unchanged during the review period. Include the period’s structural changes, migrations and refactors, plus abandoned attempts, mixed versions and planned work where applicable.

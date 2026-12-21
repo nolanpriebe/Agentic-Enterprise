@@ -25,8 +25,8 @@ class CliTests(unittest.TestCase):
         os.chdir(temp.name)
         script = str(repo / "tools/handbook.py")
 
-        def run(action):
-            return subprocess.check_output([sys.executable, script, action], text=True).strip()
+        def run(*args):
+            return subprocess.check_output([sys.executable, script, *args], text=True).strip()
 
         version_file = "handbooks/engineering/VERSION"
         version = (repo / version_file).read_text(encoding="utf-8").strip()
@@ -44,6 +44,11 @@ class CliTests(unittest.TestCase):
             self.assertEqual(set(fields), {"title", "trace", "flag", "keep", "fix"})
         self.assertIn(f"Engineering {version}: {len(catalog['mechanisms'])} IDs checked", summary)
 
+        combined = repo / "dist" / "agentic-enterprise.zip"
+        self.assertEqual(Path(run("pack", "--book", "all")), combined)
+        with ZipFile(combined) as package:
+            self.assertIn(".agents/skills/audit-enterprise/SKILL.md", package.namelist())
+
         archive = repo / "dist" / f"engineering-{version}.zip"
         self.assertEqual(Path(run("pack")), archive)
         with ZipFile(archive) as package:
@@ -53,6 +58,7 @@ class CliTests(unittest.TestCase):
         audit = [sys.executable, str(unpacked / "tools/audit.py")]
         plan = json.loads(subprocess.check_output([*audit, "plan", "--chapter", "2"], text=True))
         self.assertIn("ENG-M11", plan["checks"])
+        self.assertEqual(plan["checks"]["CH-02"]["capability"], catalog["capabilities"]["CH-02"])
         self.assertEqual(plan["checks"]["CH-02.A"], catalog["procedures"]["CH-02.A"])
         self.assertEqual(plan["checks"]["CH-02"]["inventory"], catalog["chapters"]["02"]["inspect"])
         self.assertNotIn("CH-01.A", plan["checks"])

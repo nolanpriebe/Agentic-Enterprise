@@ -1,8 +1,23 @@
 # Agentic Enterprise
 
-Three handbooks for teams deciding what to delegate to agents, how to run it safely and whether to expand.
+Three handbooks for teams moving from individual coding sessions to shared, measurable engineering work.
 
-Open an existing ticket for a failed data import. Follow its links to the proposed fix, each run, the receiving team’s confirmation and any later correction. Use that ticket ID across all three books.
+## Audit a repository
+
+Give your agent a trusted checkout of this project or the extracted combined ZIP. Replace both paths in this prompt.
+
+```text
+Follow <handbook-root>/.agents/skills/audit-enterprise/SKILL.md.
+Audit <repository> at HEAD using tracked files and local Git history. Keep it read-only.
+```
+
+You get **one transformation roadmap** across all three books. It shows what you can delegate today, which changes to make first and how to tell when more work can move to agents. A focused audit uses the same format within its scope.
+
+For example, a team might already have good tests for data imports. Its next step could be to let an agent prepare fixes on a shared runner. Keep the existing tests. Record each attempt under the original ticket and have the receiver confirm the imported values. Compare time to acceptance and repair effort with similar tickets handled the usual way before adding more workers.
+
+For stronger conclusions, include authorized records of assignment, CI, review, deployment, acceptance and corrections. A checkout can show how a job is configured. It rarely shows what happened after delivery. Authorize [implementation](.agents/skills/apply-engineering/SKILL.md) separately.
+
+## Choose a narrower question
 
 | Decision | Handbook | Read-only audit |
 | --- | --- | --- |
@@ -34,29 +49,13 @@ A test can confirm the right timeout even when the code bypasses settings. The h
 
 Use a lookup for known import errors. For ambiguous cases, let a supervised agent propose a fix. Leave release decisions with the service’s authorized approver. If work must continue when the laptop closes, try an existing runner with draft-only access. Confirm the operator can stop it. Retire the agent step when the lookup handles those cases just as well.
 
-## Ask for a full audit
-
-Choose a trusted skill above. Specify the target revision or dated export. Include authorized release and outcome records for claims about delivery.
-
-```text
-Follow [path to SKILL.md] for a full read-only audit of [target].
-Use only [authorized sources]. We need to decide [decision].
-Cover every chapter, procedure and catalogue entry in the plan.
-Reconcile independent sources. Show what you inspected, what you sampled
-and what remains unknown. Explain exclusions and cite the evidence.
-Prioritize confirmed problems. For each, propose the smallest change,
-how to prove it works and what to preserve. Include the coverage details.
-```
-
-Run each relevant skill separately and connect findings by request ID. Authorize [implementation](.agents/skills/apply-engineering/SKILL.md) separately.
-
 ## Work offline
 
-Use Python 3.10 or later. Commands default to Engineering. Append `--book agent-platforms` or `--book measurement-adoption` to each command for another book.
+Use Python 3.10 or later. Run `python tools/handbook.py pack --book all` in the source checkout to build `dist/agentic-enterprise.zip`. Extract the trusted copy separately from the target.
 
-From this repository’s root, `python tools/handbook.py pack` builds a ZIP in `dist/`. Use `python tools/handbook.py catalog` here for a JSON export. Unpack the ZIP separately from the target and run these commands from the unpacked root.
+For a single book, use `python tools/handbook.py pack` or `python tools/handbook.py catalog` for JSON. These tools and the evidence commands below default to Engineering. Append `--book agent-platforms` or `--book measurement-adoption` for another book.
 
-- `python tools/audit.py plan` lists checks without inspecting the target.
+- `python tools/audit.py plan` lists chapter capabilities and checks without inspecting the target.
 - `python tools/audit.py check --revision REV` reads the skill’s assessment JSON from standard input. Replace `REV` with the target identifier. The checker reconciles reported coverage. Verify the inventory and evidence separately.
 
 For a focused audit, add the same chapter to both audit commands, for example `--chapter 2`. See the [research index](research/README.md) for sources.

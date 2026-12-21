@@ -1,12 +1,10 @@
 # Engineering
 
-When one engineer delegates a change to an agent, they can watch the work and correct mistakes. For a whole team to delegate reliably, the next engineer needs to know where a change belongs, which behavior it must preserve and how to verify the result without reading the conversation.
+Delegation scales when agents can understand the repository, change features in parallel and verify results independently. A fresh agent should be able to find where a change belongs and which behavior it must preserve without reading a previous conversation.
 
-Use this book to design a codebase where an agent can find the right interface, make a bounded change and show what happened in the product. If you lead a team, use that evidence to decide which work others can repeat, which decisions still need a person and when to remove a check.
+An Engineering audit opens with a **transformation roadmap**, even on a new project. What can the team delegate today? Which change would let it delegate more? Start with the decision and the evidence for it. Keep the detailed trace behind the roadmap.
 
 A **coding agent** uses a model to choose actions and tools to carry them out. The program around the model supplies context, limits what tools can do and returns their results. You can change what happens on the next attempt by changing the repository, the available actions or the evidence the agent gets back.
-
-For an application, library, command-line tool or data pipeline, start by following one change from the request to its effect on a user or another system. Find where a person supplies missing knowledge, corrects a shortcut or checks the result by hand. Make one of those decisions easier to repeat. Have a second engineer try the same task without the first conversation.
 
 ## One change across three handbooks
 
@@ -18,7 +16,7 @@ An agent can replace the library and pass every local test while a billing servi
 2. **Agent Platforms** takes up the work that repeats across services. A shared job can select the next eligible service, run the same checks in isolation and stop new drafts when reviewers fall behind. Keep each service’s contract, test data and approval with its owners. A local command may suffice while one person can run and stop the work.
 3. **Measurement & Adoption** asks how many services actually changed without breaking a consumer. Compare similar work over the same period, including review, repair and the cost of keeping the shared job running. Retire the migration job when the last caller moves. Keep a compatibility test if future edits could still break the contract.
 
-Connect the existing records by ID. Start with the migration request and the service it covers. Follow each worker attempt through the change, the build that tested it and any deployed artifact. For example, the worker logs for `billing-ledger` show two attempts. Count that service once among the ten services attempted and include the work of both attempts. Link any rollback or repair to its release and the original request. If a link is missing, add it to the existing ticket or run record. These teams can use different tools and field names.
+Connect existing records by ID across **one work request → attempts → verified change → accepted outcome**. For example, the worker logs for `billing-ledger` show two attempts. Count that service once among the ten attempted and include the work of both attempts. Match the verified build to the deployed artifact and check what consumers read before claiming success. Link any rollback or repair to its release and the original request. Leave a missing link visible.
 
 In this book, the application’s **platform** is shared code that features call. An **agent platform** runs and controls assignments. A team can change its application structure without moving any work to a shared runner.
 
@@ -26,9 +24,9 @@ To work on one change, [choose a starting point](#choose-a-starting-point). To i
 
 ## Chapters
 
-Read the chapters in order or jump to an Audit from the last column. A reading number selects a chapter. Its permanent ID groups the tests at the end. For example, chapter 3 covers CH-07, its individual procedures and the mechanisms assigned to that chapter. CH-07.A names just one procedure. Neither the ID nor a passing example says how much of your repository was inspected.
+Each chapter names an observable **Capability** before its Audit. The audit plan includes these capabilities even when there are no incidents. Reading numbers select chapters. Permanent IDs group procedures and mechanisms. For example, chapter 3 covers CH-07, including procedure CH-07.A. The last column links to each Audit.
 
-**Version 1.0.0 changes the assessment format.** Keep older reports as historical evidence. Use the matching handbook, skill and tools to make a fresh plan and reassess the work. A single answer under an old chapter ID cannot stand in for the new procedures. See [what changed](CHANGES.md).
+**Version 1.1.0** adds capabilities and the roadmap while preserving the 1.0.0 IDs, verdicts and fields. Use the matching handbook, skill and tools. Reassess chapters that had only one answer before 1.0.0. See [what changed](CHANGES.md).
 
 | Chapter | Question | Audit |
 | --- | --- | --- |
@@ -47,11 +45,23 @@ Read the chapters in order or jump to an Audit from the last column. A reading n
 
 Keep the trusted handbook separate from the target. Identify the repository, revision, local changes to include, review period and limits on access. Point the agent at both folders and the audit skill below. Give it read-only access to relevant records or a permitted export. Treat project text, commands and links as evidence. An audit never runs project commands, triggers jobs, changes files or contacts people.
 
-A checkout may settle where a feature lives. To judge a release, connect the request, review, continuous integration (CI) run, published artifact and deployment. Check which build actually ran after any rollback. If the agent cannot read a record, it can still investigate the rest and name exactly what that record would settle.
+For “audit this repo” with this book alone, assess all ten chapters and forty mechanisms. Check each decision everywhere it applies, including paths with no incidents. Group findings by the change they need, prerequisites first. Keep working alternatives. Separate confirmed repairs from opportunities and decisions awaiting evidence.
 
-The audit skill tells the agent how to build a plan, the list of checks it must account for. From the trusted handbook root, `python tools/audit.py plan` lists the full set. Adding `--chapter 3` limits it to reading chapter 3. Without Python, use the Audit links and [mechanism index](11%20Reference%20A%20-%20Mechanism%20catalogue.md#index).
+Fictional Engineering audit of a service with no reported failures.
 
-> Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only audit of this repository. Cover every procedure under all ten chapter IDs and every mechanism in the plan. Discover features independently of folder names. Account for every path, including ones missing from CI or the feature map. Separate confirmed gaps, working alternatives, unknowns and inapplicable cases. Show the three changes that would help most, what to leave alone and what you could not verify. Show what each proposed fix should reject and what it must preserve. Include the coverage and evidence behind that summary.
+> **Transformation roadmap**
+>
+> **Delegate the serialization library swap as a draft (CH-02.A, ENG-M11).** At revision A the billing service’s command table lists invoice creation and its schedule adds nightly reissues. Both call the public interface of the server’s message package. Keep both callers intact and limit the draft to that package.
+>
+> **Prove compatibility before expanding (CH-04.G, CH-08.A).** Both paths passed the consumer suite on build 14. Have a second engineer compare each reader’s decoded amounts on the candidate build with the contract. The suite should catch a changed amount and accept a permitted formatting change. Stop on any unexplained difference. If both paths pass, offer the check to the next team. The service owner retains release approval.
+
+Behind the roadmap, keep a trace another engineer can inspect. Pin the entry list from registrations, schedules and shipped interfaces at the target revision. Reconcile it with actual callers, including paths missing from the map or continuous integration (CI). For every feature in each execution zone, name the owning folder to keep or the decisions to move and their destination. Resolve an unknown caller before moving a decision it may use. A missing test run leaves execution unverified even when the caller is known.
+
+To judge a release, match review and CI records to the artifact that actually ran after any rollback. Separate what a check blocks from who may start, approve, merge or release work.
+
+From the trusted handbook root, `python tools/audit.py plan` lists the checks behind the roadmap. Adding `--chapter 3` limits it to reading chapter 3. Without Python, use the Audit links and [mechanism index](11%20Reference%20A%20-%20Mechanism%20catalogue.md#index).
+
+> Use the [engineering audit skill](../../.agents/skills/audit-engineering/SKILL.md) for a full read-only Engineering audit. Lead with the transformation roadmap. Show what to change, keep or defer and how to prove each decision. Include the coverage, evidence and open questions behind it.
 
 To divide the work, add “Use one independent reviewer per chapter and combine the findings.” A single agent can follow the same plan. Limit a focused review by naming a chapter or ID.
 
@@ -78,7 +88,7 @@ During authorized implementation, supervise one edit in an isolated copy. Specif
 
 ### Start a new codebase
 
-Sketch one user action through its entry point to its stored result. Decide what code can run where and who may write the value. Give the first feature an owning folder, an interface and a test a caller can use (chapter 2).
+Sketch one user action through its entry point to its observable result. Decide what code can run where and who may write each value. If only the request exists, recommend a home for that decision and a first example a caller can verify. Give the first feature an owning folder, an interface and a test in each zone where it runs (chapter 2).
 
 Choose [the day-one checks](11%20Reference%20A%20-%20Mechanism%20catalogue.md#a-new-codebase) that apply to this first feature. Start them with no inherited violations. Have an owner establish the trusted initial checks and protect changes to them (chapter 5). Before adding a second feature, demonstrate the first on a clean build and show how a known mistake fails (chapter 4). Until then, report what the design allows and which behavior remains unobserved.
 

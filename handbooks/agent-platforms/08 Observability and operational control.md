@@ -8,50 +8,38 @@ A run can finish successfully while the customer gets the wrong document or a li
 
 ## Connect the records you already have
 
-Start with a list of the work the business owner intended to delegate. Include the responsible team and every target, even those never started. Follow each task into the runner, then check independent records from the system that received the work. A delivery service's acceptance can prove submission. A receipt can confirm delivery. A later bounce can reveal failure even when the sending job succeeded.
+Start with the owner's list of requests and targets, including work that never started. Link one request to its attempts, the verified change and the accepted outcome. A ticket with links can serve one team. When handoffs span teams, build a shared view from the same records. Keep the source system and project with each ID so two jobs numbered 17 stay distinct.
 
-Use links in a ticket or a saved query over existing log and reporting systems. Follow the source request to the worker's job ID. Link that job's output revision to the check and the release that used it. Record any correction against the same request. Engineering can inspect the checked revision, operators can find every attempt and a program lead can count the request once. Each team can keep its existing records. When IDs repeat, include the owning system and project.
+| Source | What it records and how to join it |
+| --- | --- |
+| Issue tracker or intake queue | Assign a stable request ID. Link each task ID to that request, input revision, target, owning team and agreed result. One issue can serve as both request and task. |
+| Local launcher or hosted job | Save a new attempt ID under the task before each start. Link a retry to its previous attempt and delegated work to its parent. Record deferrals and stops with reasons in shared issue or job history. |
+| Runner | Link its job ID to the attempt. Report start and exit as they happen, with the local or hosted route, recipe version actually loaded, usage against limits and last step. |
+| Publisher | Before sending a write, save its action ID, target and candidate against the attempt. Keep the action ID across retries of the same effect. Record each send and reply separately. |
+| Destination and verifier | Match the destination's receipt to the service request ID or recorded action ID, acting account, target and revision. After a lost reply, the verifier looks up the pending action at the destination before anyone considers a retry. |
+| Build and review systems | Attach the check result to the exact candidate. Follow the destination's draft and revision history through any merge to the artifact that shipped. Retain the review decision even when the assignment ends at review. |
+| Receiving team | Record acceptance, rejection or a pending decision against the delivered revision and request. For a release, include the observation period, later failures and repairs. A draft receipt alone settles only a promise to deliver that draft. |
 
-As more teams join, give their jobs a common way to report a few events.
+For a local patch, the engineer can link the request and attempt in the draft and save the code host's draft ID and revision in the issue. A launcher can carry those references in job tags or draft metadata. Preserve the original link in history if the description can change. A harness report alone cannot confirm delivery.
 
-- The controller records admissions, deferrals, stops and reasons.
-- The harness reports the versions loaded, usage against limits and last step reached.
-- The connector records the action reference, requests and replies.
-- The verifier attaches destination evidence and subsequent observations.
+When manual updates fall behind, use job hooks or read-only exports to update a saved query over issue, runner and destination histories. Start from all tasks, including those with no attempt, then work back from destination activity to find unlisted callers. Keep unmatched records visible. Deduplicate notifications by source and event ID. Use source sequence or request history to resolve order.
 
-Collect those records through existing job hooks, service notifications or periodic read-only exports. Restrict who may supply each kind of evidence. Use the source and native event ID to recognize repeated notifications. Keep event time and collection time separately. Use source sequence numbers or request history to settle disputed order. Track when each feed last read successfully and which period it covered. Have the operator compare that time with the next admission decision. Hold expansion when the evidence it requires is out of date. A failed read, an empty queue and a schedule suspended for lack of budget can look identical.
-
-For example, a connector can emit this record after the repository confirms a draft. The action ID survives retries. The source and event ID identify this particular observation. The collector adds its own receipt time. Keep the pending action recorded before dispatch even if this event never arrives.
-
-```json
-{
-  "source": "repo-connector",
-  "event_id": "evt-811",
-  "occurred_at": "2026-05-13T15:32:08Z",
-  "campaign": "ser-mig",
-  "task_id": "ser-mig-billing-ledger",
-  "attempt": 2,
-  "run_id": "job-57",
-  "action": "ser-mig-billing-ledger/open-draft",
-  "event": "draft_confirmed",
-  "destination": "billing-ledger",
-  "draft": 418,
-  "candidate": "c2"
-}
-```
+Refresh receipts in time for the next decision. A manual check before each batch can suffice. If starts are continuous, set the refresh interval from how long the owner can tolerate an unseen write. Show each source's last successful read and the period it covered. Compare expected triggers with event and collection times. A quiet queue means little if a laptop stopped reporting before a scheduled start. When evidence is stale, the operator checks native history and holds decisions that depend on the missing interval.
 
 Leave sensitive details in their original systems and collect only permitted references. Limit access by team and retain enough history for the agreed investigation and observation windows. Exclude credentials, prompt text, customer documents and unrelated messages. [OpenAI's harness account](https://openai.com/index/harness-engineering/) describes temporary logs and metrics for individual worktrees. A temporary trace helps diagnose a run. Save the few durable references needed after that workspace disappears.
 
 ## Give the operator a standing view
 
-For the migration, use one row per campaign and service to show the current decision. Keep the underlying attempts, actions and releases so a single row cannot hide a second write or an earlier failure.
+Show the owning team, target, local or hosted route, last confirmed step, evidence age and next action for each assignment. Link the records and stop control. For the migration, group by campaign and service and keep every attempt, action and release available beneath that row.
 
-| What the operator sees | Where the answer comes from | What needs attention |
+A dashboard can show a laptop job it cannot stop. If only a reviewer can publish, withholding approval can hold publication. If a worker can write directly, an authorized operator can block the operation at the destination or withdraw its grant. Check existing sessions, delegates and pending sends. Track process shutdown separately. Show “visible, stop unconfirmed” wherever the required stop lacks proof.
+
+| What the operator sees | Where the answer comes from | Operator response |
 | --- | --- | --- |
-| Waiting, deferred or active | Target list, controller decisions, queue and runner jobs | Missing job, silent runner or start during a hold |
-| Write pending or draft open | Connector request and repository history | Lost reply, unmatched draft or review past the owner's deadline |
-| Merged or deployed | Merge history, artifact and deployment events | Edited candidate, missing deployment or different running artifact |
-| Under observation, verified or reversed | Release time, version history and consumer results | Incomplete window, rollback, replacement deployment or missing feed |
+| Waiting, deferred or active | Target list, issue history, local starts and hosted jobs | Check a silent run with its owner. Stop an unauthorized start and check for pending writes. |
+| Write pending or draft open | Publisher records and destination history | Reconcile a lost reply before resending. Trace an unmatched draft back to its publisher. Route overdue review to the owning team. |
+| Merged or deployed | Merge history, artifact and deployment events | Hold expansion if the running artifact differs from the verified change. Ask the release owner to establish what shipped. |
+| Under observation, verified or reversed | Release time, version history and consumer results | Keep an incomplete window open. Reopen a reversed result and apply the agreed pause rule. |
 
 Here are illustrative rows for campaign `ser-mig`. Each task ID is unique across campaigns. The short candidate, model and job IDs stand for full source references.
 
@@ -118,6 +106,8 @@ Eight first releases held through their seven-day windows with confirmed consume
 Before any limited restart, finish assessing the first wave's observation windows. Run both missed inputs against the actual repaired candidates with the intended model, skill, tools and checks. Require correct rounding, readable messages and unchanged behavior on ordinary inputs. Follow [Run the pause from the evidence](#run-the-pause-from-the-evidence) before reopening.
 
 [Continue to chapter 9](09%20Operating%20and%20evolving%20the%20platform.md) →
+
+**Capability.** Operators can trace local and hosted attempts from request to outcome and back, spot stale evidence, pause affected writes and resume after verified recovery.
 
 ## Audit
 

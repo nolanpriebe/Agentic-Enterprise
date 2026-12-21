@@ -4,7 +4,7 @@
 
 [Contents](00%20Start%20here.md) · [MEA-03](#audit) · [6. Scaling across the organization](06%20Scaling%20across%20the%20organization.md) →
 
-An extra agent can finish its part faster and leave people with more work than they can clear. Before buying more runs, name the result worth paying for. Compare what the same people can deliver with and without that extra spending.
+An extra agent can finish its part faster and leave people with more work than they can clear.
 
 If speed matters, time both approaches to the **same checked result**, including setup, coordination and review. If a deadline matters, count **checked results by that deadline** with the same staff budget. Report misses in either case. If the current approach already meets the objective, skip the trial unless another outcome would change the decision.
 
@@ -78,6 +78,8 @@ If the other 16 patches hold through follow-up, the monthly cost is 21.5 hours a
 Suppose existing tests could screen out ten of the 12 noisy requests without losing any useful ones. Even at zero extra cost, that would recover only 2.5 hours, leaving 19 against a budget of 16. Hold the proposed schedule. Check the two regressions. For a smaller trial, leave routine version changes with a script and compare agent assistance with manual edits on the same kinds of exceptions. Count patches that hold, total charges and specialist time on both routes.
 
 [Continue to chapter 6](06%20Scaling%20across%20the%20organization.md) →
+
+**Capability.** Teams can weigh extra runs against simpler options using costs through review and repair, lasting results and the work reviewers can clear before release.
 
 ## Audit
 

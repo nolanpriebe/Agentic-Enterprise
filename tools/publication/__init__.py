@@ -183,9 +183,27 @@ def audit_sections(path, text):
         raise ValueError(f"{parent}: expected at least two procedures")
 
 
-def audits(slug="engineering"):
-    """Read coverage parents and their procedures together in reading order."""
+def audit_content(slug="engineering"):
+    """Read outcomes and evidence requirements from the same chapter snapshot."""
     return _parse_audits(slug, sorted(book_path(slug).glob("[0-9][0-9]*.md")), read)
+
+
+def audits(slug="engineering"):
+    """Preserve the evidence-only interface used by research intake."""
+    chapters, procedures, _ = audit_content(slug)
+    return chapters, procedures
+
+
+def _capability(path, text):
+    lines = text.splitlines()
+    marker = "**Capability.** "
+    indices = [i for i, line in enumerate(lines) if line.startswith(marker)]
+    if len(indices) == 1:
+        i = indices[0]
+        value = lines[i][len(marker):].strip()
+        if value and i and not lines[i - 1].strip() and lines[i + 1:i + 3] == ["", "## Audit"]:
+            return value
+    raise ValueError(f"{path.name}: give one **Capability.** paragraph immediately before ## Audit")
 
 
 def _parse_audits(slug, chapters, load):
@@ -199,19 +217,22 @@ def _parse_audits(slug, chapters, load):
         raise ValueError(f"{slug}: expected one numbered file each from 00 to {last:02}")
     if id_prefix and chapters[0].name != "00 Start here.md":
         raise ValueError(f"{slug}: expected 00 Start here.md")
-    result, tests = {}, {}
+    result, tests, capabilities = {}, {}, {}
     for path in chapters[1:chapter_count + 1]:
-        for owner, title, fields in audit_sections(path, load(path)):
+        text = load(path)
+        for owner, title, fields in audit_sections(path, text):
             if owner in result or owner in tests:
                 raise ValueError(f"{path.name}: duplicate audit ID {owner}")
             if title:
                 tests[owner] = {"title": title, **{k: v for k, (_, v) in fields.items()}}
             else:
+                key = f"CH-{owner}" if slug == "engineering" else owner
+                capabilities[key] = _capability(path, text)
                 result[owner] = {AUDIT_FIELDS[k]: v for k, (_, v) in fields.items()}
     prefix = f"{id_prefix}-" if id_prefix else ""
     if set(result) != {f"{prefix}{n:02}" for n in range(1, chapter_count + 1)}:
         raise ValueError(f"{slug}: restore the uninterrupted set of permanent audit IDs")
-    return result, tests
+    return result, tests, capabilities
 
 
 def book_audits(slug="engineering"):
@@ -224,9 +245,9 @@ def procedures(slug="engineering"):
     return audits(slug)[1]
 
 
-def _snapshot(slug):
+def _snapshot(slug, paths):
     files = {}
-    for path in bundle(slug):
+    for path in paths:
         if not path.is_file():
             raise ValueError(f"{slug}: missing {path}")
         files[path] = path.read_bytes()
@@ -236,7 +257,7 @@ def _snapshot(slug):
 def _checked_catalog(slug, files=None):
     book = book_path(slug)
     if files is None:
-        files = _snapshot(slug)
+        files = _snapshot(slug, bundle(slug))
 
     def load(path):
         if path not in files:
@@ -245,7 +266,8 @@ def _checked_catalog(slug, files=None):
 
     numbered = sorted(p for p in files if p.parent == book and p.match("[0-9][0-9]*.md"))
     data = {"version": version(book, load=load)}
-    chapters, tests = _parse_audits(slug, numbered, load)
+    chapters, tests, capabilities = _parse_audits(slug, numbered, load)
+    data["capabilities"] = capabilities
     if slug == "engineering":
         data["mechanisms"] = catalog(load(numbered[11]))
     else:
@@ -333,10 +355,25 @@ def check(slug=None):
 
 def pack(path=None, slug="engineering"):
     # Validate and publish the same bytes even if an editor saves during the build.
-    files = _snapshot(slug)
-    data = _checked_catalog(slug, files)
+    books = BOOKS if slug == "all" else (slug,)
+    bundles = {book: bundle(book) for book in books}
+    paths = set().union(*bundles.values())
+    if slug == "all":
+        shared = [ROOT / name for name in (
+            "README.md", ".agents/skills/audit-enterprise/SKILL.md", "tools/handbook.py",
+            ".github/eng-m11.svg", ".github/enforcement-dark.svg")]
+        paths.update(shared)
+    files = _snapshot(slug, sorted(paths))
+    # A link to another book must not mask a broken standalone edition.
+    versions = {book: _checked_catalog(book, {p: files[p] for p in contents})["version"]
+                for book, contents in bundles.items()}
+    if slug == "all":
+        _check_links(shared, files, lambda p: files[p].decode("utf-8"))
+        name = "agentic-enterprise.zip"
+    else:
+        name = f"{slug}-{versions[slug]}.zip"
     if path is None:
-        path = ROOT / "dist" / f"{slug}-{data['version']}.zip"
+        path = ROOT / "dist" / name
     members = {p.relative_to(ROOT).as_posix(): content for p, content in files.items()}
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as tmp:
@@ -358,8 +395,9 @@ def main():
     verify.add_argument("--book", choices=BOOKS, help="Limit checks to one portable handbook")
     export = actions.add_parser("catalog", help="Print JSON for an audit agent")
     release = actions.add_parser("pack", help="Build a portable ZIP in dist/")
-    for command in (export, release):
-        command.add_argument("--book", choices=BOOKS, default="engineering")
+    export.add_argument("--book", choices=BOOKS, default="engineering")
+    release.add_argument("--book", choices=(*BOOKS, "all"), default="engineering",
+                         help="Use all for the combined roadmap skill and all three handbooks.")
     actions.add_parser("source", help="Look for a known URL offline").add_argument("url")
     args = parser.parse_args()
     if args.action == "source":

@@ -314,6 +314,8 @@ For each attempt, name the mechanism you expect to affect and change one thing. 
 
 A stop for safety, authority or exhausted budget takes precedence over the minimum. If progress stalls, try a different category of change, combine near misses or reread the source. Stop when you meet both the original target and the minimum attempt count or when the remaining ideas cost more than they're worth.
 
+**Capability.** Teams can split work into bounded assignments, verify each result independently and reconcile parallel changes and retries without repeating a write.
+
 ## Audit
 
 **Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Cover each delegated task class and team in the review window, from read-only investigation through changes and performance experiments. Include abandoned work, retries, handoffs, competing solutions and downstream consumers.

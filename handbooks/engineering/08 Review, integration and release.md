@@ -250,6 +250,8 @@ Check the initial findings, rejected findings and final verdict. Score the demon
 
 See M40 in Reference A and *Reviewer evaluation method* in Reference C.
 
+**Capability.** Reviewers can trace the independently verified revision through merge approval to the artifact that ran, including after a rollback.
+
 ## Audit
 
 **Scope.** Keep the audit read-only. Each Fix is a proposal for separately authorized work. Cover reviewable changes and their delivery paths in the agreed window. Include direct pushes, waiting or abandoned changes, emergency routes, stacked work, guard edits, releases and rollbacks. Use a change and its linked deliveries as one unit, retaining unmatched releases.

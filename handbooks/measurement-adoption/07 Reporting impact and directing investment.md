@@ -6,7 +6,7 @@
 
 A board hears that work is twice as fast and has to decide whether to fund another team. The number describes time to a first draft. It says nothing about how long customers waited, which mistakes reached them or what the next team could deliver with the same investment.
 
-Lead with the decision. Name the people and work it covers, the result that changed and the cost of getting it. Put the strongest contrary evidence next to the gain. Then say what the owner will do next and which observation would reverse the decision.
+Lead with the decision. Put the strongest contrary evidence next to the gain.
 
 ## Give mistakes time to surface
 
@@ -93,6 +93,8 @@ When several proposals compete for staff time, show what the next hours would bu
 Count shared expenses once. Report extra output only when people use the time to finish more work, and cash savings only if spending falls after fees.
 
 [Return to contents](00%20Start%20here.md) →
+
+**Capability.** Leaders can decide what to fund or stop by comparing verified delivery times, lasting outcomes and total costs with the baseline and testing what could reverse the decision.
 
 ## Audit
 

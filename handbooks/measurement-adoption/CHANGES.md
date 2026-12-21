@@ -1,5 +1,9 @@
 # Measurement & Adoption changes
 
+## 1.1.0
+
+Audits now lead with a transformation roadmap. Chapter capabilities, day-one records and a worked example guide the next delegation decision. Procedures and verdicts are unchanged.
+
 ## 1.0.0
 
 This major version marks a **breaking change to the assessment format**. It signals neither empirical maturity nor a publication tag. The seven permanent MEA IDs remain in the same reading order. Each now covers an inventory and separate procedures with evidence for the work examined. Earlier chapter verdicts cannot establish coverage of these procedures. Keep old reports with their original version and reassess with the matching book, skill and tools.

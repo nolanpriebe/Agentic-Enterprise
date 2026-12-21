@@ -9,7 +9,7 @@ from .. import publication
 
 def plan(chapters=(), book="engineering"):
     # Read each chapter once so its parent and procedures come from the same text.
-    parents, procedures = publication.audits(book)
+    parents, procedures, capabilities = publication.audit_content(book)
     if book == "engineering":
         parents = {"CH-" + n: fields for n, fields in parents.items()}
     by_chapter = {f"{n:02}": key for n, key in enumerate(parents, 1)}
@@ -21,7 +21,8 @@ def plan(chapters=(), book="engineering"):
     for number in sorted(requested):
         chapter = by_chapter[number]
         # Only the catalog retains the legacy decision/inspect/gap/accept labels.
-        work[chapter] = {name: parents[chapter][alias] for name, alias in publication.AUDIT_FIELDS.items()}
+        work[chapter] = {"capability": capabilities[chapter]}
+        work[chapter].update((name, parents[chapter][alias]) for name, alias in publication.AUDIT_FIELDS.items())
         work.update((key, fields) for key, fields in procedures.items() if key.startswith(chapter + "."))
         for key, item in mechanisms.items():
             if item["chapter"] == number:
@@ -276,8 +277,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     layout = commands.add_parser("plan", description=(
-        "Print JSON with the handbook version and checks by ID. Keep the target read-only. "
-        "Trace existing evidence and report each fix as a proposal for an authorized owner."))
+        "List the capabilities and checks for a read-only audit. Compare each capability "
+        "with current practice and propose an ordered transformation roadmap."))
     check = commands.add_parser("check", description=(
         "Read JSON with version, revision and checks by plan ID. An optional book must match --book. "
         "Give status and evidence once per judgment. Include next for gap and unverified. "

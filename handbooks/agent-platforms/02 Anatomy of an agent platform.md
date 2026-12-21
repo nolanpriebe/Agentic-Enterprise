@@ -8,10 +8,11 @@ Before building a service, find where your existing systems decide what can run,
 
 ## Build the first working path
 
-1. **Connect an existing entry point.** Let a service owner mark an issue ready. A trusted CI job fetches the current issue and checks the project, requester and approved target against its registration. Treat the issue body as input. Only trusted configuration can choose the grant.
-2. **Return an artifact first.** On one isolated runner, have the harness produce a patch, test output and job link. A human can check the artifact and publish it. Use the issue and CI history as task and attempt records if they retain those links.
-3. **Add the smallest useful write.** If people spend time transferring patches, let a protected job verify the exact candidate and submit a draft through the code host’s restricted interface. Keep release credentials out of the worker. Have someone else locate that draft from the job and locate the job from the draft.
-4. **Hand off supervision.** In a disposable project, deliver the same event twice, withdraw a queued assignment and stop a worker during submission. Expect one eligible attempt for the duplicate event, no launch for withdrawn work and a known or explicitly unresolved result after a lost reply. Hold any uncertain write for reconciliation. Keep publication manual for new assignments if the system cannot distinguish these cases.
+1. **Start with a supervised patch.** The engineer checks the assigned issue, records each local attempt there and links the issue when submitting the change. The code host retains the checked revision and the reviewer's decision. If the reviewer controls publication, another engineer can recover the result and supervision meets demand, keep this arrangement.
+2. **Share the handoff.** When the work recurs, put the inputs, checks and exception rules in a reviewed recipe. Have the local launcher record starts and results against the issue. Use a saved view of issues, attempts and destination records to find work still waiting for an owner. Keep manual entries when they stay current.
+3. **Move just the step that needs a host.** If work must survive a laptop closing or reach a protected service, let an engineer start an isolated CI job. The job checks the request, requester and target against trusted configuration. Only that configuration can select the grant. Record the attempt in the same view and return the patch and test results for human review.
+4. **Delegate a bounded write when repeated handoffs cost time.** A protected job can verify the exact candidate and submit a draft under a restricted grant. Keep release credentials outside the worker. Confirm that a reviewer can find the draft from the request and the producing attempt from the draft.
+5. **Prove control before scheduling.** In a disposable project, deliver the same event twice, withdraw a queued assignment and stop a worker during submission. Expect one eligible attempt for duplicate delivery and no launch after withdrawal. Reconcile a lost reply at the destination. Hold uncertain writes and keep new work supervised until the operator can stop it and account for its effects.
 
 [OpenAI’s Symphony project](https://openai.com/index/open-source-codex-orchestration-symphony/) illustrates how a project board can drive dispatch. Define the end of each stage separately. In an [AWS demonstration at 54:18](https://www.youtube.com/watch?v=4Qek_jhSWsI&t=3258s), items under Deploy still awaited approval. Verify a release against deployment history.
 
@@ -145,6 +146,8 @@ Before a limited restart, reproduce each missed failure on the faulty revision. 
 The pause limits exposure. Two rollbacks alone cannot establish whether automation changed the failure rate. [Run the pause from the evidence](08%20Observability%20and%20operational%20control.md#run-the-pause-from-the-evidence) in chapter 8 explains how to stop the work and verify a limited restart.
 
 [Continue to chapter 3](03%20Designing%20agent%20workloads.md) →
+
+**Capability.** Operators can match each request to authorized attempts, verify the resulting change at its destination and stop queued and active work across every route.
 
 ## Audit
 

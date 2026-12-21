@@ -4,7 +4,7 @@
 
 [Contents](00%20Start%20here.md) · [MEA-06](#audit) · [3. Understanding adoption](03%20Understanding%20adoption.md) →
 
-A baseline tells you what the current process delivers for the work you might delegate. Ticket age makes a poor estimate of labor. A change can wait a week for release while its author works on something else. Two reviewers can spend an hour each on that same change in a single afternoon.
+Ticket age makes a poor estimate of labor. A change can wait a week for release while its author works on something else. Two reviewers can spend an hour each on that same change in a single afternoon.
 
 ## Build a comparison before the trial
 
@@ -49,6 +49,8 @@ At the invoice desk, suppose staff spend 15 minutes drafting, ten checking and t
 If the decision depends only on meeting a deadline, reliable send times may settle it. Stop collecting detailed time notes when they no longer affect a staffing or cost decision.
 
 [Continue to chapter 3](03%20Understanding%20adoption.md) →
+
+**Capability.** For similar arrivals, teams can establish what the usual route delivers through follow-up, separating elapsed time from staff effort and measured hours from estimates.
 
 ## Audit
 
