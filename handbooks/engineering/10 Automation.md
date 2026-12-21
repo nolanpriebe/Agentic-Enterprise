@@ -1,5 +1,7 @@
 # 10. Automation
 
+<a id="ch-10"></a>
+
 “Zero old callers, all fixtures pass, old API deleted” gives an agent a way to tell when a migration is done. “Work on this for four hours” leaves it guessing. Before you leave a loop unattended, watch the agent make a change, run the checks and explain its decision.
 
 ## Can this loop run unattended?

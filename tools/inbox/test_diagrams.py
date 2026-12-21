@@ -36,11 +36,11 @@ class DiagramTests(unittest.TestCase):
             image = chapter.parent / "figures" / fig.name
             image.parent.mkdir(parents=True)
             image.write_bytes(fig.svg)
-            chapter.write_text("Check the order first.\n\n" + fig.markdown, encoding="utf-8")
+            chapter.write_text('<a id="ch-01"></a>\n\nCheck the order first.\n\n' + fig.markdown, encoding="utf-8")
             publication._check_links([chapter], {chapter, image})
             with patch.object(publication, "BOOK", chapter.parent), \
                     patch.object(routing, "chapters", return_value=[chapter]):
-                self.assertEqual(list(adoption.locations()), ["01:1"])
+                self.assertEqual(list(adoption.locations()), ["01:3"])
 
     def test_sequence_keeps_order_and_wraps_without_losing_text(self):
         rows = [["Laptop", "Orders a label", "Carrier"], ["Laptop", "Passes order 81", "Worker"],

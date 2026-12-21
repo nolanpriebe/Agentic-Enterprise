@@ -40,6 +40,15 @@ class RoutingTests(BookFixture):
         self.assertIn("PLT-05:inspect", adoption.locations())
         self.assertEqual(len(publication.book_audits(MEASUREMENT)), 4)
 
+    def test_moving_a_check_preserves_its_intake_key(self):
+        book = publication.book_path(PLATFORM)
+        first, second = book / "01 Case.md", book / "02 Case.md"
+        one, two = publication.read(first), publication.read(second)
+        first.write_text(two)
+        second.write_text(one)
+        self.assertEqual(adoption.locations()["PLT-01:inspect"].path, second)
+        self.assertEqual(adoption.locations()["PLT-02:inspect"].path, first)
+
     def edit_for(self, key, change):
         spot = adoption.locations()[key]
         return dict(self.edit, target=key, current=spot.current, revision=spot.revision,

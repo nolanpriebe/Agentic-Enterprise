@@ -1,5 +1,7 @@
 # 9. Rules and skills
 
+<a id="ch-09"></a>
+
 An agent diagnoses a bug without reading the affected code. The diagnosis sounds convincing. The tool calls show the agent guessed.
 
 When the same failure happens twice, decide whether a check could catch it. If so, add the check to the backlog. Reserve written rules for decisions that require judgment. For repeated guessing, a skill can tell the agent to delegate searches, read the affected code and base its diagnosis on what it finds.

@@ -1,5 +1,7 @@
 # 7. Design and plan
 
+<a id="ch-07"></a>
+
 Even a one-file change can move a decision or create a public interface. Check the structural triggers below first. For a local, reversible edit with an obvious approach, explain why you can skip a sketch.
 
 ## How much design does this change need?

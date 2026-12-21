@@ -1,5 +1,7 @@
 # 4. Runtime verification
 
+<a id="ch-04"></a>
+
 A shopper can add an item from a product page or from search results. If the agent checks only the product page, the cart change is still **inconclusive**. Run every entry point in the feature map and capture what happens.
 
 ## What counts as proof?

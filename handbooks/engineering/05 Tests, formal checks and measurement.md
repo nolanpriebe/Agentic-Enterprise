@@ -1,5 +1,7 @@
 # 5. Tests, formal checks and measurement
 
+<a id="ch-05"></a>
+
 ## Which test should you write first?
 
 If you can afford only one kind of test, choose **end-to-end**. In a new codebase, cover the main user flow before building the second feature. In an existing codebase, cover the flow that breaks most often.

@@ -1,5 +1,7 @@
 # 2. Structure the codebase
 
+<a id="ch-02"></a>
+
 An agent adding a screen should be able to copy the nearest feature’s layout, add files in one folder and pass the build without editing a shared list. Make the folder tree show where code belongs and the build reject misplaced dependencies.
 
 ## Which checks should run first?

@@ -27,6 +27,13 @@ class BaseTests(unittest.TestCase):
                 second.write_text(two.replace("result", "task"))
                 with self.assertRaisesRegex(ValueError, "Never reassign"):
                     check_base.check_owners(book, prior)
+                first.write_text(two.replace("# 2.", "# 1."))
+                second.write_text(one.replace("# 1.", "# 2."))
+                check_base.check_owners(book, prior)
+                second.write_text(one.replace("task", "request"))
+                with self.assertRaisesRegex(ValueError, "restore the decision"):
+                    check_base.check_owners(book, prior)
+                second.write_text(two)
                 first.unlink()
                 with self.assertRaisesRegex(ValueError, "restore " + prefix.upper() + "-01"):
                     check_base.check_owners(book, prior)

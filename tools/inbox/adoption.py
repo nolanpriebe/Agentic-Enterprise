@@ -25,11 +25,12 @@ def locations():
     spots = {}
     for path in routing.chapters():
         chapter = path.name[:2]
-        if path.parent != handbook.BOOK:
-            chapter = f"{handbook.PREFIXES[path.parent.name]}-{chapter}"
         raw = path.read_bytes()
         revision = sha256(raw).hexdigest()
-        lines = raw.decode("utf8").splitlines()
+        text = raw.decode("utf8")
+        if path.parent != handbook.BOOK or chapter != "11":
+            chapter = handbook.audit_key(path, text)
+        lines = text.splitlines()
         section = path.stem
         mechanism = None
         fenced = False

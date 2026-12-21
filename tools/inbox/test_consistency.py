@@ -54,7 +54,8 @@ class ConsistencyTests(BookFixture):
         for slug in publication.PREFIXES:
             book = publication.book_path(slug)
             book.mkdir()
-            (book / "01 Case.md").write_text(f"Example from {slug}.")
+            (book / "01 Case.md").write_text(
+                f'Example from {slug}.\n\n<a id="{publication.PREFIXES[slug].lower()}-01"></a>\n')
         edit = dict(self.edit, change="Time recovery in staging only when the drill tests a deadline.",
                     test="Detect a missed deadline. Leave an untimed rehearsal alone.")
         self.checker.return_value = dict(status="distinct", reference=self.ref, reason="Private rationale.")

@@ -1,5 +1,7 @@
 # 6. Review and merge
 
+<a id="ch-06"></a>
+
 ## What makes a change ready for review?
 
 Run the tests, build and linter on the committed head. **Mark the change ready and request formal review or a merge verdict only after all three pass.** You can open the change earlier as a draft so CI and automated reviewers can run while you work.

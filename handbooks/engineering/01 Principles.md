@@ -1,5 +1,7 @@
 # 1. Principles
 
+<a id="ch-01"></a>
+
 Every tool call can succeed while the agent still reaches the wrong conclusion. Tools determine what it can actually do. Its instructions and visible evidence shape what it tries, observes and decides next.
 
 Suppose a support agent reports a fix and a development agent runs the tests. If the tests ran on yesterday’s build, the report tells you nothing about today’s fix. The same mistake is possible when one agent does both jobs. Record which build produced the evidence and check it against the build that will ship.

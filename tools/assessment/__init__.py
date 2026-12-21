@@ -11,7 +11,7 @@ def plan(chapters=(), book="engineering"):
     questions = publication.book_audits(book)
     if book == "engineering":
         questions = {"CH-" + n: fields for n, fields in questions.items()}
-    by_chapter = {key.rsplit("-", 1)[-1]: key for key in questions}
+    by_chapter = {f"{n:02}": key for n, key in enumerate(questions, 1)}
     requested = {str(c).zfill(2) for c in chapters} or set(by_chapter)
     if unknown := requested - by_chapter.keys():
         raise ValueError(f"Unknown chapters: {sorted(unknown)}")

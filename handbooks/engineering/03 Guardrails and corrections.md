@@ -1,5 +1,7 @@
 # 3. Guardrails and corrections
 
+<a id="ch-03"></a>
+
 An agent reads an environment variable outside the settings module. You ask it to use the module. A week later, another change makes the same mistake. **On the second occurrence, change how the codebase handles settings.** Can you restrict environment access to the settings module? If the language still allows direct reads elsewhere, add a lint check that points to the settings module.
 
 ## Which mistakes deserve a rule?

@@ -43,8 +43,12 @@ def check_owners(book, chapters):
     old = chapter_ids(chapters)
     new = chapter_ids((p, p.read_text(encoding="utf-8")) for p in book.glob("[0-9][0-9] *.md"))
     for key, prior in old.items():
-        if key not in new or prior[0] != new[key][0]:
-            raise ValueError(f"{book}: restore {key} in chapter {prior[0]}")
+        if key not in new:
+            raise ValueError(f"{book}: restore {key}")
+        # Moving a chapter requires its original decision as evidence of identity.
+        # Revise that decision separately, where the chapter number still matches.
+        if prior[0] != new[key][0] and (not prior[2] or prior[2] != new[key][2]):
+            raise ValueError(f"{book}: restore the decision for {key} before moving it")
         # Allow rewrites. Catch a title or decision moved intact to another ID.
         for i in (1, 2):
             value = prior[i]
@@ -60,7 +64,7 @@ def check_chapters(base):
         encoding="utf-8").split("\0")
     books = {}
     for path in map(Path, names):
-        if path.match("handbooks/*/[0-9][0-9] *.md") and path.parent.name != "engineering":
+        if path.match("handbooks/*/[0-9][0-9] *.md"):
             text = subprocess.check_output(
                 ["git", "show", "--end-of-options", f"{base}:{path.as_posix()}"], encoding="utf-8")
             books.setdefault(path.parent, []).append((path, text))

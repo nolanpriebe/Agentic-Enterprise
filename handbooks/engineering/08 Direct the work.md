@@ -1,5 +1,7 @@
 # 8. Direct the work
 
+<a id="ch-08"></a>
+
 > A command emits two records after a retry. Reproduce it first. Fix the duplicate so the same retry emits exactly one record. Paste the command and its output before and after the fix.
 
 ## What should the prompt say?

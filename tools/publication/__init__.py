@@ -117,8 +117,17 @@ AUDIT_FIELDS = ("decision", "inspect", "gap", "accept")
 
 
 def chapter_audits():
-    """Read the same four fields a person sees, keyed by chapter number."""
+    """Read the same four fields a person sees, keyed by permanent CH suffix in reading order."""
     return book_audits()
+
+
+def audit_key(path, text):
+    """Read the stable anchor. File numbers describe only the current reading order."""
+    prefix = PREFIXES.get(path.parent.name, "CH")
+    anchors = re.findall(r'<a id="([^"]+)"></a>', text)
+    if len(anchors) != 1 or not re.fullmatch(prefix.lower() + r"-[0-9]{2}", anchors[0]):
+        raise ValueError(f"{path.name}: expected one {prefix} audit anchor")
+    return anchors[0][-2:] if prefix == "CH" else anchors[0].upper()
 
 
 def book_audits(slug="engineering"):
@@ -137,12 +146,10 @@ def book_audits(slug="engineering"):
         raise ValueError(f"{slug}: expected 00 Start here.md")
     result = {}
     for path in chapters[1:chapter_count + 1]:
-        chapter = path.name[:2]
         text = read(path)
-        if id_prefix:
-            chapter = f"{id_prefix}-{chapter}"
-            if re.findall(r'<a id="([^"]+)"></a>', text) != [chapter.lower()]:
-                raise ValueError(f'{path.name}: expected one <a id="{chapter.lower()}"></a>')
+        chapter = audit_key(path, text)
+        if chapter in result:
+            raise ValueError(f"{path.name}: duplicate audit ID {chapter}")
         if text.count("\n## Audit\n") != 1:
             raise ValueError(f"{path.name}: expected one Audit section")
         block = text.split("\n## Audit\n")[1].split("\n## ")[0]
@@ -156,6 +163,9 @@ def book_audits(slug="engineering"):
         if id_prefix and len([line for line in block.splitlines() if line.strip()]) != len(fields):
             raise ValueError(f"{path.name}: keep each Audit field on one line")
         result[chapter] = fields
+    prefix = f"{id_prefix}-" if id_prefix else ""
+    if set(result) != {f"{prefix}{n:02}" for n in range(1, chapter_count + 1)}:
+        raise ValueError(f"{slug}: restore the uninterrupted set of permanent audit IDs")
     return result
 
 
