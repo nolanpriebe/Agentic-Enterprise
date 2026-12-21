@@ -110,6 +110,8 @@ class CollectionFlow(BookFixture):
                 process = Mock(side_effect=[status, "covered"])
                 discovery.run(batch, self.state, Mock(), process)
                 self.assertEqual(process.call_count, 2 if missing else 1)
+                self.assertEqual(batch["counts"], {status: 1})
+                self.assertEqual(batch["alternate_counts"], {"covered": 1} if missing else {})
                 failed = status == "incomplete" and not missing
                 self.assertEqual(batch["status"], "incomplete" if failed else "collection")
 
@@ -119,6 +121,16 @@ class CollectionFlow(BookFixture):
             self.assertTrue(result["source_unavailable"])
         failed = Mock(side_effect=video.MissingEvidence("invalid chapter key"))
         self.assertNotIn("source_unavailable", inbox.review(FIRST, failed, Mock()))
+
+    def test_an_alternate_cannot_hide_an_unfinished_vote_on_retry(self):
+        batch = {"resources": [dict(url=FIRST, status="incomplete", outcome="covered", alternatives=[SECOND]),
+                               dict(url=SECOND, status="covered")]}
+        inbox.save(self.state / (inbox.identity(FIRST) + ".json"),
+                   dict(url=FIRST, status="incomplete", reason="No usable majority"))
+        process = Mock(return_value="research")
+        discovery.run(batch, self.state, Mock(), process)
+        process.assert_called_once_with(FIRST, self.state, retry=True)
+        self.assertEqual(batch["counts"], {"research": 1})
 
     def test_revision_race_rechecks_only_the_stale_source(self):
         batch = {"resources": [dict(url=FIRST, alternatives=[SECOND], status="queued"),

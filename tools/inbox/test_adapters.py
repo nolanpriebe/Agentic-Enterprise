@@ -12,6 +12,23 @@ from tools.inbox import adoption, arena, consistency, editorial, routing, source
 
 
 class AdapterTests(unittest.TestCase):
+    def test_quota_cools_only_the_missing_provider_and_expires(self):
+        error = 'AGY_ERROR: {"error_code":429,"short_error":"Resets in 1h2m3s."}'
+        limited = subprocess.CompletedProcess([], 3, stderr=error)
+        ok = subprocess.CompletedProcess([], 0, stdout='{"status":"ok"}')
+        with patch.dict(arena.COOLDOWNS, clear=True), patch.object(arena.time, "time") as clock, \
+                patch.object(arena, "launch", side_effect=[limited, ok, ok]) as launch:
+            clock.return_value = 100
+            with self.assertRaisesRegex(arena.QuotaExceeded, "Neon quota"):
+                arena.ask("neon", "check")
+            clock.return_value = 3822
+            with self.assertRaises(arena.QuotaExceeded):
+                arena.ask("neon", "check")
+            self.assertEqual(launch.call_count, 1)
+            self.assertEqual(arena.ask("opus", "check")["status"], "ok")
+            clock.return_value = 3824
+            self.assertEqual(arena.ask("neon", "check")["status"], "ok")
+
     def replay(self, name, raw, frames=(), code=0):
         def cli(args, cwd, input, **kwargs):
             if not frames:

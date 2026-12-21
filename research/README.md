@@ -9,6 +9,8 @@ Run `python tools/intake.py --watch` in a full checkout. Drop public HTTPS links
 | To do this | Run |
 | --- | --- |
 | Submit one new link directly | `python tools/intake.py "URL"` |
+| Discover resources on a previously skipped page or rescan a collection | `python tools/intake.py --refresh "URL"` |
+| Resume unfinished reviews in one collection | `python tools/intake.py --retry "URL"` |
 | Scan the inbox once | `python tools/intake.py` |
 | List unresolved ideas and the evidence still needed, offline | `python tools/intake.py --research` |
 | Revisit one unresolved idea after new evidence arrives | `python tools/intake.py --research "URL"` |
@@ -18,6 +20,10 @@ Run `python tools/intake.py --watch` in a full checkout. Drop public HTTPS links
 | Revisit one indexed link | `python tools/intake.py --replay "URL"` |
 
 Submit only public material you can share with the configured providers. Keep signed, internal and personal links out. The inbox and receipts stay local and Git-ignored. Live runs consume your signed-in CLI quotas.
+
+**Collections.** Install the collection reader as described in the repository's `CONTRIBUTING.md`. Submit the landing page once. Intake checks for resource lists behind public navigation controls, then screens link labels and surrounding text. It reviews selected sources individually, up to three at a time. Each one gets the same checks as a direct submission. The local record separates primary results from alternate copies tried when a source was unreadable. It also lists skipped links. A failed vote or writing step stays incomplete.
+
+**Documents.** Intake reads public text files, PDFs and public Google Docs and Slides exports. Reviewers receive extracted PDF text and up to twelve sampled page images. For a decisive detail missing from those samples, supply a narrower public source.
 
 **What the reviewers receive.** The reader collects the page text and supported figures, or uses public web search when direct reading fails. GitHub links select the named file, a subtree at the linked revision or the root README. Large subtrees are summarized by file. For X, the reader sends the post ID to FxTwitter and checks posts, quoted posts, attached articles and their media. Posts with more than four images or four clips remain incomplete. Converting PNGs requires ffmpeg. The shared `watch` skill uses captions or configured transcription and samples up to 12 frames per clip. Reviewers receive the same evidence and identify their visual observations. Missing material evidence leaves a source **incomplete**.
 

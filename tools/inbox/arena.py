@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 
 from .video import MissingEvidence
@@ -17,6 +18,37 @@ MODELS = {
     "neon": os.getenv("INTAKE_NEON_MODEL", "gemini-4-neon-xhigh"),
 }
 VOTERS = tuple(MODELS)
+COOLDOWNS = {}
+
+
+class QuotaExceeded(RuntimeError):
+    """Keep a missing seat distinct from a vote or a source failure."""
+
+
+def check_quota(name, stderr=""):
+    if name != "neon":
+        return
+    now = time.time()
+    for line in (stderr or "").splitlines():
+        if not line.startswith("AGY_ERROR: "):
+            continue
+        try:
+            error = json.loads(line.removeprefix("AGY_ERROR: "))
+        except ValueError:
+            continue
+        if not isinstance(error, dict) or error.get("error_code") != 429:
+            continue
+        duration = re.search(r"Resets in (\d{1,3})h(\d{1,2})m(\d{1,2})s", str(error.get("short_error", "")))
+        if duration:
+            hours, minutes, seconds = map(int, duration.groups())
+            COOLDOWNS[name] = now + hours * 3600 + minutes * 60 + seconds
+        else:
+            raise QuotaExceeded("Neon quota exhausted. Reset time unavailable.")
+    until = COOLDOWNS.get(name, 0)
+    if until > now:
+        raise QuotaExceeded(time.strftime("Neon quota exhausted until %Y-%m-%d %H:%M UTC.", time.gmtime(until)))
+
+
 GUIDANCE = (
     "Choose one decision changed by agents. Use engineering for software behavior and the codebase, "
     "agent-platforms for shared execution and authority, and measurement-adoption for credible claims "
@@ -122,6 +154,7 @@ def launch(args, **kwargs):
 
 
 def ask(name, prompt, search=False, images=(), *, timeout=420):
+    check_quota(name)
     if len(prompt.encode("utf8")) > budget(images):
         raise MissingEvidence("Input exceeds the review budget. Supply a narrower source.")
     with TemporaryDirectory(prefix="handbook-reader-") as folder:
@@ -138,6 +171,7 @@ def ask(name, prompt, search=False, images=(), *, timeout=420):
                         encoding="utf-8", errors="replace", timeout=timeout,
                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode:
+            check_quota(name, result.stderr)
             raise RuntimeError(f"{name} failed with exit code {result.returncode}")
         stdout = result.stdout
         if stream_text or (images and name != "astra"):
@@ -267,6 +301,8 @@ def compare(proposal, run=ask):
                 votes[name] = ballot(job.result(), times, allow_prose=illustrated)
             except MissingEvidence as exc:
                 votes[name] = {"vote": "incomplete", "reason": str(exc)}
+            except QuotaExceeded as exc:
+                votes[name] = {"vote": "missing", "reason": str(exc)}
             except (OSError, subprocess.SubprocessError, ValueError, RuntimeError, KeyError, TypeError) as exc:
                 votes[name] = {"vote": "missing", "reason": type(exc).__name__}
 

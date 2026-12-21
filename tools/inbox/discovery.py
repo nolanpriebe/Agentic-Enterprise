@@ -1,4 +1,5 @@
 """Discover a public collection one level deep. Only original links can become sources."""
+from collections import Counter
 from http.client import HTTPException
 import json
 import os
@@ -252,6 +253,14 @@ def discover(url, state):
     return dict(kind="collection", url=url, views=views, resources=rows, models=arena.MODELS, status="started")
 
 
+def counts(resources):
+    """An alternate has its own result. Never substitute it for the primary in totals."""
+    primary = Counter(r["status"] for r in resources if "alternatives" in r)
+    alternates = {link for r in resources for link in r.get("alternatives", [])}
+    other = Counter(r["status"] for r in resources if r["url"] in alternates and r["status"] != "alternate")
+    return dict(primary), dict(other)
+
+
 def run(batch, state, checkpoint, process):
     """Each child uses normal intake, including its lock, receipt, vote and write checks."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -282,8 +291,13 @@ def run(batch, state, checkpoint, process):
                 break
         return attempted
 
-    work = [row for row in entries.values() if "alternatives" in row and
-            row.get("outcome", row["status"]) in pending]
+    def unfinished(row):
+        # Older receipts sometimes selected an alternate after a writer or revision failure.
+        if row["status"] == "incomplete" and not saved(row["url"]).get("source_unavailable"):
+            return True
+        return row.get("outcome", row["status"]) in pending
+
+    work = [row for row in entries.values() if "alternatives" in row and unfinished(row)]
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = {pool.submit(attempt, row): row for row in work}
         for job in as_completed(jobs):
@@ -304,7 +318,7 @@ def run(batch, state, checkpoint, process):
             checkpoint(batch)
     results = [r.get("outcome", r["status"]) for r in entries.values() if "alternatives" in r]
     batch["status"] = "incomplete" if any(s in pending for s in results) else "collection"
-    batch["counts"] = {s: results.count(s) for s in sorted(set(results))}
+    batch["counts"], batch["alternate_counts"] = counts(batch["resources"])
     checkpoint(batch)
-    print("Collection results", batch["counts"], flush=True)
+    print("Primary sources", batch["counts"], "Alternates tried", batch["alternate_counts"], flush=True)
     return batch["status"]

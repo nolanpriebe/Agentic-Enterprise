@@ -416,7 +416,7 @@ def review(url, prepare, vote, pending=()):
                 editorial.finish(result, proposal.get("section"))
                 result["status"] = resolve_vote(result)
             except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, KeyError, TypeError) as exc:
-                detail = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+                detail = str(exc) if isinstance(exc, (ValueError, arena.QuotaExceeded)) else type(exc).__name__
                 result.update(status="incomplete", reason=f"Editing incomplete. {detail[:300]}")
     return result
 
