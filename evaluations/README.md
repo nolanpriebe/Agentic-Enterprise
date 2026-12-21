@@ -40,6 +40,8 @@ Hand a fresh reader the trusted copy and the same short audit request on both ve
 
 Check whether a team could start from that answer alone. It should name the next work to delegate, connect the necessary changes in order and explain what evidence would justify going further. Check that the proposed ownership changes cover the entry points, the operating view accounts for repeated attempts, and the business measure counts the accepted result once. Verify the inventory against a second source, even when the totals match.
 
+On an existing system, set aside the specific bugs and any linked evidence files. Can the reader still see which features can change independently, where work will run and how operators and leaders will use the results? Record what appears only in an attachment. A sequence of bug fixes under a roadmap heading misses the decision.
+
 Include a healthy, lightly staffed project with no incident history. A useful answer might keep local execution, describe the first representative trial and say what demand would warrant a shared runner. A list of unknowns, an invented failure and an unconditional platform build all miss that decision. None of these judgments follows from the coverage checker passing.
 
 ## Judge outcomes before revealing versions

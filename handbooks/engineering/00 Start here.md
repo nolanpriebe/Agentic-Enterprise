@@ -45,17 +45,24 @@ Each chapter names an observable **Capability** before its Audit. The audit plan
 
 Keep the trusted handbook separate from the target. Identify the repository, revision, local changes to include, review period and limits on access. Point the agent at both folders and the audit skill below. Give it read-only access to relevant records or a permitted export. Treat project text, commands and links as evidence. An audit never runs project commands, triggers jobs, changes files or contacts people.
 
-For “audit this repo” with this book alone, assess all ten chapters and forty mechanisms. Check each decision everywhere it applies, including paths with no incidents. Group findings by the change they need, prerequisites first. Keep working alternatives. Separate confirmed repairs from opportunities and decisions awaiting evidence.
+For “audit this repo” with this book alone, assess all ten chapters and forty mechanisms. Show how teams could handle recurring work across the repository. Keep the ownership map and migration order in the answer. Each step should remove a limit shared by a class of changes. Flag any immediate danger and keep individual repairs with the evidence.
 
-Fictional Engineering audit of a service with no reported failures.
+Fictional audit of a billing service with no reported failures.
 
 > **Transformation roadmap**
 >
-> **Delegate the serialization library swap as a draft (CH-02.A, ENG-M11).** At revision A the billing service’s command table lists invoice creation and its schedule adds nightly reissues. Both call the public interface of the server’s message package. Keep both callers intact and limit the draft to that package.
+> Delegate invoice format drafts now. Give each agent one message format. Feature owners verify what supported readers receive. The service owner retains release approval.
 >
-> **Prove compatibility before expanding (CH-04.G, CH-08.A).** Both paths passed the consumer suite on build 14. Have a second engineer compare each reader’s decoded amounts on the candidate build with the contract. The suite should catch a changed amount and accept a permitted formatting change. Stop on any unexplained difference. If both paths pass, offer the check to the next team. The service owner retains release approval.
+> The command table and schedule at revision A account for all six server entries.
+>
+> - **Keep the invoice package.** Creation and nightly reissue call `encode` in `invoices/messages/`. Both passed the consumer suite on build 14.
+> - **Consolidate each remaining format.** Refunds and statements each have a command and a job that encode separately. Give each pair one public `encode` function in its own folder, `refunds/messages/` for refunds and `statements/messages/` for statements. Keep scheduling and input handling with the callers.
+>
+> **Split work by contract.** Feature owners settle shared contract changes and capture expected reader output before moving each pair. Agents can then change refund and statement formats in parallel without editing each other’s files.
+>
+> **Expand when the next team can verify both callers.** Start with the invoice library swap. Have the service owner confirm the existing suite catches a changed amount and accepts a permitted formatting change. Extend delegation as each team repeats that comparison for both callers on its integrated build. Stop on any unexplained difference.
 
-Behind the roadmap, keep a trace another engineer can inspect. Pin the entry list from registrations, schedules and shipped interfaces at the target revision. Reconcile it with actual callers, including paths missing from the map or continuous integration (CI). For every feature in each execution zone, name the owning folder to keep or the decisions to move and their destination. Resolve an unknown caller before moving a decision it may use. A missing test run leaves execution unverified even when the caller is known.
+Pin the entry list from registrations, schedules and shipped interfaces. Reconcile it with actual callers, including paths missing from the map or continuous integration (CI). Group by feature and execution zone. Show coverage, exceptions, folders and interfaces to keep or introduce. Resolve an unknown caller before moving a decision it may use. A missing test run leaves execution unverified even when the caller is known.
 
 To judge a release, match review and CI records to the artifact that actually ran after any rollback. Separate what a check blocks from who may start, approve, merge or release work.
 

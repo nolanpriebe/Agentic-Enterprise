@@ -43,12 +43,14 @@ Compare similar arrivals on the usual and proposed routes with the same deadline
 
 Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) with authorized read-only records. Reconcile intake with what recipients see, including manual queues and local jobs outside the pilot. State access and sampling limits.
 
-Group changes once in dependency order. For each, name the capability, evidence, owner, affected records and proof that would justify going further. Keep working alternatives. Use incidents as evidence and leave the trace by ID behind the roadmap.
+Map how recurring work will flow across the whole scope. Show what agents could take on and what stays with people or scripts. Flag any unsafe action to pause. Give each shared constraint one step in dependency order. Name the owner, what the change enables and how to tell whether to expand. Keep individual repairs and checks in the supporting evidence.
 
 **Transformation roadmap for a fictional returns desk**
 
-> **Keep split returns with staff.** Median time to first draft fell from 20 minutes to ten. Of 20 requests offered help, 18 got replies within 24 hours. Three of those needed correction within a week, all on split orders. That leaves 15 of 20 against 16 of 20 on the usual route. Staff chose the offers, so the cause remains open.
+> **Offer drafting help for single destinations.** Clerks still check and send every reply. Pause agent drafting for split orders, where all three warehouse omissions occurred.
 >
-> **Measure effort before expanding.** Single destinations tied at ten of ten. Have clerks link drafting, review and repair minutes to the original request on both routes. The desk lead can extend supervised drafting to similar orders if it lowers hours per timely, uncorrected reply within budget and quality holds. Drop the extra step on a tie. Stop if an omission recurs.
+> **Give shifts a common comparison.** Shift leads can link offers, attempts, replies and corrections to each original request. Of 20 requests offered help, 18 got timely replies. After a week, 15 were timely without a recorded correction, against 16 of 20 handled as usual. Staff chose the offers, so the cause remains open.
+>
+> **Decide where to expand.** Single destinations tied at ten of ten. Staff savings remain unknown. The desk lead can compare hours through repair and fees per timely, uncorrected reply on similar orders over the same window. Expand where quality holds and the time saved justifies the fees.
 
 [Version 1.1.0 adds the roadmap](CHANGES.md). Check older reports with their original tools.

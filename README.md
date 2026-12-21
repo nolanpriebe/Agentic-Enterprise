@@ -11,9 +11,9 @@ Follow <handbook-root>/.agents/skills/audit-enterprise/SKILL.md.
 Audit <repository> at HEAD using tracked files and local Git history. Keep it read-only.
 ```
 
-You get **one transformation roadmap** across all three books. It shows what you can delegate today, which changes to make first and how to tell when more work can move to agents. A focused audit uses the same format within its scope.
+You get **one transformation roadmap** across all three books. It maps the features agents can change independently, where the work will run and how to measure the results. It tells you what to keep, what to change first and when to delegate more.
 
-For example, a team might already have good tests for data imports. Its next step could be to let an agent prepare fixes on a shared runner. Keep the existing tests. Record each attempt under the original ticket and have the receiver confirm the imported values. Compare time to acceptance and repair effort with similar tickets handled the usual way before adding more workers.
+For example, if file uploads and nightly imports validate the same data twice, give both callers one validation function. Keep their existing tests. Have CI check drafts from either route and link each attempt to the original ticket. Before moving work off laptops, measure where it waits. More workers won't clear a review backlog.
 
 For stronger conclusions, include authorized records of assignment, CI, review, deployment, acceptance and corrections. A checkout can show how a job is configured. It rarely shows what happened after delivery. Authorize [implementation](.agents/skills/apply-engineering/SKILL.md) separately.
 

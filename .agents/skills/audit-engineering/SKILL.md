@@ -9,23 +9,30 @@ description: "Read-only Engineering audit of code structure, feature ownership, 
 
 ## Lead with the transformation roadmap
 
-For an Engineering audit, open with **Transformation roadmap**, even on a clean or brand-new project. With this book alone, “audit this repo” means the full Engineering audit. In a broader audit, contribute these decisions to one roadmap. Lead with what the team can safely delegate next and why.
+Open with **Transformation roadmap**, even on clean or new projects. With this book alone, “audit this repo” means the full Engineering audit. In a broader audit, contribute to one joint roadmap. Say what recurring work agents can take on today, which decisions people keep and what to pause immediately. Show how teams could delegate more of that work across the project, from assignment through independent verification to acceptance.
 
-Use each selected chapter’s Capability in the plan. Map features before attaching incidents as evidence. Describe each underlying change once, prerequisites first. Resolve callers before moving a decision. Establish an independent observation before relying on a new guard. Show what can proceed in parallel and what still needs supervision.
+Keep the ownership map in the main answer. Group entry points by shared feature owner and migration path within each execution zone. Show coverage, unexamined paths, folders and interfaces to retain, and specific destinations and public calls for missing or bypassed owners. Name typical tests and adjacent changes that can proceed independently. Distinguish untraced callers from tests with no observed run.
 
-For each step name the capability, current evidence, affected paths, owner, smallest concrete change and proof needed to proceed. Separate confirmed repairs, opportunities and decisions awaiting a specific record. Keep healthy alternatives and say when to revisit or simplify them. An optional improvement leaves a `met` result intact.
+Use the chapter capabilities to find shared limits on a class of work. Order changes by prerequisite. Show who removes each limit, which paths follow, what becomes possible and how another team could prove it. Cite blocking faults as evidence. The design, order and next decision should remain clear without the incidents.
 
-End the roadmap with a bounded trial. Name who checks that it rejects a fault and preserves a valid case, when to expand and when to stop. For a new project, propose an owner, boundary and first observable result for the first planned operation.
+For a new project, start with one owner, interface and observable result. Keep healthy paths as they are. Optional improvements leave `met` intact. Base new controls and thresholds on local evidence or adopted rules. When proposing expansion, end with a trial that distinguishes a fault from a valid change and tells the owner when to proceed or stop.
 
-Fictional Engineering audit of a service with no reported failures.
+Fictional audit of a billing service with no reported failures.
 
 > **Transformation roadmap**
 >
-> **Delegate the serialization library swap as a draft (CH-02.A, ENG-M11).** At revision A the billing service’s command table lists invoice creation and its schedule adds nightly reissues. Both call the public interface of the server’s message package. Keep both callers intact and limit the draft to that package.
+> Delegate invoice format drafts now. Give each agent one message format. Feature owners verify what supported readers receive. The service owner retains release approval.
 >
-> **Prove compatibility before expanding (CH-04.G, CH-08.A).** Both paths passed the consumer suite on build 14. Have a second engineer compare each reader’s decoded amounts on the candidate build with the contract. The suite should catch a changed amount and accept a permitted formatting change. Stop on any unexplained difference. If both paths pass, offer the check to the next team. The service owner retains release approval.
+> The command table and schedule at revision A account for all six server entries.
+>
+> - **Keep the invoice package.** Creation and nightly reissue call `encode` in `invoices/messages/`. Both passed the consumer suite on build 14.
+> - **Consolidate each remaining format.** Refunds and statements each have a command and a job that encode separately. Give each pair one public `encode` function in its own folder, `refunds/messages/` for refunds and `statements/messages/` for statements. Keep scheduling and input handling with the callers.
+>
+> **Split work by contract.** Feature owners settle shared contract changes and capture expected reader output before moving each pair. Agents can then change refund and statement formats in parallel without editing each other’s files.
+>
+> **Expand when the next team can verify both callers.** Start with the invoice library swap. Have the service owner confirm the existing suite catches a changed amount and accepts a permitted formatting change. Extend delegation as each team repeats that comparison for both callers on its integrated build. Stop on any unexplained difference.
 
-Behind the roadmap, give the handbook version, target revision, pinned scope, access limits and coverage. Connect each applicable procedure and mechanism to the change, decision or practice to retain. Group supporting IDs. Reuse `evidence`, `next` and `features` without adding fields or publishing working JSON.
+Keep individual repairs, handbook version, target revision, pinned scope, access limits and detailed coverage in the supporting trace. Group procedure and mechanism IDs by change, open decision or retained practice. IDs link evidence. Show what actually blocks a bad change and what still needs supervision. Reuse `evidence`, `next` and `features` without adding fields or publishing working JSON.
 
 ## Establish scope
 

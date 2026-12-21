@@ -46,9 +46,9 @@ The numbers follow the reading order. Use the link before each Audit to keep rea
 
 ## Ask for a read-only audit
 
-Use the [Agent Platforms audit skill](../../.agents/skills/audit-agent-platforms/SKILL.md) from a trusted copy of this handbook. Name the teams, systems, revision or dates and allowed sources. “Audit this repo” covers all nine chapters. For a narrower decision, specify a chapter. Chapter 1 selects `PLT-05` and `PLT-05.A` names one procedure within it.
+Use the [Agent Platforms audit skill](../../.agents/skills/audit-agent-platforms/SKILL.md) from a trusted copy of this handbook. Name the teams, systems, revision or dates and allowed sources. With this book alone, “audit this repo” covers all nine chapters. For a narrower decision, specify a chapter. Chapter 1 selects `PLT-05` and `PLT-05.A` names one procedure within it.
 
-Expect a **transformation roadmap** first. It says what the team can delegate today and what would make the next handoff safe. Each chapter names a capability. Where several checks point to the same change, expect one step covering the affected paths, owner and proof. Read the steps in dependency order. A working path can stay as it is.
+Expect a **transformation roadmap** first. It should show how teams will handle each kind of work, what can stay as it is and where responsibility changes hands. Each step removes a shared limit on delegation. Look for who will make the change, what it enables and how the team will decide whether to expand. Urgent restrictions belong up front. Individual repairs belong with the evidence.
 
 Here is an illustrative audit of a new project.
 

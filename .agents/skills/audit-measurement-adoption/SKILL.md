@@ -70,18 +70,20 @@ Pipe the object to `python tools/audit.py check --book measurement-adoption --re
 
 Separate the recommendation from the effect. A memo that treats a self-selected sample as proof for all teams warrants a `gap`. The actual effect on other teams remains `unverified`. Use separate inventory items for the claim and the outcome when both are in scope.
 
-Open with the next delegation decision and its evidence. Cover all applicable work. Group changes by shared cause in dependency order, citing affected IDs together. Name the capability, current limit, owner, affected records, smallest change and repeatable proof. Separate confirmed faults, opportunities and decisions awaiting evidence. Use incidents as evidence. Preserve sound alternatives, including a dated list of IDs that reconciles retries, handoffs and corrections.
+Open with how recurring work will flow. Briefly map each kind of work in scope to what agents can do today, what they could take on next, who verifies and accepts the result and what stays manual or scripted. Flag unsafe actions to pause immediately.
 
-Show leaders what the records establish today, from eligible demand and attempts per request to delivery, acceptance and corrections. Merges alone cannot establish adoption or productivity. Name missing sources and limit the claims they affect. For staffing or funding, compare similar work over equal follow-up. Show time to acceptance, unfinished work, hours and fees per lasting result, and the constraint on delivery. Distinguish forecasts, available time, additional output and cash saved.
+Give each shared constraint one step in dependency order. Name the owner, the handoff or decision that changes, what it enables and how to tell whether another team could benefit. Keep individual repairs in the supporting evidence. Even without the incidents, the first answer should explain the design, the order and the next decision.
 
-Propose only missing records that could change the decision. On both routes intake owners record eligibility and offers. Engineers link attempts to requests, reviewers record checks and effort, and release owners record the revision and delivery time. Recipients link acceptance and repairs to that revision. Budget owners reconcile fees. Sample effort by work type if needed.
+Show leaders what they can count today and where missing records limit claims. Use existing IDs to match eligible requests to attempts, reviews, deliveries and corrections across routes. Check the records themselves for what ran and what recipients accepted. For staffing or funding, compare similar work over equal follow-up. Show unfinished demand, time to acceptance, staff hours and fees per lasting result, and what limits delivery. Distinguish available hours, additional output and cash saved.
 
-End with the smallest useful trial or the reason to keep the current route. With no history, name the first supervised step and comparable baseline. State who checks the result, the review budget, follow-up, acceptable harm and when to expand, stop or simplify. Give a date for pending evidence where known.
+End with the first move and what would justify expanding, holding or stopping under the team’s actual constraints. Leave unknown limits open. With no history, identify a supervised step and a comparable baseline. Keep sound routes unchanged. Propose new fields, checks or trials only when missing evidence could change the decision. Name who can supply it and where.
 
 **Transformation roadmap for a fictional returns desk**
 
-> **Keep split returns with staff.** Median time to first draft fell from 20 minutes to ten. Of 20 requests offered help, 18 got replies within 24 hours. Three of those needed correction within a week, all on split orders. That leaves 15 of 20 against 16 of 20 on the usual route. Staff chose the offers, so the cause remains open.
+> **Offer drafting help for single destinations.** Clerks still check and send every reply. Pause agent drafting for split orders, where all three warehouse omissions occurred.
 >
-> **Measure effort before expanding.** Single destinations tied at ten of ten. Have clerks link drafting, review and repair minutes to the original request on both routes. The desk lead can extend supervised drafting to similar orders if it lowers hours per timely, uncorrected reply within budget and quality holds. Drop the extra step on a tie. Stop if an omission recurs.
+> **Give shifts a common comparison.** Shift leads can link offers, attempts, replies and corrections to each original request. Of 20 requests offered help, 18 got timely replies. After a week, 15 were timely without a recorded correction, against 16 of 20 handled as usual. Staff chose the offers, so the cause remains open.
+>
+> **Decide where to expand.** Single destinations tied at ten of ten. Staff savings remain unknown. The desk lead can compare hours through repair and fees per timely, uncorrected reply on similar orders over the same window. Expand where quality holds and the time saved justifies the fees.
 
 State the version, target revision, scope and material limits briefly. Keep verdicts, sources, coverage, exclusions and open questions by ID available on request. Omit working JSON from the roadmap.
