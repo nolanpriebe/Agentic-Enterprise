@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import inbox, publication
-from tools.inbox import adoption, arena, consistency, routing, sources, video
+from tools.inbox import adoption, arena, consistency, editorial, routing, sources, video
 
 
 class AdapterTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class AdapterTests(unittest.TestCase):
             if not frames:
                 self.assertIn("proposal", args if name == "neon" else input)
                 output = raw
-            elif name == "fable":
+            elif name == "opus":
                 blocks = json.loads(input)["message"]["content"]
                 self.assertEqual([base64.b64decode(b["source"]["data"]) for b in blocks[:-1]], list(frames))
                 self.assertIn("proposal", blocks[-1]["text"])
@@ -44,8 +44,16 @@ class AdapterTests(unittest.TestCase):
             reply = arena.ask(name, "proposal", images=frames)
         return arena.ballot(reply, {"00:01", "00:02"} if frames else None)
 
+    def test_opus_votes_and_checks_the_final_wording_at_high_effort(self):
+        self.assertIn("opus", arena.VOTERS)
+        self.assertEqual(set(editorial.CHECKERS), {"astra", "opus"})
+        args = arena.command("opus", "proposal")
+        self.assertEqual(args[0], "claude")
+        self.assertEqual(args[args.index("--model") + 1], os.getenv("INTAKE_OPUS_MODEL", "claude-opus-5-6"))
+        self.assertEqual(args[args.index("--effort") + 1], "high")
+
     def test_all_reviewers_share_text_and_frame_contracts(self):
-        self.assertEqual(set(arena.VOTERS), {"astra", "fable", "neon"})
+        self.assertEqual(set(arena.VOTERS), {"astra", "opus", "neon"})
         for name in arena.VOTERS:
             for frames in ((), (b"first", b"second")):
                 with self.subTest(provider=name, frames=len(frames)):

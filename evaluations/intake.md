@@ -8,7 +8,7 @@ A. Three newsletters say five reviewers halve escaped defects. All cite one laun
 
 B. Two teams replayed the same ten faulty patches. A second reviewer caught two extra faults for one team and none for the other. Only the first team gave reviewer two a failing trace.
 
-## Synthetic ballots (Astra / Fable / Neon)
+## Synthetic ballots (Astra / Opus 5.6 / Neon)
 
 C. Exclude reuploads from replication counts / hold / count each recording once even if reposted.
 

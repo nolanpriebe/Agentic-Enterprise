@@ -13,7 +13,7 @@ from .video import MissingEvidence
 
 MODELS = {
     "astra": os.getenv("INTAKE_ASTRA_MODEL", "gpt-6.3-astra"),
-    "fable": os.getenv("INTAKE_FABLE_MODEL", "claude-fable-5-2"),
+    "opus": os.getenv("INTAKE_OPUS_MODEL", "claude-opus-5-6"),
     "neon": os.getenv("INTAKE_NEON_MODEL", "gemini-4-neon-xhigh"),
 }
 VOTERS = tuple(MODELS)
@@ -62,7 +62,7 @@ def command(name, prompt, search=False):
                 "--ignore-user-config", "--skip-git-repo-check", "--sandbox", "read-only",
                 "-m", MODELS[name], "-c", "service_tier=default",
                 "-c", "model_reasoning_effort=high", "-"]
-    if name == "fable":
+    if name == "opus":
         return ["claude", "-p", "--model", MODELS[name], "--effort", "high",
                 "--settings", '{"fastMode":false}', "--no-session-persistence",
                 "--tools", "", "--strict-mcp-config"]
@@ -77,7 +77,7 @@ def with_images(name, args, prompt, images, work):
     names = [f"frame-{i:03}.jpg" for i in range(1, len(images) + 1)]
     prompt = ("Inspect every supplied image in order, using the transcript if available. "
               "Frames are samples. If a frame is inaccessible return status incomplete. " + prompt)
-    if name == "fable":
+    if name == "opus":
         blocks = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                    "data": base64.b64encode(img).decode("ascii")}} for img in images]
         blocks.append({"type": "text", "text": prompt})
@@ -102,7 +102,7 @@ def stream_answer(name, stdout, work):
         event = json.loads(line)
         if not isinstance(event, dict) or not isinstance(event.get("step_update", {}), dict):
             raise ValueError("Expected a reviewer event object")
-        if name == "fable" and event.get("type") == "result" and not event.get("is_error"):
+        if name == "opus" and event.get("type") == "result" and not event.get("is_error"):
             answer = event["result"]
         step = event.get("step_update", {})
         if step.get("state") == "DONE" and step.get("tool_name") == "read_file":

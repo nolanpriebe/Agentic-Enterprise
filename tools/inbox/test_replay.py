@@ -262,4 +262,4 @@ class ReplayTests(BookFixture):
                 raise TimeoutError()
             return YES
         self.assertEqual(arena.compare(self.edit, run)["status"], "accepted")
-        self.assertCountEqual(calls, ["astra", "astra", "fable", "neon"])
+        self.assertCountEqual(calls, ["astra", "astra", "opus", "neon"])

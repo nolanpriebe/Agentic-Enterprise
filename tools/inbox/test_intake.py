@@ -18,7 +18,7 @@ EXAMPLE = {"kind": "new", "difference": "A scheduled caller bypassed the check."
 
 YES = {"vote": "yes", "reason": "Covers the scheduled caller."}
 MAJORITY = {"votes": {"astra": YES, "neon": {"vote": "no", "reason": "Already covered."},
-                      "fable": YES}}
+                      "opus": YES}}
 
 
 def example_audit(parent):
@@ -128,10 +128,10 @@ class IntakeTests(BookFixture):
             self.assertNotIn(name, prompts)
             prompts[name] = brief
             barrier.wait(timeout=5)
-            return {"vote": "no" if name == "fable" else "yes", "reason": "scope"}
+            return {"vote": "no" if name == "opus" else "yes", "reason": "scope"}
 
         self.assertEqual(arena.compare(EXAMPLE, run)["status"], "accepted")
-        self.assertEqual(set(prompts), {"astra", "neon", "fable"})
+        self.assertEqual(set(prompts), {"astra", "neon", "opus"})
         self.assertEqual(len(set(prompts.values())), 1)
 
     def test_committed_changes_survive_a_lost_acknowledgment(self):

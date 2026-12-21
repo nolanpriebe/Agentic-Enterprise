@@ -67,11 +67,11 @@ class FigureFlowTests(BookFixture):
         votes = dict(astra=prose, neon=prose)
         self.assertEqual(arena.verdict(votes), "dropped")  # Ordinary proposals cannot opt in.
         for ballots, expected in [
-            (dict(astra=prose, neon=no, fable=YES), "dropped"),
+            (dict(astra=prose, neon=no, opus=YES), "dropped"),
             (dict(astra=prose, neon=dict(no, prose_only=True)), "dropped"),
             (dict(astra=prose, neon=dict(YES, prose_only="yes")), "incomplete"),
-            (dict(votes, fable=dict(vote="incomplete")), "incomplete"),
-            (dict(astra=prose, neon=YES, fable=dict(YES, prose_only="yes")), "accepted"),
+            (dict(votes, opus=dict(vote="incomplete")), "incomplete"),
+            (dict(astra=prose, neon=YES, opus=dict(YES, prose_only="yes")), "accepted"),
         ]:
             self.assertEqual(arena.verdict(ballots, allow_prose=True), expected)
         self.assertEqual(arena.verdict(votes, {"photo 1"}, allow_prose=True), "incomplete")

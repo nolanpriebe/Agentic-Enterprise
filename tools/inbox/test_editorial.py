@@ -44,8 +44,8 @@ class EditorialTests(BookFixture):
 
         self.editor.side_effect = run
         self.assertEqual(inbox.process(URL, self.state, lambda _: self.edit, self.vote), "applied")
-        self.assertEqual(set(prompts), {"neon", "astra", "fable"})
-        self.assertEqual(prompts["astra"], prompts["fable"])
+        self.assertEqual(set(prompts), {"neon", "astra", "opus"})
+        self.assertEqual(prompts["astra"], prompts["opus"])
         self.assertIn(self.text, publication.read(self.spot.path))
         self.assertNotIn(self.edit["change"], publication.read(self.spot.path))
         saved = json.loads(next(self.state.glob("*.json")).read_bytes())
@@ -73,7 +73,7 @@ class EditorialTests(BookFixture):
                     return {self.target: "Always skip this check."}
                 self.assertEqual(data["correction"], ["Lost exception."])
                 return {self.target: self.text}
-            if name == "fable" and not data["final_passages"][self.target].endswith(self.text):
+            if name == "opus" and not data["final_passages"][self.target].endswith(self.text):
                 return dict(preserves=False, reason="Lost exception.")
             return PASS
 
@@ -83,7 +83,7 @@ class EditorialTests(BookFixture):
         self.assertEqual(result["proposal"]["change"], self.text)
         self.assertEqual(self.editor.call_count, 6)
         self.vote.assert_called_once()
-        self.assertEqual([step["checks"]["fable"]["preserves"] for step in result["editing"]],
+        self.assertEqual([step["checks"]["opus"]["preserves"] for step in result["editing"]],
                          [False, True])
 
     def test_no_fallback_to_the_original_after_a_missing_or_failed_check(self):
@@ -107,7 +107,7 @@ class EditorialTests(BookFixture):
 
     def test_dropped_incomplete_covered_and_pure_deletions_do_not_pay_for_writing(self):
         no = dict(vote="no", reason="Unnecessary.")
-        for votes, expected in ((dict(astra=no, fable=no), "dropped"), (dict(astra=YES), "incomplete")):
+        for votes, expected in ((dict(astra=no, opus=no), "dropped"), (dict(astra=YES), "incomplete")):
             result = inbox.review(URL, lambda _: self.edit, lambda _: dict(votes=votes))
             self.assertEqual(result["status"], expected)
         inbox.review(URL, lambda _: dict(status="covered", reason="Existing rule."), self.vote)
@@ -158,7 +158,7 @@ class EditorialTests(BookFixture):
             if key == "legacy":
                 del item["editing"], item["approved"]
             elif key == "editing":
-                del item["editing"][-1]["checks"]["fable"]
+                del item["editing"][-1]["checks"]["opus"]
             else:
                 item[key]["change"] = "Always publish."
             self.assertFalse(replay.resumable([item]))

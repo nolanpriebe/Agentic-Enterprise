@@ -6,7 +6,7 @@ import json
 from . import adoption
 from .arena import ask
 
-CHECKERS = ("astra", "fable")
+CHECKERS = ("astra", "opus")
 WRITER = """Write a short handbook passage for someone encountering the problem for the first time.
 Open with what can go wrong in everyday language. Give the reader a concrete action. Keep the useful check and the exception. For an audit field, preserve its exact role. Scope sets bounds. Inventory finds and reconciles items. Gaps identifies blockers. Coverage accounts for results. Trace follows evidence. Flag names a fault. Keep explains a valid alternative. Fix proposes a small change and a repeatable check. Keep the target read-only.
 Prefer a few short sentences to a dense paragraph. Name who acts. Explain necessary terms through what happens. Remove AI boilerplate, process commentary, vague advice and repeated ideas. If the reader has to translate a sentence into plain English, rewrite it.
@@ -66,7 +66,7 @@ def finish(result, section=None):
     if "diagram" in approved:
         data["figure"] = {key: approved["diagram"][key] for key in ("title", "alt", "rows")}
     history = result["editing"] = []
-    print("Neon writing, then Astra and Fable checking meaning", flush=True)
+    print("Neon writing, then Astra and Opus checking meaning", flush=True)
     for attempt in range(2):
         try:
             reply = ask("neon", WRITER + BOUNDARY + json.dumps(data, ensure_ascii=False), timeout=900)
