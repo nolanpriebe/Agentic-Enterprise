@@ -17,28 +17,28 @@ For stronger conclusions, include authorized records of assignment, CI, review, 
 
 ## Explore a recommendation
 
-Suppose a second shift cannot tell whether a worker delivered a change. Start with [one request across a laptop and CI](handbooks/agent-platforms/08%20Observability%20and%20operational%20control.md#what-a-missing-receipt-changes). Try linking both attempts and the receipt on the ticket. If operators cannot keep up, build a shared view from those records. Both approaches should let a second operator safely resolve a lost reply.
+An engineer drafts a patch locally and a hosted worker checks it. Two jobs ran. How much work did the team accept? [See how to connect the records](handbooks/agent-platforms/08%20Observability%20and%20operational%20control.md#a-shared-view-of-agent-work) so operators can find work waiting for review and team leads can count the accepted result once.
 
 Ask the agent to expand any recommendation in place.
 
 ```text
-Walk me through PLT-09.A here. Show where to make the first change,
+Walk me through PLT-09 here. Show where to make the first change,
 what we can reuse, when a different approach would fit and how to test it.
 ```
 
-To browse without an agent, run `python tools/audit.py guide` in the handbook folder. Add an ID like `PLT-09.A` for the relevant example and checks. Links are relative to that folder.
+To browse without an agent, run `python tools/audit.py guide` in the handbook folder. Add an ID like `PLT-09` for the chapter example or `ENG-M11` for a specific practice. Links are relative to that folder.
 
 ## Choose a narrower question
 
 | Decision | Handbook | Read-only audit |
 | --- | --- | --- |
-| Can another engineer reproduce the failure and show that the receiver now reads the right values? | [Engineering](handbooks/engineering/00%20Start%20here.md) | [Audit the codebase](.agents/skills/audit-engineering/SKILL.md) |
-| Where did each attempt run? Who could stop it? Who could approve a release? | [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) | [Audit execution](.agents/skills/audit-agent-platforms/SKILL.md) |
-| Across similar tickets, did imports recover sooner? What did review and repair cost? | [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) | [Audit the claim](.agents/skills/audit-measurement-adoption/SKILL.md) |
+| Which features can agents change independently? What verifies the result? | [Engineering](handbooks/engineering/00%20Start%20here.md) | [Audit the codebase](.agents/skills/audit-engineering/SKILL.md) |
+| Which work belongs on shared runners? Who can see, approve and stop it? | [Agent Platforms](handbooks/agent-platforms/00%20Start%20here.md) | [Audit execution](.agents/skills/audit-agent-platforms/SKILL.md) |
+| Are teams completing more comparable work at an acceptable cost and quality? | [Measurement & Adoption](handbooks/measurement-adoption/00%20Start%20here.md) | [Audit the claim](.agents/skills/audit-measurement-adoption/SKILL.md) |
 
 ## Try one change
 
-**Existing repository.** Trace each caller through the [code that owns the rule](.github/eng-m11.svg) to the consumer. Where must someone still correct repeated mistakes?
+**Existing repository.** Pick a feature with several callers. Can each one use the [same public interface](.github/eng-m11.svg) to reach the code that owns the rule?
 
 **New repository.** Define the first user action, one working example and one that must fail. Decide what enforces the rule and what the first run must show.
 
@@ -66,7 +66,11 @@ Use Python 3.10 or later. Run `python tools/handbook.py pack --book all` in the 
 
 For a single book, use `python tools/handbook.py pack` or `python tools/handbook.py catalog` for JSON. These tools and the evidence commands below default to Engineering. Append `--book agent-platforms` or `--book measurement-adoption` for another book.
 
+### Optional conformance assessment
+
+Use these commands only when you need a check-by-check record. For a roadmap, the prompt at the top is enough.
+
 - `python tools/audit.py plan` lists chapter capabilities and checks without inspecting the target.
 - `python tools/audit.py check --revision REV` reads the skill’s assessment JSON from standard input. Replace `REV` with the target identifier. The checker reconciles reported coverage. Verify the inventory and evidence separately.
 
-For a focused audit, add the same chapter to both audit commands, for example `--chapter 2`. See the [research index](research/README.md) for sources.
+For a focused assessment, add the same chapter to both commands, for example `--chapter 2`. See the [research index](research/README.md) for sources.

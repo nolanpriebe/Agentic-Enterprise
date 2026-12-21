@@ -14,6 +14,16 @@ from tools.assessment import plan
 
 
 class CatalogTests(unittest.TestCase):
+    def test_overview_groups_mechanisms_by_owner_without_the_assessment(self):
+        overview = h.guide()
+        chapters = list(h._checked_catalog("engineering")["guide"])
+        for code, rule in h.mechanisms().items():
+            topic = f"{code} {rule['title']}"
+            self.assertEqual(overview.count(topic), 1, code)
+            owner = overview.split(topic)[0].rsplit("- **", 1)[-1].split("**")[0]
+            self.assertEqual(owner, chapters[int(rule["chapter"]) - 1])
+            self.assertNotIn(rule["proof"], overview)
+
     def test_guide_resolves_the_same_examples_as_start_here(self):
         overview = h.guide()
         for slug in h.BOOKS:
@@ -139,8 +149,9 @@ class CatalogTests(unittest.TestCase):
                 with ZipFile(archive) as package:
                     names = package.namelist()
                     self.assertEqual({n.split("/")[1] for n in names if n.startswith("handbooks/")}, {slug})
-                    self.assertEqual([n for n in names if n.startswith(".agents/")],
-                                     [f".agents/skills/audit-{slug}/SKILL.md"])
+                    self.assertEqual({n for n in names if n.startswith(".agents/")},
+                                     {f".agents/skills/audit-{slug}/SKILL.md",
+                                      f".agents/skills/audit-{slug}/references/assessment.md"})
                     self.assertEqual([n for n in names if n.startswith("research/")], ["research/README.md"])
                     self.assertIn("tools/audit.py", names)
                 other = root / "handbooks/engineering/VERSION"
@@ -168,6 +179,9 @@ class CatalogTests(unittest.TestCase):
             instructions = h.read(received / skill)
             for slug in h.BOOKS:
                 self.assertIn(f"../audit-{slug}/SKILL.md", instructions)
+                directory = received / ".agents/skills" / f"audit-{slug}"
+                self.assertIn("(references/assessment.md)", h.read(directory / "SKILL.md"))
+                self.assertIn("tools/audit.py plan", h.read(directory / "references/assessment.md"))
                 actual = subprocess.check_output(
                     [sys.executable, "-I", received / "tools/audit.py", "plan", "--book", slug], cwd=root)
                 self.assertEqual(json.loads(actual), plan(book=slug))

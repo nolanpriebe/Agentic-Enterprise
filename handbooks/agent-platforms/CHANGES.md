@@ -2,7 +2,9 @@
 
 ## 1.1.0
 
-Audits now lead with a transformation roadmap linking chapter capabilities to worked examples and proof in the team's own systems. Chapters 2 and 8 show how to trace and control local and hosted work together. Procedure IDs, verdicts and the assessment format are unchanged.
+Audits now map capabilities and order changes in a transformation roadmap. The chapter guide links decisions to worked examples. Detailed assessments are available on request with the same procedure IDs, verdicts and assessment format.
+
+Chapter 8 shows how to connect local and hosted work for operators and team leads. A separate example explains how to act when a source stops updating.
 
 ## 1.0.0
 

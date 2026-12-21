@@ -4,7 +4,30 @@
 
 [Contents](00%20Start%20here.md) · [PLT-09](#audit) · [9. Operating and evolving the platform](09%20Operating%20and%20evolving%20the%20platform.md) →
 
-A run can finish successfully while the customer gets the wrong document or a live service rejects messages days later. To prevent further harm, operators need to know what is running, which destinations changed and what remains uncertain. Agree who can pause work, what the pause covers and what evidence would justify restarting before increasing the volume.
+When a team moves agent work from laptops to shared runners, it gains a queue of jobs. That queue tells you what ran on those machines. It misses local work, requests still waiting to start and what another team actually accepted.
+
+## A shared view of agent work
+
+Start with a question an operator needs to answer across teams. **What is waiting for review, and who can take it next?** Connect each request to its owner, every run and the receiving team's decision. People can keep working locally while the organization gains a shared view.
+
+Suppose the assignment is to prepare a patch for review. An engineer drafts it locally and a hosted worker checks it. A reviewer accepts the patch. Counting completed jobs would double the reported output. Counting only the hosted job would miss part of the cost.
+
+![A tracker, local and hosted workers, and code review supply one read-only history. Operators see waiting work. Leads count one accepted change and the cost of both runs.](figures/shared-work-view.svg)
+
+<sub>Source · [Connecting work records](#connect-the-records-you-already-have) · Handbook example. The agreed outcome is an accepted patch.</sub>
+
+| Where to look | What it contributes |
+| --- | --- |
+| Work tracker | One ticket per request, its owning team and current status. Include requests with no runs yet. |
+| Laptop and hosted runner | Two runs under the same request. Keep the time and cost of each. |
+| Code review | The reviewer’s decision on the exact revision. A passing build alone leaves review open. |
+| Shared history | Match the records by ticket number within the project. Preserve pending decisions and missing data. |
+| Operators | Group by status to find requests waiting for review and identify their owners. |
+| Team leads | Group by team. Count one accepted change and include both runs in its cost. |
+
+**Start with links on the ticket.** Once several teams share a queue, use a saved query over those links. If people spend time reconciling systems, collect the same fields automatically. Centralizing visibility does not require moving every job or copying every log.
+
+The view is read-only. Approval stays in the review system. The ability to stop a write stays with whoever controls the worker or destination. If the team promised a working release, follow the change through deployment and use before counting it as delivered.
 
 ## Connect the records you already have
 
@@ -30,20 +53,13 @@ If a laptop stops reporting before a scheduled start, the operator checks local 
 
 Leave sensitive details in their original systems and collect only permitted references. Limit access by team and retain enough history for the agreed investigation and observation windows. Exclude credentials, prompt text, customer documents and unrelated messages. [OpenAI's harness account](https://openai.com/index/harness-engineering/) describes temporary logs and metrics for individual worktrees. A temporary trace helps diagnose a run. Save the few durable references needed after that workspace disappears.
 
-### What a missing receipt changes
+### When the shared view is out of date
 
-In this example the repository feed stopped updating two minutes before a submission. The operator can see that the build passed. Only the repository can confirm whether it created a draft. The dotted arrow marks the stale feed.
+Suppose the build passed and the publisher sent a draft to the repository. The connection dropped before the repository replied.
 
-![A missing receipt holds publication retries and leaves one request pending across two attempts.](figures/shared-work-view.svg)
-
-<sub>Source · [Connecting local and hosted records](#connect-the-records-you-already-have) · Illustrative patch, invented IDs and times.</sub>
-
-| Source or decision | What the shared ticket shows |
-| --- | --- |
-| Local launcher and hosted CI | Ticket 417 links local attempt A1 to hosted attempt A2. CI verified revision e82. |
-| Publisher and repository | The publisher recorded action P9 for A2 before sending e82 at 09:12. The reply was lost. The repository feed covers only through 09:10. |
-| Operator | Hold the retry at the publisher. Look up P9 directly at the repository. Link the existing receipt if found. Keep the hold while the result is uncertain. |
-| Team lead | One pending request includes the cost of both attempts. Count it once when the receiver confirms acceptance. |
+1. **Check the time covered.** The shared view last read the repository before the draft was sent. An empty result tells you nothing about delivery.
+2. **Hold the retry at the publisher.** Look up the original submission directly in the repository. If the draft exists, link it to the request. Keep the hold while delivery is uncertain.
+3. **Keep review open.** A saved draft proves delivery to the repository. The reviewer still decides whether to accept the patch.
 
 ## Give the operator a standing view
 
@@ -58,18 +74,19 @@ Link to the stop control and name who may use it. A dashboard can show a laptop 
 | Merged or deployed | Merge history, artifact and deployment events | Hold expansion if the running artifact differs from the verified change. Ask the release owner to establish what shipped. |
 | Under observation, verified or reversed | Release time, version history and consumer results | Keep an incomplete window open. Reopen a reversed result and apply the agreed pause rule. |
 
-Here are illustrative rows for campaign `ser-mig`. Each task ID is unique across campaigns. The short candidate, model and job IDs stand for full source references.
+### Work back from a release to its runs
 
-| task_id | attempt | run_id | skill | model | candidate | check_result |
-| --- | --- | --- | --- | --- | --- | --- |
-| ser-mig-billing-ledger | 1 | job-51 | v1.4 | m7 | c1 | fixture failed |
-| ser-mig-billing-ledger | 2 | job-57 | v1.4 | m7 | c2 | passed |
+For the library migration, the billing team wants to know which version it shipped. The operator needs to know whether the service still needs work. Both answers come from the same history.
 
-| service | draft | head_at_merge | merged_revision | release_id | outcome |
-| --- | --- | --- | --- | --- | --- |
-| billing-ledger | 418 | c2 | a94c21e | 2026.05.14-3 | rolled back |
+| Record for the billing service | What it establishes |
+| --- | --- |
+| First attempt | The first patch failed a compatibility check. Its run still counts toward total effort. |
+| Second attempt | The revised patch passed. The publisher linked this run to the draft the reviewer accepted. |
+| Release | The build used the merged code. The team later rolled back the release. |
 
-Both attempts belong to one service. Retain both run records and include the work of both in that service's labor total. The connector links `ser-mig-billing-ledger/open-draft` on attempt 2 to draft 418 in that repository. The code host links its final head to the merged revision. The build and deployment records map that revision to the released artifact. A squash merge can change the ID while preserving the tested content. A later human change to the encoder needs evidence for the changed candidate.
+Keep the task key unique across campaigns. For every attempt, save the job reference, skill and model versions, candidate revision and check result. Link the publisher's action to the attempt and the draft in its repository. Follow the draft's final revision through merge, build and deployment. A squash merge can change the revision ID while preserving the checked content. If someone edits the code, verify the new content.
+
+The following queries use sample names from the billing migration. They answer different questions.
 
 Keep two answers for each service in `current_status`. The comparison uses `first_release_outcome`. For `billing-ledger` that stays `rolled back` even if a repair succeeds. Operators use `state` to decide which migrations still need work. Set it to `verified` when the migration is in place, the qualifying release has stayed deployed for seven days and the consumer has read the messages with the agreed rounding. A repaired migration earns that status through its own full window. Restoring the old library alone leaves the migration open.
 
@@ -88,7 +105,7 @@ ORDER BY t.owner, t.service
 
 A later reversal reopens the service. A missing status stays on the list. Check the controller and destination before labeling it unstarted. A lost feed can hide completed work.
 
-Now start at the release in an alert. The `deliveries` view combines each deployment row above with `task_id` and `attempt` from the matching draft action. Match the service, draft and candidate through the code host's revision history. An edited draft can involve several attempts. Keep releases whose task is missing. Match attempts by both keys.
+To work backward, start at the release named in an alert. The `deliveries` view joins deployments to draft actions through the service, draft and revision history. It keeps releases even when no action matches. Since several attempts may edit the same draft, join on both the task and attempt.
 
 ```sql
 SELECT d.service, d.draft, d.head_at_merge, d.merged_revision,
@@ -100,7 +117,7 @@ WHERE d.service = 'billing-ledger'
   AND d.release_id = '2026.05.14-3'
 ```
 
-Expect `job-57`. No row means the release itself needs reconciliation. Check the native records if a run is missing, several unexpected matches appear or the head differs. Neither query alone can reveal all services omitted from the original list. Compare repository changes, deployed dependencies and consumer reports with that list, including work done by scripts or by hand.
+In the example, the query should return the second attempt and the revision the reviewer accepted. No row means the release itself needs reconciliation. Check the source records if a run is missing, several unexpected matches appear or the revision differs. Compare the target list with repository changes, deployed dependencies and consumer reports to find services omitted from both queries, including work done by scripts or by hand.
 
 ## Run the pause from the evidence
 

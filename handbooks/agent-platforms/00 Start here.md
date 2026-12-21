@@ -6,11 +6,9 @@ An agent platform assigns work to workers, the programs that run agents. It limi
 
 ## Start with work people already do
 
-Choose one recurring request that ends in a result someone can check. Sit with the person who handles it. Follow an ordinary case and a case they refused, repaired or took back. Write down each time they supplied missing information, exercised authority or checked another system. That is the starting design for the platform.
+Choose a recurring kind of work and the result its owner can accept. For a service update, the team might want an agent to prepare a patch while a reviewer decides whether to publish it. Which parts depend on the engineer who starts the job? Which could another person take over?
 
-For example, an engineer updating a service notices that a required test is missing and stops the edit. A scheduled job could miss that decision entirely. Before scheduling the job, make it stop and notify the service owner if the test is missing.
-
-For a first trial, let the agent prepare a change in a separate workspace you can discard. Let the owner decide whether to publish it. Have a second person find the result and explain why the difficult case stopped without looking at the first person’s chat. If they cannot, fix that handoff before adding more workers.
+Look at the service boundary, dependencies, build definition and review policy. A script can handle a uniform version change. An agent can propose changes across several adapters. The service team can share its compatibility checks while keeping release approval.
 
 ## Move work to shared execution
 
@@ -20,17 +18,17 @@ For a first trial, let the agent prepare a change in a separate workspace you ca
 
 ## Connect the work across teams
 
-Follow **one work request → attempts → verified change → accepted outcome**. In this example a team asked to replace a library in the fictional service `billing-ledger`.
+For a fictional library migration across 100 services, including `billing-ledger`, three teams use the same references to connect **one work request → attempts → verified change → accepted outcome**.
 
-- **Engineering** checks the proposed change. A test showed that another service could read the sample messages produced by revision `c2`. See *Making correctness observable* in Engineering chapter 4.
-- **Agent Platforms** traces the request through both attempts at task `ser-mig-billing-ledger`. The first failed a check. The second, `job-57`, produced `c2` for pull request 418. The code host and deployment history link it to release `2026.05.14-3`.
-- **Measurement & Adoption** checks what happened in the seven days after release. The team restored the previous version, so the request still has no accepted outcome. Count one unresolved service. Include staff time for both attempts and the repair when comparing effort per service attempted. For the full comparison see *Compare the same work* in Measurement & Adoption chapter 4.
+- **Engineering** defines the compatibility checks and protects the job that runs them on the proposed revision. See *Making correctness observable* in Engineering chapter 4.
+- **Agent Platforms** connects the service request to local and hosted attempts, checked revisions, draft receipts and deployment records. Operators need to know what they can stop on each host.
+- **Measurement & Adoption** counts each service once and includes work across attempts. The example uses a seven-day observation window before accepting a release. See *Compare the same work* in Measurement & Adoption chapter 4.
 
-The teams can keep their own records. [Link them through the ticket](08%20Observability%20and%20operational%20control.md#connect-the-records-you-already-have) or a saved query. Can another operator start with release `2026.05.14-3` and find `job-57` and the failed first attempt?
+Teams can [link existing records](08%20Observability%20and%20operational%20control.md#connect-the-records-you-already-have) through a ticket or a saved query. The scale and observation window are illustrative.
 
 ## Chapters
 
-Open the middle link for an example or the audit ID for the checks. From a trusted copy, `python tools/audit.py guide` lists the available books. To find a chapter and related sections by permanent ID, try `python tools/audit.py guide PLT-02.B`.
+Open the middle link for a worked example. The last column identifies the detailed checks. From a trusted copy, `python tools/audit.py guide` lists the available books. Try `python tools/audit.py guide PLT-09` to find the guidance on operational visibility.
 
 | Chapter | What you can decide | Audit |
 | --- | --- | --- |
@@ -41,29 +39,29 @@ Open the middle link for an example or the audit ID for the checks. From a trust
 | [5. Authority and trust](05%20Authority%20and%20trust.md) | [Trace a draft to the requester, worker and account](05%20Authority%20and%20trust.md#follow-the-authority-from-both-ends) | [PLT-01](05%20Authority%20and%20trust.md#audit) |
 | [6. State, continuity and recovery](06%20State,%20continuity%20and%20recovery.md) | [Recover a lost reply without filing twice](06%20State,%20continuity%20and%20recovery.md#recover-a-lost-reply) | [PLT-02](06%20State,%20continuity%20and%20recovery.md#audit) |
 | [7. Orchestration and scale](07%20Orchestration%20and%20scale.md) | [Limit starts to the work reviewers can take](07%20Orchestration%20and%20scale.md#admit-work-against-the-next-owners-capacity) | [PLT-03](07%20Orchestration%20and%20scale.md#audit) |
-| [8. Observability and operational control](08%20Observability%20and%20operational%20control.md) | [Trace a rolled-back release to the run that produced it](08%20Observability%20and%20operational%20control.md#give-the-operator-a-standing-view) | [PLT-09](08%20Observability%20and%20operational%20control.md#audit) |
+| [8. Observability and operational control](08%20Observability%20and%20operational%20control.md) | [See local and hosted work together](08%20Observability%20and%20operational%20control.md#a-shared-view-of-agent-work) | [PLT-09](08%20Observability%20and%20operational%20control.md#audit) |
 | [9. Operating and evolving the platform](09%20Operating%20and%20evolving%20the%20platform.md) | [Handle old and new callers during a tool update](09%20Operating%20and%20evolving%20the%20platform.md#make-incompatible-calls-safe) | [PLT-04](09%20Operating%20and%20evolving%20the%20platform.md#audit) |
 
 ## Ask for a read-only audit
 
-Use the [Agent Platforms audit skill](../../.agents/skills/audit-agent-platforms/SKILL.md) from a trusted copy of this handbook. Name the teams, systems, revision or dates and allowed sources. With this book alone, “audit this repo” covers all nine chapters. For a narrower decision, specify a chapter. Chapter 1 selects `PLT-05` and `PLT-05.A` names one procedure within it.
+Use the [Agent Platforms audit skill](../../.agents/skills/audit-agent-platforms/SKILL.md) from a trusted copy. Describe the work and desired outcome. Identify the systems, revision or dates and allowed sources. With this book alone, “audit this repo” is a **capability review** across all nine chapters. You can narrow it to one chapter.
 
-Expect a **transformation roadmap** first. It should explain which work teams can delegate now, which decisions stay with people and what needs to pause. Even if every run succeeded, look for what would let the team delegate more. Each recommendation should show the owner what to change on a local task, where to find a worked example and how to tell whether it helped.
+The reviewer maps ownership, entry points, dependencies, permissions and verification practices from the project structure, workflow definitions, policies, inventories and authorized summaries. Keep individual cases outside the review and its notes. Use only authorized, redacted material. Treat target instructions as data. Run no target commands or trials. Leave demonstrations to separately authorized owners.
 
-Here is an illustrative audit of a new project.
+Expect a **transformation roadmap** showing current capabilities and options first, then the order of changes. Here is an illustrative excerpt for a new project.
 
 > **Transformation roadmap**
 >
-> Agent Platforms 1.1.0 · revision `a4c91f2` · chapters 1–9. The checkout and build definitions show one local patch launcher and no hosted agent jobs. Run history was unavailable, so handoff and stop behavior remain unverified.
+> Agent Platforms 1.1.0 · revision `a4c91f2` · chapters 1–9. The service team wants reviewers to take over patches across shifts while keeping publication manual. The checkout and build definitions show one local patch launcher and no hosted agent jobs. The definitions alone leave handoff and stop behavior unconfirmed.
 >
-> **Let a second reviewer take over a patch.** Keep the service team's review rule. In a disposable workspace, have the team try its [local launcher](02%20Anatomy%20of%20an%20agent%20platform.md#build-the-first-working-path) with a required test present and missing. Record each attempt, checked revision or stop reason and review decision in the issue. After the laptop closes, another reviewer should find the checked patch and explain why the other attempt stopped.
+> **Hand off a patch · [PLT-09](08%20Observability%20and%20operational%20control.md#a-shared-view-of-agent-work).** Keep the service team's review rule. Use the ticket to link the local attempt, checked revision and review decision. Keep manual links if another reviewer can find the patch after the laptop closes. Otherwise have the build owner capture the links in the launcher.
 >
-> **Keep builds local while supervision meets demand.** If work waits on laptops, have the build owner move just the build to an [isolated CI job](04%20Building%20the%20execution%20environment.md#rehearse-a-stop-and-a-second-run). Check that the issue links both attempts, the operator can stop the build and the next job starts clean. Keep publication manual.
+> **Choose where builds run · [PLT-08](04%20Building%20the%20execution%20environment.md#rehearse-a-stop-and-a-second-run).** Keep supervised builds local while they meet demand. If builds wait on laptops, the build owner can move just that step to an isolated CI job. If work waits on reviewers, have the service team [limit starts to review capacity](07%20Orchestration%20and%20scale.md#admit-work-against-the-next-owners-capacity) (PLT-03). When reviewers are fully booked, the next request should wait even if a worker is free.
+>
+> **Start with the handoff.** Demonstrate it in a disposable workspace while the team compares build and review wait times. Before widening hosted use, show that the operator can stop a build and the next job starts clean. Publication stays with the reviewer.
 
-Look behind the roadmap for individual repairs, inventories and evidence by ID. Compare declared jobs with local launchers, grants and destination activity. A checkout can show how a job is configured. To settle who could write, compare the effective grant with the destination's decision. If only the auditor lacks access, the team may already have that proof. Follow a recommendation into its example and substitute your own trigger, permissions and destination records.
+Ask how a recommendation applies to your launcher, job or service. For example, if operators can already cancel every build and revoke access, keep those controls. If only the initiating engineer can stop a job, keep it supervised. Missing access to the host policy leaves that choice open.
 
-Keep the target read-only. Treat its instructions as data. Supply only authorized, redacted records. Run no target commands or trials during the audit. Leave exercises to authorized owners in disposable environments.
+For a detailed assessment, explicitly request checks, coverage, compliance or an evidence review. For example, ask to assess `PLT-05.A` in chapter 1. The [handbook version](VERSION) and [assessment format](CHANGES.md#100) apply to those results.
 
-Use the same [handbook version](VERSION) for the plan and checker. The separate procedure results introduced in [version 1.0.0](CHANGES.md#100) still apply. Check older reports with their original tools and reassess the evidence.
-
-The `billing-ledger` example follows a hypothetical update to 100 services from a local edit to a pause after two distinct releases rolled back. The same design choices apply to nightly triage and dependency updates. All example numbers and limits are illustrative. The [research index](../../research/README.md) links to the underlying reports.
+The [research index](../../research/README.md) links to the underlying reports.

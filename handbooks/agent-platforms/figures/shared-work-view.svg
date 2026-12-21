@@ -1,64 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="684" viewBox="0 0 1080 684" role="img" aria-labelledby="title desc">
-  <title id="title">One request, two attempts and a missing receipt</title>
-  <desc id="desc">An engineer starts patch 417 locally. A hosted job verifies revision e82. The publisher records action P9 before submitting it. A shared ticket view links those records. The repository feed is stale, so the operator checks P9 at the repository and holds retries. The team lead counts one pending request. No receipt or acceptance can be inferred from CI success.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#236a79"/></marker>
-    <marker id="wait" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ae590a"/></marker>
-    <style>
-      text{font-family:Arial,Helvetica,sans-serif;fill:#162e42;font-size:22px}
-      .head{font-weight:700;font-size:24px}.tag{font-size:18px;letter-spacing:1.4px;fill:#256472;font-weight:700}
-      .small{font-size:20px;fill:#425a6b}.alert{fill:#904300}.bright{fill:white}
-      .flow{stroke:#236a79;stroke-width:3;fill:none;marker-end:url(#arrow)}
-    </style>
-  </defs>
-  <rect width="1080" height="684" rx="18" fill="#f8fafc"/>
-  <text x="34" y="48" style="font-size:33px;font-weight:700">One request, two attempts and a missing receipt</text>
-  <text class="small" x="35" y="81">The build passed. The repository stopped reporting before the draft was sent.</text>
-  <g stroke="#a2bccb" stroke-width="1.6" fill="white">
-    <rect x="32" y="112" width="240" height="139" rx="9"/>
-    <rect x="290" y="112" width="240" height="139" rx="9"/>
-    <rect x="548" y="112" width="240" height="139" rx="9"/>
-    <rect x="806" y="112" width="242" height="139" rx="9" fill="#fff6e5" stroke="#ce883a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="716" viewBox="0 0 1000 716" role="img" aria-labelledby="title desc">
+  <title id="title">How teams see agent work across systems</title>
+  <desc id="desc">The tracker provides the ticket, owning team and status. A laptop and a hosted runner each report a run and its cost. The code review system records the accepted revision. A read-only history links these records by ticket number. Operators see where work is waiting. Team leads count the accepted change once and include both runs in its cost.</desc>
+  <rect width="1000" height="716" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" text-anchor="middle" fill="#17324a">
+    <text x="500" y="52" font-size="37" font-weight="bold">How teams see agent work across systems</text>
+
+    <!-- Each system owns the facts inside its boundary. -->
+    <g fill="#f5f8fb" stroke="#70889a" stroke-width="2">
+      <rect x="22" y="88" width="276" height="166" rx="9"/>
+      <rect x="328" y="88" width="344" height="166" rx="9"/>
+      <rect x="702" y="88" width="276" height="166" rx="9"/>
+    </g>
+    <g fill="none" stroke="#245679" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(160 130)">
+        <rect x="-17" y="-18" width="34" height="40" rx="3"/>
+        <rect x="-8" y="-22" width="16" height="8" rx="2" fill="#f5f8fb"/>
+        <path d="M-9-4H9 M-9 5H9 M-9 14H1"/>
+      </g>
+      <g transform="translate(500 130)">
+        <rect x="-40" y="-14" width="39" height="27" rx="2"/>
+        <path d="M-46 13H5L1 19H-42Z"/>
+        <rect x="13" y="-18" width="34" height="15" rx="3"/>
+        <rect x="13" y="3" width="34" height="15" rx="3"/>
+        <path d="M20-11H23 M20 10H23"/>
+      </g>
+      <g transform="translate(840 130)">
+        <path d="M-20 20V-21H6L16-11V-4 M5-20V-10H15 M-20 20H-6 M-12-9H-4 M-12-1H-6"/>
+        <circle cx="11" cy="11" r="13"/>
+        <path d="M5 11L9 15L17 6"/>
+      </g>
+    </g>
+    <g font-size="26" font-weight="bold">
+      <text x="160" y="190">Work tracker</text>
+      <text x="500" y="190">Laptop &amp; hosted runner</text>
+      <text x="840" y="190">Code review</text>
+    </g>
+    <text x="160" y="228">Ticket, team, status</text>
+    <text x="500" y="228">Time and cost of each run</text>
+    <text x="840" y="228">Revision and decision</text>
+
+    <!-- Only observations flow into the shared view. -->
+    <path d="M160 255V284H840V255 M500 255V337" stroke="#235878" stroke-width="3" fill="none"/>
+    <circle cx="500" cy="284" r="5" fill="#235878"/>
+    <path d="M490 328L500 346L510 328Z" fill="#235878"/>
+    <text x="523" y="320" text-anchor="start">Match by ticket number</text>
+    <rect x="22" y="346" width="956" height="136" fill="#e6f5f3" stroke="#11645f" stroke-width="3" rx="9"/>
+    <text x="500" y="396" font-size="32" font-weight="bold" fill="#064f4c">Shared work history (read only)</text>
+    <path d="M333 421V459 M667 421V459" stroke="#62a29d" stroke-width="2"/>
+    <g font-size="27" fill="#064f4c">
+      <text x="178" y="450">1 request</text>
+      <text x="500" y="450">2 runs</text>
+      <text x="822" y="450">1 accepted change</text>
+    </g>
+
+    <!-- Readers use the same records for different decisions. -->
+    <path d="M80 483V553 M566 483V553" stroke="#235878" stroke-width="3" fill="none"/>
+    <path d="M70 545L80 563L90 545Z M556 545L566 563L576 545Z" fill="#235878"/>
+    <g text-anchor="start">
+      <text x="104" y="532">Group by status</text>
+      <text x="590" y="532">Group by team</text>
+      <path d="M23 565H491 M509 565H977" stroke="#235878" stroke-width="3"/>
+      <g font-size="28" font-weight="bold">
+        <text x="49" y="609">Operators</text>
+        <text x="535" y="609">Team leads</text>
+      </g>
+      <text x="49" y="647">Which requests need review,</text>
+      <text x="49" y="680">and who owns them?</text>
+      <text x="535" y="647">What was accepted, and what</text>
+      <text x="535" y="680">did all the runs cost?</text>
+    </g>
   </g>
-  <g transform="translate(50 144)">
-    <text class="tag">LOCAL LAUNCHER</text>
-    <text y="41" class="head">Attempt A1</text>
-    <text y="72">Ticket 417</text><text y="98">Patch at e82</text>
-  </g>
-  <g transform="translate(308 144)">
-    <text class="tag">HOSTED CI</text>
-    <text y="41" class="head">Attempt A2</text>
-    <text y="72">Follows A1</text><text y="98">Checks pass at e82</text>
-  </g>
-  <g transform="translate(566 144)">
-    <text class="tag">PUBLISHER</text>
-    <text y="41" class="head">Action P9</text>
-    <text y="72">A2 submits e82</text><text y="98">09:12 · No reply</text>
-  </g>
-  <g transform="translate(824 144)">
-    <text class="tag alert">REPOSITORY</text>
-    <text y="41" class="head alert">Feed stale</text>
-    <text y="72">Last read 09:10</text><text y="98">Receipt unknown</text>
-  </g>
-  <path class="flow" d="M152 251V304"/><path class="flow" d="M410 251V304"/><path class="flow" d="M668 251V304"/>
-  <path d="M927 251V304" stroke="#ae590a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#wait)"/>
-  <rect x="32" y="308" width="1016" height="135" rx="11" fill="#15394d"/>
-  <text x="56" y="343" class="tag" style="fill:#a1e2db">SHARED TICKET VIEW</text>
-  <text x="56" y="385" class="head bright">417</text>
-  <text x="161" y="385" class="bright">A1 and A2</text>
-  <text x="355" y="385" class="bright">e82 verified</text>
-  <text x="556" y="385" class="bright">P9 sent</text>
-  <text x="762" y="385" class="head" style="fill:#ffd887">Delivery unknown</text>
-  <text x="56" y="419" class="small" style="fill:#d0e4ea">Retain links to the original records. Look up P9 at the repository before considering a retry.</text>
-  <path class="flow" d="M280 443V497"/><path class="flow" d="M800 443V497"/>
-  <rect x="32" y="501" width="496" height="152" rx="10" fill="#e3f3f1"/>
-  <rect x="552" y="501" width="496" height="152" rx="10" fill="#e8eef7"/>
-  <text x="54" y="535" class="tag">OPERATOR</text>
-  <text x="54" y="572" class="head">Hold this retry at the publisher</text>
-  <text x="54" y="606">If the draft exists, link its receipt.</text>
-  <text x="54" y="635">Keep uncertain writes on hold.</text>
-  <text x="574" y="535" class="tag">TEAM LEAD</text>
-  <text x="574" y="572" class="head">Count one pending request</text>
-  <text x="574" y="606">Include the effort from both attempts.</text>
-  <text x="574" y="635">Wait for the receiver to confirm acceptance.</text>
 </svg>

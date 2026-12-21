@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-Audits now lead with a transformation roadmap. Links to worked examples show how to choose the next handoff and what evidence would justify expanding it. Procedures and verdicts are unchanged.
+Audits now map delegation capabilities and order changes in a transformation roadmap. Worked examples show how to compare outcomes. Detailed assessment is available on request with the same procedures and verdicts.
 
 ## 1.0.0
 

@@ -107,11 +107,11 @@ def bundle(slug="engineering"):
     book = book_path(slug)
     scripts = [ROOT / "tools" / name for name in (
         "__init__.py", "audit.py", "assessment/__init__.py", "publication/__init__.py")]
+    skill = SKILL if slug == "engineering" else ROOT / ".agents/skills" / f"audit-{slug}" / "SKILL.md"
+    scripts.extend([skill, skill.parent / "references/assessment.md"])
     if slug == "engineering":
         apply = ROOT / ".agents/skills/apply-engineering"
-        scripts.extend([SKILL, apply / "SKILL.md", apply / "agents/openai.yaml"])
-    else:
-        scripts.append(ROOT / ".agents/skills" / f"audit-{slug}" / "SKILL.md")
+        scripts.extend([apply / "SKILL.md", apply / "agents/openai.yaml"])
     return sorted([p for p in book.rglob("*") if p.is_file() and
                    (p.suffix in {".md", ".png", ".svg"} or p.name == "VERSION")] + [RESEARCH] + scripts)
 
@@ -318,9 +318,15 @@ def guide(key=None):
         data = _checked_catalog(slug)
         if not key:
             overview.append(f"## {slug} {data['version']}")
-            for chapter, item in data["guide"].items():
+            # Catalogue owners are reading numbers, independent of permanent chapter IDs.
+            topics = {}
+            for code, rule in data.get("mechanisms", {}).items():
+                topics.setdefault(int(rule["chapter"]), []).append(f"{code} {rule['title']}")
+            for number, (chapter, item) in enumerate(data["guide"].items(), start=1):
                 link = f"[{item['action']}]({item['path']}#{item['section']})"
                 overview.append(f"- **{chapter}** {data['capabilities'][chapter]} {link}")
+                if number in topics:
+                    overview.append("  - " + " · ".join(topics[number]))
             continue
         detail = []
         if key in data.get("mechanisms", {}):

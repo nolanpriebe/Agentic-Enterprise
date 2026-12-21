@@ -26,6 +26,8 @@ class RoutingTests(BookFixture):
             skill = publication.SKILL.parent.parent / ("audit-" + slug)
             skill.mkdir()
             (skill / "SKILL.md").write_text("Check " + slug)
+            (skill / "references").mkdir()
+            (skill / "references/assessment.md").write_text("Detailed assessment")
             for n in range(1, 5):
                 href = f"0{n}%20Case.md"
                 contents.append(f"| [{n}. Case]({href}) | [Follow the handoff]({href}#handoff) "

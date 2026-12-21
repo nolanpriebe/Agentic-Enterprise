@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-Engineering audits now lead with a transformation roadmap across all ten chapters and forty mechanisms, even before the first change. Follow a recommendation to a worked example and adapt its proof to local conditions. The assessment format and verdicts are unchanged.
+Engineering audits now map capabilities across ten chapters and forty mechanisms, then order changes by what they enable. Guide links open implementation examples. Detailed assessments are available on request with the same checks, fields and verdicts.
 
 ## 1.0.0
 

@@ -481,10 +481,11 @@ class PopulationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot pass with open"):
             validate(report, work, "r")
 
-    def test_skill_examples_match_their_selected_plan(self):
+    def test_assessment_examples_match_their_selected_plan(self):
         for book, reading in (("engineering", 8), ("agent-platforms", 5), ("measurement-adoption", 2)):
-            skill = publication.ROOT / ".agents/skills" / f"audit-{book}" / "SKILL.md"
-            excerpt = skill.read_text(encoding="utf8").split("```json\n", 1)[1].split("```", 1)[0]
+            skill = publication.ROOT / ".agents/skills" / f"audit-{book}"
+            guide = (skill / "references/assessment.md").read_text(encoding="utf8")
+            excerpt = guide.split("```json\n", 1)[1].split("```", 1)[0]
             checks = json.loads(excerpt, object_pairs_hook=unique)
             parent = next(key for key in checks if "." not in key)
             found = sorted({item for ids in checks[parent]["sources"].values() for item in ids or []})

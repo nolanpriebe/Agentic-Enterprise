@@ -279,8 +279,8 @@ def main():
     guide = commands.add_parser("guide", help="Browse capabilities and implementation examples.")
     guide.add_argument("id", nargs="?", help="Permanent chapter, procedure or mechanism ID")
     layout = commands.add_parser("plan", description=(
-        "List the capabilities and checks for a read-only audit. Compare each capability "
-        "with current practice and propose an ordered transformation roadmap."))
+        "List the checks for an explicitly requested conformance assessment. "
+        "For a transformation roadmap start with guide."))
     check = commands.add_parser("check", description=(
         "Read JSON with version, revision and checks by plan ID. An optional book must match --book. "
         "Give status and evidence once per judgment. Include next for gap and unverified. "

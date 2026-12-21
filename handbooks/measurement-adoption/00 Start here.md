@@ -1,12 +1,12 @@
 # Measurement & Adoption
 
-If drafts already wait for review, faster drafting may just lengthen the queue. Follow **one work request → attempts → verified change → accepted outcome**. Count the request once and include every attempt, review and repair in its cost.
+Start with the result the team needs. If reviews already limit releases, faster drafting may only lengthen the queue.
 
-In a fictional migration of 100 services, [try a script for uniform calls](01%20Finding%20work%20worth%20delegating.md#choose-simpler-tools-when-they-fit) if it preserves the messages consumers expect. For a custom encoder, first agree on the expected rounding, who can check it and when to stop. The service owner keeps release approval. The [studies](../../research/README.md#evidence-about-scale) suggest what to check.
+In a fictional migration of 100 services, owners can [use a script for uniform calls](01%20Finding%20work%20worth%20delegating.md#choose-simpler-tools-when-they-fit) and compare supervised drafts with manual edits on custom encoders. Service owners keep release approval. The [studies](../../research/README.md#evidence-about-scale) suggest what to measure.
 
 ## Chapters
 
-Open a guide for a worked example or an ID for the audit. Plan by chapter number. Browse by permanent ID with `python tools/audit.py guide MEA-01` for chapter 3 or `python tools/audit.py guide MEA-01.A` for its first procedure.
+Use the middle column for worked examples. From a trusted copy, `python tools/audit.py guide` lists available capabilities. For chapter 3, use its permanent ID in `python tools/audit.py guide MEA-01`. The last column opens the detailed checks.
 
 | Chapter | Guide | Audit |
 | --- | --- | --- |
@@ -16,43 +16,40 @@ Open a guide for a worked example or an ID for the audit. Plan by chapter number
 | [4. Measuring productivity and quality](04%20Measuring%20productivity%20and%20quality.md) | [Check timely replies after a week](04%20Measuring%20productivity%20and%20quality.md#compare-the-same-work) | [MEA-02](04%20Measuring%20productivity%20and%20quality.md#audit) |
 | [5. The economics of agent work](05%20The%20economics%20of%20agent%20work.md) | [Compare cost per lasting upgrade](05%20The%20economics%20of%20agent%20work.md#price-the-real-alternative) | [MEA-03](05%20The%20economics%20of%20agent%20work.md#audit) |
 | [6. Scaling across the organization](06%20Scaling%20across%20the%20organization.md) | [Check review capacity across teams](06%20Scaling%20across%20the%20organization.md#check-whether-both-teams-can-run-at-once) | [MEA-07](06%20Scaling%20across%20the%20organization.md#audit) |
-| [7. Reporting impact and directing investment](07%20Reporting%20impact%20and%20directing%20investment.md) | [Explain the migration pause to the board](07%20Reporting%20impact%20and%20directing%20investment.md#example-board-report-for-the-fictional-migration) | [MEA-04](07%20Reporting%20impact%20and%20directing%20investment.md#audit) |
+| [7. Reporting impact and directing investment](07%20Reporting%20impact%20and%20directing%20investment.md) | [Compare customer wait across two desks](07%20Reporting%20impact%20and%20directing%20investment.md#report-a-speedup-someone-can-use) | [MEA-04](07%20Reporting%20impact%20and%20directing%20investment.md#audit) |
 
 ## Connect the records as work spreads
 
-Before rollout, save the opening backlog and assignment rules. Follow all eligible arrivals, including work handled as usual. Reuse existing records. Add a field at its source only if it could change the decision. Use work IDs and team totals. Omit names and message contents.
+Design around **one work request → attempts → verified change → accepted outcome**. Count the request once. In the fictional migration, the billing-ledger records cover two attempts, one service and one release. Charge both attempts to that service. Count a lasting upgrade only after the receiving team confirms use and the follow-up window closes.
 
-| Who records it | Where | What to keep |
+Before rollout, capture the usual route, opening backlog and assignment rules. Use the records teams already keep. A shared request ID and a dated summary by team and work type may suffice. Preserve local IDs where systems differ. Add a field at its source only if it would change a decision. Omit names and message contents.
+
+| Owner | Existing source | What it can show |
 | --- | --- | --- |
-| Queue owner | Intake | Request ID, arrival, team, work type, eligibility, usual route, offer and role responsible for assignment. Keep unstarted work and known reasons for declining help. |
-| Engineer or job owner | Local or shared task history | Request ID, step, version, result and effort for each attempt, including retries, handoffs and abandoned work. |
-| Reviewer | Review record | Revision checked, result, review request and decision times, active minutes and rejections. |
-| Release owner | Delivery record | Verified revision, delivery time and release effort. |
-| Recipient and repair team | Acceptance and correction records | Use, acceptance time, corrections, rollbacks, repair hours and last date checked, linked to the delivered revision. |
-| Budget owner | Bills and time records | Reconcile charges across attempts once, by batch if needed. Include staff effort across teams. |
+| Queue owner | Intake and assignment rules | Eligible arrivals, offers, refusals, repeat opportunities and unstarted work. |
+| Job owner | Local and hosted task histories | Requests assisted, steps delegated, retries, handoffs and effort across attempts. |
+| Reviewer and release owner | Review and delivery records | How checked revisions map to releases, time waiting for review, active minutes and release dates. |
+| Receiving team | Acceptance records | Use, time to acceptance, results that held and follow-up still open. |
+| Budget owner | Time records and bills | Staff hours across teams through follow-up and additional fees, counting shared charges once. |
 
-Keep each system’s IDs. In the migration, task `ser-mig-billing-ledger` took two attempts. The second (`job-57`) opened draft 418. The code host links it to merged revision `a94c21e`, and deployment records link that revision to release `2026.05.14-3` and its rollback. A dated list suffices if owners can reconcile intake and corrections in both directions. Count one service, two attempts and no lasting upgrade. Include both attempts in the cost.
+For staffing, [locate the wait](02%20Establishing%20a%20baseline.md#locate-the-bottleneck). Compare similar arrivals with the same deadline and follow-up. Show unfinished demand separately. Divide each route’s total staff hours and fees separately by results that held. With none, report totals only.
 
-For this migration, **Engineering** covers testing the messages in “Making correctness observable”. **Agent Platforms** covers tracing and stopping runs in “Observability and operational control”. Here, those records tell you which upgrades held and what each cost.
+In the [fictional invoicing trial](06%20Scaling%20across%20the%20organization.md#run-a-practical-second-team-test), ten assisted services took 22 fewer staff hours and $300 more in fees than ten comparable services. Both groups took a median of 11 days to release and all upgrades held through billing. Hold expansion if speed is the goal. Ten assignments per route capped output. To claim extra capacity in use, show additional accepted work. Claim cash savings only if spending fell after fees.
 
-For staffing, [find where work waits](02%20Establishing%20a%20baseline.md#locate-the-bottleneck). Compare similar arrivals with the same deadline and follow-up. Show time to acceptance, unfinished work and corrections. Divide each route’s staff hours and fees separately by results that held. With none, report totals only. If hours could change the decision, sample missing effort by work type on both routes and label estimates.
+## Review capabilities with an agent
 
-In the [migration comparison](05%20The%20economics%20of%20agent%20work.md#price-the-real-alternative), staff used 44 hours for eight lasting upgrades against 66 for eleven in the earlier manual group. At $100 per hour, 5.5 hours plus $50 in fees matched six hours of manual work. Both cost $600 per lasting upgrade. Review took longer per service and [two rollbacks triggered the agreed pause](07%20Reporting%20impact%20and%20directing%20investment.md#example-board-report-for-the-fictional-migration).
+Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md). A chapter focus still reviews capabilities. Use ownership rules, workflow definitions and authorized totals to show how work moves between teams, who can act and what the results support. Keep individual cases outside the review and its notes.
 
-## Check a claim with an agent
+Give leaders a concise **transformation roadmap**. Map their choices first, then show which changes depend on others. Distinguish a missing capability from a source you cannot access.
 
-Use the [Measurement & Adoption audit skill](../../.agents/skills/audit-measurement-adoption/SKILL.md) with authorized read-only records. Reconcile intake with what recipients see, including manual queues and local jobs outside the pilot. State access and sampling limits.
+**Fictional returns desk**
 
-Lead with a **transformation roadmap** even without incidents. Show what to delegate, keep or pause. Order changes by what they enable. Give each owner a local example, a worked section and a way to check the result. Keep individual repairs and inventories in the evidence.
+| Capability | Current practice and choice |
+| --- | --- |
+| Supervised drafting · [MEA-05](01%20Finding%20work%20worth%20delegating.md#choose-simpler-tools-when-they-fit) | Clerks check each destination and send replies. Keep split orders with staff. Use a template where the order already lists every warehouse. |
+| Measuring use · [MEA-01](03%20Understanding%20adoption.md#start-from-the-queue) | Shift leads can compare intake, offers, use and sends. Of 40 eligible requests, 20 received offers. Among those 20, staff used help on 18 and sent 18 timely replies. Only 17 requests counted in both totals. |
+| Deciding where to expand · [MEA-02](04%20Measuring%20productivity%20and%20quality.md#compare-the-same-work) | Staff replied within 24 hours on 18 of 20 requests offered help and 16 of 20 handled as usual. After seven days, 15 of 20 versus 16 of 20 were timely without a recorded correction. Staff chose the offers, so the cause remains open. |
 
-**Transformation roadmap for a fictional returns desk**
-
-> **Keep clerks in charge of sending.** If the order lists every warehouse, [try a template](01%20Finding%20work%20worth%20delegating.md#choose-simpler-tools-when-they-fit). Where interpretation matters, compare supervised drafts with usual replies on similar orders. Clerks check each destination.
->
-> **Hold expansion until follow-up closes.** Shift leads [match offers, attempts and first sends to all 40 intake IDs](03%20Understanding%20adoption.md#start-from-the-queue). Staff replied within 24 hours on 18 of 20 requests offered help and 16 of 20 handled as usual. Of the 18 requests that used help, only 17 got timely replies.
->
-> **Pause agent drafting for split orders.** [Match corrections by return authorization](07%20Reporting%20impact%20and%20directing%20investment.md#give-mistakes-time-to-surface). On three split orders, both draft and reply omitted a warehouse. After seven days, 15 of 20 requests offered help had timely replies without a recorded correction, against 16 of 20 handled as usual. Staff chose the offers, so the cause remains open.
->
-> **Keep drafting help limited to single destinations.** All ten replies on each route were timely with no recorded correction. Staff savings remain unknown. The desk lead can [pair similar new orders on each shift](04%20Measuring%20productivity%20and%20quality.md#decide-how-much-the-comparison-can-explain) and randomly offer help on one per pair. Include unused offers. Sample clerk minutes through repair on both routes. Keep help if quality holds and the time saved justifies the fees. Drop it if a template does as well for less.
+**What changes first?** Limit drafting help to single destinations, where both routes met the promise on ten of ten orders. Staff savings remain unknown. The desk lead can [pair similar new orders on each shift](04%20Measuring%20productivity%20and%20quality.md#decide-how-much-the-comparison-can-explain) and randomly offer help on one per pair. Include unused offers. Compare clerk minutes and fees per reply that meets the same seven-day standard. Expand only if quality holds and the time saved justifies the fees. Drop drafting help if a template does as well for less.
 
 [Version 1.1.0 adds the roadmap](CHANGES.md). Check older reports with their original tools.

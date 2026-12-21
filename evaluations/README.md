@@ -40,7 +40,9 @@ Hand a fresh reader the trusted copy and the same short audit request on both ve
 
 Check whether a team could start from that answer alone. It should name the next work to delegate, connect the necessary changes in order and explain what evidence would justify going further. Check that the proposed ownership changes cover the entry points, the operating view accounts for repeated attempts, and the business measure counts the accepted result once. Verify the inventory against a second source, even when the totals match.
 
-On an existing system, set aside the specific bugs and any linked evidence files. Can the reader still see which features can change independently, where work will run and how operators and leaders will use the results? Record what appears only in an attachment. A sequence of bug fixes under a roadmap heading misses the decision.
+Inspect the reads and any notes as well as the first answer. Investigating or listing individual product bugs fails this test, even if the final answer omits them. Seeing a test name while mapping check categories is incidental. Opening its implementation to diagnose product behavior crosses the boundary. Check that the reader used the guide and left detailed conformance for an explicit request.
+
+Could another team tell which features can change independently, where work will run and how operators and leaders will use the results? Would the recommendations still make sense if every product test passed? Record what appears only in an attachment.
 
 Pick a material recommendation beyond folder ownership. Follow its link or permanent ID in the same bundle. Can a reader identify the affected people and systems, apply the example locally and test the outcome? Accept an existing solution if it does the job. Give the same case a different constraint, such as work that now waits on review instead of execution. Check whether the proposed change still makes sense.
 
